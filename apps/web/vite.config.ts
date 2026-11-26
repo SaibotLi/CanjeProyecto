@@ -34,6 +34,11 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Activate new shells without keeping every open tab on an obsolete build.
+        // Do not claim/reload an existing page: edits and sessions stay in place;
+        // the next navigation/reload uses the newly activated worker.
+        skipWaiting: true,
+        clientsClaim: false,
         globPatterns: ['**/*.{js,css,html,svg,woff2,webp,png,jpg}'],
         // Admin illustrations are loaded on demand, not downloaded by every visitor.
         globIgnores: ['**/menu-library/**'],

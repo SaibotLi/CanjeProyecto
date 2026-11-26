@@ -10,6 +10,8 @@ All product cards use a full-height image column that reaches the card edges, wi
 
 The featured desktop card retains its previous proportions: about 46% image and 54% content. The proposed narrower panel was reverted at the owner's request. Mobile retains its stacked layout.
 
+The menu CSS matches the full-height image-panel version `80f687c` exactly. A cached older app shell was observed showing the oversized featured bottle and previous styles, while bypassing cache restored the expected layout. The generated PWA worker now activates updates without waiting for all old tabs to close (`skipWaiting:true`), but does not claim/reload pages already open (`clientsClaim:false`): an ordinary subsequent reload/navigation receives the current shell, without forcing a reload of an editor or changing Auth/API caching.
+
 ## Initial import history
 
 ## Scope
