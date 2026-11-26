@@ -74,6 +74,7 @@ test('Staff is an operator only: no Admin tenant, guard or catalog action author
   const auth = authHarness(), authority = createAuthorityStore(auth, async () => own)
   await authority.reload()
   await assert.rejects(() => createAdminActions(auth, authority).saveCategory(businessId, categoryDraft), /Ya no tenés acceso administrativo/)
+  await assert.rejects(() => createAdminActions(auth, authority).saveItem(businessId, draft, { libraryId: 'bebidas-agua' }), /Ya no tenés acceso administrativo/)
   authority.disconnect()
 })
 test('authority store drops late A result after B, logout clears synchronously and errors fail closed', async () => {

@@ -35,6 +35,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2,webp,png,jpg}'],
+        // Admin illustrations are loaded on demand, not downloaded by every visitor.
+        globIgnores: ['**/menu-library/**'],
         navigateFallback: 'app.html',
         // /auth/* are SPA pages, not Auth API responses. API/private responses
         // are never runtime-cached; only the static application shell is cached.

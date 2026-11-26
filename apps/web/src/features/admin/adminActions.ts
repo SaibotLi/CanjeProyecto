@@ -1,5 +1,6 @@
 import type { AuthStore } from '../auth/sessionStore'
 import type { AuthorityStore } from '../authority/authorityStore'
+import { libraryImageFile } from '../menu-library/libraryFile'
 import { AdminError, categoryPayload, itemPayload, readAdminCatalog, saveCategory, saveItem, uploadMenuImage,
   type CategoryDraft, type ItemDraft, type UploadedAsset } from './adminData'
 
@@ -29,7 +30,7 @@ export function createAdminActions(auth: AuthStore, authority: AuthorityStore) {
       finally { await authority.reload() }
     },
     saveItem: async (businessId: string, draft: ItemDraft, options: {
-      id?: string; existingPath?: string | null; file?: File | null; uploadedAsset?: UploadedAsset | null
+      id?: string; existingPath?: string | null; file?: File | null; libraryId?: string | null; uploadedAsset?: UploadedAsset | null
     } = {}) => {
       const ctx = await context(businessId)
       let asset = options.uploadedAsset ?? null
@@ -41,7 +42,10 @@ export function createAdminActions(auth: AuthStore, authority: AuthorityStore) {
         // Validate every field before creating a public Storage object.
         itemPayload(draft, options.existingPath ?? null, catalog.categories)
         if (!ctx.current()) throw new AdminError('La sesión cambió. No se inició otra operación.', 'session')
-        if (options.file && !asset) asset = await uploadMenuImage(ctx.client, businessId, ctx.userId, options.file)
+        if (options.file && options.libraryId) throw new AdminError('Elegí una foto propia o una ilustración.', 'validation')
+        const file = !asset ? options.file ?? (options.libraryId ? await libraryImageFile(options.libraryId) : null) : null
+        if (!ctx.current()) throw new AdminError('La sesión cambió antes de subir la imagen.', 'session')
+        if (file && !asset) asset = await uploadMenuImage(ctx.client, businessId, ctx.userId, file)
         if (!ctx.current()) throw new AdminError('La sesión cambió antes de guardar el producto.', 'session')
         const item = await saveItem(ctx.client, businessId, draft, catalog.categories, asset?.path ?? options.existingPath ?? null, options.id)
         if (!ctx.current()) throw new AdminError('La sesión cambió durante el guardado. Revisá los datos antes de repetir.', 'session')

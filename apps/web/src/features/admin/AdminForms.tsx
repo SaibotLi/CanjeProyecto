@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/authContext'
 import { useAuthority } from '../authority/authorityContext'
 import { AuthStatus } from '../auth/components/AuthStatus'
+import { LibraryPicker } from './LibraryPicker'
+import { menuLibrary } from '../menu-library/catalog'
 import { createAdminActions } from './adminActions'
 import { adminMessage, AdminError, imageExtension, priceInput, categorySlug, type AdminCategory, type AdminItem,
   type CategoryDraft, type ItemDraft, type UploadedAsset } from './adminData'
@@ -47,12 +49,14 @@ export function ItemForm({ item, categories, disabled, onSaved, onCancel }: Form
     imagePresentation: item?.imagePresentation ?? 'photo', isActive: item?.isActive ?? true, isAvailable: item?.isAvailable ?? true,
     isFeatured: item?.isFeatured ?? false, displayOrder: String(item?.displayOrder ?? 0) })
   const [file, setFile] = useState<File | null>(null), [asset, setAsset] = useState<UploadedAsset | null>(null)
+  const [libraryId, setLibraryId] = useState<string | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('')
   const submitting = useRef(false), mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const field = <K extends keyof ItemDraft>(key: K, value: ItemDraft[K]) => setDraft(old => ({ ...old, [key]: value }))
   function choose(selected: File | undefined) {
-    setMessage(''); setAsset(null); setFile(null)
+    setMessage(''); setAsset(null); setFile(null); setLibraryId(null)
     if (!selected) return
     try { imageExtension(selected); setFile(selected) } catch (error) { setMessage(adminMessage(error)) }
   }
@@ -63,7 +67,7 @@ export function ItemForm({ item, categories, disabled, onSaved, onCancel }: Form
     submitting.current = true; setBusy(true); setMessage('')
     try {
       await createAdminActions(auth.store, authority.store).saveItem(business.id, draft, {
-        id: item?.id, existingPath: item?.imagePath, file, uploadedAsset: asset,
+        id: item?.id, existingPath: item?.imagePath, file, libraryId, uploadedAsset: asset,
       })
       if (mounted.current) onSaved()
     } catch (error) {
@@ -79,11 +83,13 @@ export function ItemForm({ item, categories, disabled, onSaved, onCancel }: Form
       <label htmlFor="item-price">Precio en ARS</label><input id="item-price" type="text" inputMode="decimal" required aria-describedby="price-help" value={draft.price} onChange={e => field('price', e.target.value)} /><small id="price-help" className="muted">Sin separador de miles. Ejemplo: 6500,50 (también admite 6500.50).</small>
       <label htmlFor="item-order">Orden (menor primero)</label><input id="item-order" required inputMode="numeric" value={draft.displayOrder} onChange={e => field('displayOrder', e.target.value)} />
       <div className="admin-flags"><label className="admin-check"><input type="checkbox" checked={draft.isActive} onChange={e => field('isActive', e.target.checked)} />Activo en Carta</label><label className="admin-check"><input type="checkbox" checked={draft.isAvailable} onChange={e => field('isAvailable', e.target.checked)} />Disponible</label><label className="admin-check"><input type="checkbox" checked={draft.isFeatured} onChange={e => field('isFeatured', e.target.checked)} />Destacado</label></div>
-      <small className="muted">Sin disponibilidad se muestra AGOTADO; inactivo se oculta. La categoría también debe estar activa.</small>
-      <label htmlFor="item-image">Nueva imagen</label><input id="item-image" type="file" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif" aria-describedby="image-help" onChange={e => choose(e.target.files?.[0])} /><small id="image-help" className="muted">JPG, PNG, WEBP o AVIF, hasta 5 MiB. Se sube al guardar. Usá fotos públicas de tus productos.</small>
+      <small className="muted">Sin disponibilidad se muestra AGOTADO. Para retirar un producto de la carta, desmarcá «Activo en Carta» y guardá: podés recuperarlo después. La categoría también debe estar activa.</small>
+      <LibraryPicker selected={libraryId} onSelect={id => { setLibraryId(id); setFile(null); if (fileInput.current) fileInput.current.value = ''; setAsset(null); setMessage(''); setDraft(old => ({ ...old, imagePresentation: 'cutout', imageAlt: menuLibrary.find(image => image.id === id)?.label ?? '' })) }} />
+      <label htmlFor="item-image">Nueva imagen propia</label><input ref={fileInput} id="item-image" type="file" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif" aria-describedby="image-help" onChange={e => choose(e.target.files?.[0])} /><small id="image-help" className="muted">JPG, PNG, WEBP o AVIF, hasta 5 MiB. Se sube al guardar. Usá fotos públicas de tus productos.</small>
       {file && <LocalImagePreview file={file} />}
-      {!file && item?.imageUrl && <AdminImage key={item.imageUrl} url={item.imageUrl} alt={item.imageAlt || item.name} />}
-      {!file && !item?.imageUrl && <p className="muted">Sin foto mostraremos un ícono.</p>}
+      {libraryId && <><AdminImage key={libraryId} url={menuLibrary.find(image => image.id === libraryId)!.url} alt="Ilustración seleccionada" /><p role="status">Ilustración seleccionada. Se subirá al guardar.</p><button type="button" className="button-secondary" onClick={() => { setLibraryId(null); setAsset(null) }}>Cancelar selección</button></>}
+      {!file && !libraryId && item?.imageUrl && <AdminImage key={item.imageUrl} url={item.imageUrl} alt={item.imageAlt || item.name} />}
+      {!file && !libraryId && !item?.imageUrl && <p className="muted">Sin foto mostraremos un ícono.</p>}
       {asset && <p role="status">Imagen lista para guardar. Reintentar reutiliza esta subida.</p>}
       <label htmlFor="item-image-alt">Texto alternativo</label><input id="item-image-alt" maxLength={240} value={draft.imageAlt} onChange={e => field('imageAlt', e.target.value)} />
       <label htmlFor="item-presentation">Presentación de imagen</label><select id="item-presentation" value={draft.imagePresentation} onChange={e => field('imagePresentation', e.target.value as 'photo' | 'cutout')}><option value="photo">Foto ajustada a la tarjeta</option><option value="cutout">Producto completo, sin fondo</option></select>
