@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "businessId": "8c4f35a1-fd7d-4975-a94a-297706dcdad9",
   "slug": "valhalla-space",
   "categories": [
@@ -32,12 +32,6 @@
       "slug": "sin-alcohol",
       "name": "Aguas y refrescos",
       "order": 40
-    },
-    {
-      "id": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
-      "slug": "cafeteria",
-      "name": "Cafetería",
-      "order": 50
     }
   ],
   "items": [
@@ -166,33 +160,6 @@
       "price": 3500,
       "order": 50,
       "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/b75d151f-0235-4db0-963e-69890f0a7667.webp"
-    },
-    {
-      "id": "355e1a9f-4210-4706-a6ba-9ff9b2cc8e7d",
-      "categoryId": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
-      "name": "Café",
-      "libraryId": "bebidas-cafe",
-      "price": 2500,
-      "order": 0,
-      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/3ab96105-9b97-4567-a700-27c72f4d1b1d.webp"
-    },
-    {
-      "id": "7cffc3a7-224e-43b6-a77c-feb783b914ba",
-      "categoryId": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
-      "name": "Café con leche",
-      "libraryId": "bebidas-cafe-con-leche",
-      "price": 3000,
-      "order": 10,
-      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/2e943644-05f6-436d-ae1d-fddaf39eb355.webp"
-    },
-    {
-      "id": "fc6fc3fb-dcb9-4de7-bd26-48ea6025d7ef",
-      "categoryId": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
-      "name": "Té",
-      "libraryId": "bebidas-te",
-      "price": 2200,
-      "order": 20,
-      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/814cd5fa-edb8-48d1-8aa6-bbe01918316a.webp"
     }
   ]
 }

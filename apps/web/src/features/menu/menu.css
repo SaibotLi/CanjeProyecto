@@ -65,7 +65,7 @@
 .menu-loading-placeholder { min-height: 7.25rem; margin-top: 0.625rem; border: 1px solid var(--color-border); border-radius: 0.875rem; background: var(--color-surface); }
 @media (min-width: 48rem) {
   .drink-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: stretch; }
-  .drink-featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 0; }
+  .drink-featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr); gap: 0; }
   .drink-featured .drink-media { height: 100%; min-height: 17rem; aspect-ratio: auto; }
   .drink-featured .drink-content { padding: 1.5rem; }
   .menu-points-onboarding { max-width: 38rem; }

@@ -2,11 +2,13 @@
 
 ## Current menu — beverages only
 
-The owner clarified that Valhalla serves drinks only. The initial food/dessert catalogue below is historical: its 19 manifest-listed products and six categories were removed after taking a recoverable row snapshot and checking that they had not been edited. No illustration or Storage object was deleted; the general library remains available to other businesses. The current catalogue record is `supabase/catalogs/valhalla-drinks.json`: 17 drinks across Cervezas, Tragos y aperitivos, Vinos, Gaseosas, Aguas y refrescos, and Cafetería. Existing drink prices/images are preserved. The owner requested removal of the demonstration notice and item descriptions; those exact strings were cleared. This copy change is not a commercial price verification.
+The owner clarified that Valhalla serves drinks only. The initial food/dessert catalogue below is historical: its 19 manifest-listed products and six categories were removed after taking a recoverable row snapshot and checking that they had not been edited. Cafetería and its three products (coffee, coffee with milk, tea) were subsequently removed at the owner's request using the same exact-row checks and snapshot. No illustration or Storage object was deleted; the general library remains available to other businesses. The current catalogue record is `supabase/catalogs/valhalla-drinks.json`: 14 drinks across Cervezas, Tragos y aperitivos, Vinos, Gaseosas, and Aguas y refrescos. Existing drink prices/images are preserved. The owner requested removal of the demonstration notice and item descriptions; those exact strings were cleared. This copy change is not a commercial price verification.
 
 Image presentation uses a plain rectangular surface with straight edges: no decorative shape, added glow, image shadow or independent image animation. Larger point badges improve readability. Pointer hover lifts only the card, disabled for reduced-motion preferences and unavailable products. Portrait featured cards retain a bounded height. No backend permission, economic rule or account change is part of this update.
 
 All product cards use a full-height image column that reaches the card edges, with padding inside the image/content rather than around the entire card. Long text stretches the image surface without enlarging the illustration itself. Image and content surfaces continue using semantic theme colours, with no Valhalla-specific colour constants. Future personalisation should offer coordinated, contrast-checked palettes for page, image surface and text; it is not a free-form colour editor. A fixed loyalty colour is a future design decision, not implemented in this layout change. Online ordering, transfers and payment-triggered point credit remain post-MVP.
+
+The featured desktop card allocates about 39% of its width to the image and 61% to the content. Mobile retains its stacked layout.
 
 ## Initial import history
 
