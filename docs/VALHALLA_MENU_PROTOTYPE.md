@@ -8,7 +8,7 @@ Image presentation uses a plain rectangular surface with straight edges: no deco
 
 All product cards use a full-height image column that reaches the card edges, with padding inside the image/content rather than around the entire card. Long text stretches the image surface without enlarging the illustration itself. Image and content surfaces continue using semantic theme colours, with no Valhalla-specific colour constants. Future personalisation should offer coordinated, contrast-checked palettes for page, image surface and text; it is not a free-form colour editor. A fixed loyalty colour is a future design decision, not implemented in this layout change. Online ordering, transfers and payment-triggered point credit remain post-MVP.
 
-The featured desktop card allocates about 39% of its width to the image and 61% to the content. Mobile retains its stacked layout.
+The featured desktop card retains its previous proportions: about 46% image and 54% content. The proposed narrower panel was reverted at the owner's request. Mobile retains its stacked layout.
 
 ## Initial import history
 
