@@ -6,6 +6,8 @@ The owner clarified that Valhalla serves drinks only. The initial food/dessert c
 
 Image presentation uses a plain rectangular surface with straight edges: no decorative shape, added glow, image shadow or independent image animation. Larger point badges improve readability. Pointer hover lifts only the card, disabled for reduced-motion preferences and unavailable products. Portrait featured cards retain a bounded height. No backend permission, economic rule or account change is part of this update.
 
+All product cards use a full-height image column that reaches the card edges, with padding inside the image/content rather than around the entire card. Long text stretches the image surface without enlarging the illustration itself. Image and content surfaces continue using semantic theme colours, with no Valhalla-specific colour constants. Future personalisation should offer coordinated, contrast-checked palettes for page, image surface and text; it is not a free-form colour editor. A fixed loyalty colour is a future design decision, not implemented in this layout change. Online ordering, transfers and payment-triggered point credit remain post-MVP.
+
 ## Initial import history
 
 ## Scope
