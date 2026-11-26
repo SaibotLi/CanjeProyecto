@@ -1,5 +1,13 @@
 # Valhalla menu prototype — 2026-11-26
 
+## Current menu — beverages only
+
+The owner clarified that Valhalla serves drinks only. The initial food/dessert catalogue below is historical: its 19 manifest-listed products and six categories were removed after taking a recoverable row snapshot and checking that they had not been edited. No illustration or Storage object was deleted; the general library remains available to other businesses. The current catalogue record is `supabase/catalogs/valhalla-drinks.json`: 17 drinks across Cervezas, Tragos y aperitivos, Vinos, Gaseosas, Aguas y refrescos, and Cafetería. Existing drink prices/images are preserved. The owner requested removal of the demonstration notice and item descriptions; those exact strings were cleared. This copy change is not a commercial price verification.
+
+Image presentation now uses a flat outlined shape and short dark shadow, without the added radial glow. Larger point badges improve readability. Pointer hover adds a slight lift/tilt, disabled for reduced-motion preferences and unavailable products. Portrait featured cards retain a bounded height. No backend permission, economic rule or account change is part of this update.
+
+## Initial import history
+
 ## Scope
 
 Continue from `origin/main` `112b46a`, preserving the collaborator's landing/menu work. Populate the existing Hosted Valhalla business with an explicitly labelled demonstration menu, and let Business Admin choose an included illustration or upload a personal photograph.

@@ -1,0 +1,198 @@
+{
+  "version": 2,
+  "businessId": "8c4f35a1-fd7d-4975-a94a-297706dcdad9",
+  "slug": "valhalla-space",
+  "categories": [
+    {
+      "id": "7eb14549-29ed-47a4-a939-2c08861a1cdf",
+      "slug": "cervezas",
+      "name": "Cervezas",
+      "order": 0
+    },
+    {
+      "id": "9fcc9238-80a4-4418-aea2-08ed0c2befb2",
+      "slug": "tragos",
+      "name": "Tragos y aperitivos",
+      "order": 10
+    },
+    {
+      "id": "9f049d9a-b4f7-478e-8f8a-4b95c3cd85f3",
+      "slug": "vinos",
+      "name": "Vinos",
+      "order": 20
+    },
+    {
+      "id": "12ee6f22-1166-45c3-836b-0c5e3a92ef2b",
+      "slug": "gaseosas",
+      "name": "Gaseosas",
+      "order": 30
+    },
+    {
+      "id": "920eb287-be83-47f9-aa1a-a0a60b17413e",
+      "slug": "sin-alcohol",
+      "name": "Aguas y refrescos",
+      "order": 40
+    },
+    {
+      "id": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
+      "slug": "cafeteria",
+      "name": "Cafetería",
+      "order": 50
+    }
+  ],
+  "items": [
+    {
+      "id": "125e03b6-c386-4338-b279-39d401b675a6",
+      "categoryId": "7eb14549-29ed-47a4-a939-2c08861a1cdf",
+      "name": "Brahma en botella",
+      "libraryId": "bebidas-brahma-botella",
+      "price": 5500,
+      "order": 0,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/c5675776-d3e3-4925-850b-36349f9185c2.webp"
+    },
+    {
+      "id": "fb73c925-433a-49a3-9b6a-0e7a90f79b80",
+      "categoryId": "7eb14549-29ed-47a4-a939-2c08861a1cdf",
+      "name": "Brahma en lata",
+      "libraryId": "bebidas-brahma-lata",
+      "price": 3000,
+      "order": 10,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/a2b800e3-1074-456f-bb33-8190489c246b.webp"
+    },
+    {
+      "id": "c155b2ad-b6f6-48eb-ba5b-a1c0274495f3",
+      "categoryId": "7eb14549-29ed-47a4-a939-2c08861a1cdf",
+      "name": "Cerveza tirada",
+      "libraryId": "bebidas-cerveza-tirada",
+      "price": 4500,
+      "order": 20,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/0faf4b1d-29ad-469f-b022-a19f0d97983b.webp"
+    },
+    {
+      "id": "fef999d3-4ad9-4cdd-b0bb-637620d52ba2",
+      "categoryId": "9fcc9238-80a4-4418-aea2-08ed0c2befb2",
+      "name": "Fernet Branca",
+      "libraryId": "bebidas-fernet-branca",
+      "price": 6000,
+      "order": 0,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/3ced6f85-c35f-467a-9710-893c4d787558.webp"
+    },
+    {
+      "id": "5f5645e6-20f7-459b-afe8-74c41cf6ce97",
+      "categoryId": "9fcc9238-80a4-4418-aea2-08ed0c2befb2",
+      "name": "Gin tonic",
+      "libraryId": "bebidas-gin-tonic",
+      "price": 6500,
+      "order": 10,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/9dc460f6-17c6-40b4-84fa-18ad9b28d0bd.webp"
+    },
+    {
+      "id": "b03dfc1e-1c71-409c-bd2e-db476d337bb6",
+      "categoryId": "9fcc9238-80a4-4418-aea2-08ed0c2befb2",
+      "name": "Aperitivo",
+      "libraryId": "bebidas-aperitivo",
+      "price": 5500,
+      "order": 20,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/4a7d8929-eef5-43f3-9af4-486cc6ed9ca8.webp"
+    },
+    {
+      "id": "dbc82381-05b5-42a1-97b4-363b815c1054",
+      "categoryId": "9f049d9a-b4f7-478e-8f8a-4b95c3cd85f3",
+      "name": "Vino tinto",
+      "libraryId": "bebidas-vino-tinto",
+      "price": 4500,
+      "order": 0,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/ff74d535-ca36-4e6c-9699-6623ea54489b.webp"
+    },
+    {
+      "id": "503831a4-ae8d-464c-bdb5-4063c6410863",
+      "categoryId": "9f049d9a-b4f7-478e-8f8a-4b95c3cd85f3",
+      "name": "Vino blanco",
+      "libraryId": "bebidas-vino-blanco",
+      "price": 4500,
+      "order": 10,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/aa51c921-fb52-44db-8b5a-6d5c69db9e5e.webp"
+    },
+    {
+      "id": "e8f4a835-797e-4ac7-9f8d-ac07cd5bd8ff",
+      "categoryId": "920eb287-be83-47f9-aa1a-a0a60b17413e",
+      "name": "Agua mineral",
+      "libraryId": "bebidas-agua",
+      "price": 2000,
+      "order": 0,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/034f67db-98c2-4da4-9b84-c9bafd25849c.webp"
+    },
+    {
+      "id": "a9056df7-1c14-4e55-be76-9b9fb34660ae",
+      "categoryId": "920eb287-be83-47f9-aa1a-a0a60b17413e",
+      "name": "Soda",
+      "libraryId": "bebidas-soda",
+      "price": 2000,
+      "order": 10,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/1f66f927-cd6d-43b8-a473-ebdc3222760c.webp"
+    },
+    {
+      "id": "bfaa9284-a733-4d1f-9f75-148470d6e4ce",
+      "categoryId": "12ee6f22-1166-45c3-836b-0c5e3a92ef2b",
+      "name": "Gaseosa cola",
+      "libraryId": "bebidas-gaseosa-cola-vaso",
+      "price": 2500,
+      "order": 20,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/ffd8a5b2-733d-4574-b727-a791f997a142.webp"
+    },
+    {
+      "id": "dd35e34d-ba95-4952-959a-b9a5a649b7c1",
+      "categoryId": "12ee6f22-1166-45c3-836b-0c5e3a92ef2b",
+      "name": "Gaseosa lima limón",
+      "libraryId": "bebidas-gaseosa-lima-limon",
+      "price": 2500,
+      "order": 30,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/6ecd0dc6-deef-4d05-8cc8-86c481bad0a4.webp"
+    },
+    {
+      "id": "5aa409a1-7600-4301-945f-45c8654055ff",
+      "categoryId": "920eb287-be83-47f9-aa1a-a0a60b17413e",
+      "name": "Jugo de naranja",
+      "libraryId": "bebidas-jugo-naranja",
+      "price": 3500,
+      "order": 40,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/54942a84-5ec3-4c6e-b997-bf40bd7e93bc.webp"
+    },
+    {
+      "id": "c2c6da43-9be1-4c64-85d6-2ab6df4cb18f",
+      "categoryId": "920eb287-be83-47f9-aa1a-a0a60b17413e",
+      "name": "Limonada",
+      "libraryId": "bebidas-limonada",
+      "price": 3500,
+      "order": 50,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/b75d151f-0235-4db0-963e-69890f0a7667.webp"
+    },
+    {
+      "id": "355e1a9f-4210-4706-a6ba-9ff9b2cc8e7d",
+      "categoryId": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
+      "name": "Café",
+      "libraryId": "bebidas-cafe",
+      "price": 2500,
+      "order": 0,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/3ab96105-9b97-4567-a700-27c72f4d1b1d.webp"
+    },
+    {
+      "id": "7cffc3a7-224e-43b6-a77c-feb783b914ba",
+      "categoryId": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
+      "name": "Café con leche",
+      "libraryId": "bebidas-cafe-con-leche",
+      "price": 3000,
+      "order": 10,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/2e943644-05f6-436d-ae1d-fddaf39eb355.webp"
+    },
+    {
+      "id": "fc6fc3fb-dcb9-4de7-bd26-48ea6025d7ef",
+      "categoryId": "f55847b7-07eb-4a37-b156-7e3d7b25c12b",
+      "name": "Té",
+      "libraryId": "bebidas-te",
+      "price": 2200,
+      "order": 20,
+      "imagePath": "8c4f35a1-fd7d-4975-a94a-297706dcdad9/814cd5fa-edb8-48d1-8aa6-bbe01918316a.webp"
+    }
+  ]
+}
