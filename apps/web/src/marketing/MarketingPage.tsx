@@ -163,11 +163,11 @@ function ProductDemo() {
         </p>
         <a
           className="m-text-link"
-          href="/marketing/menu-real-local.jpg"
+          href="/marketing/valhalla-bebidas.webp"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Ampliar vista de ejemplo ↗
+          Ampliar vista de Valhalla ↗
         </a>
         <div className="m-demo-detail">
           <span>01</span>
@@ -192,14 +192,14 @@ function ProductDemo() {
       </div>
       <figure>
         <img
-          src="/marketing/menu-real-local.jpg"
+          src="/marketing/valhalla-bebidas.webp"
           width="390"
-          height="844"
+          height="728"
           loading="lazy"
           decoding="async"
-          alt="Ejemplo ilustrativo de una carta digital en un celular, con categorías, foto de producto y precio."
+          alt="Captura de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos."
         />
-        <figcaption>Vista ilustrativa de la plataforma.</figcaption>
+        <figcaption>Valhalla Space · Captura de su carta digital.</figcaption>
       </figure>
     </section>
   )
@@ -229,17 +229,17 @@ function Home() {
         </div>
         <div
           className="m-hero-art"
-          aria-label="Vista ilustrativa de la carta digital"
+          aria-label="Carta digital de Valhalla Space"
         >
           <span className="m-art-caption">TU CARTA. TU IDENTIDAD.</span>
           <div className="m-phone">
             <span className="m-phone-speaker" />
             <img
-              src="/marketing/menu-real-local.jpg"
-              width="390"
-              height="844"
+              src="/marketing/valhalla-portada.webp"
+              width="360"
+              height="728"
               fetchPriority="high"
-              alt="Vista ilustrativa de la plataforma con una carta digital de ejemplo."
+              alt="Captura de la carta de Valhalla Space con su marca, cervezas, precios y puntos."
             />
           </div>
           <div className="m-paper">

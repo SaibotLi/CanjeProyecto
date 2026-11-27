@@ -76,7 +76,10 @@ test('Commercial pages SSR without Auth, Supabase, profile or browser storage', 
     'demostración',
   ])
     assert.ok(home.toLowerCase().includes(text.toLowerCase()))
-  assert.match(home, /Vista ilustrativa de la plataforma/i)
+  assert.match(home, /Valhalla Space · Captura de su carta digital/i)
+  assert.match(home, /\/marketing\/valhalla-portada\.webp/)
+  assert.match(home, /\/marketing\/valhalla-bebidas\.webp/)
+  assert.doesNotMatch(home, /menu-real-local\.jpg/)
   assert.match(home, /sin fecha comprometida/i)
 })
 test('Prerendered output has unique metadata, real crawlable text and canonicals on every page', () => {
