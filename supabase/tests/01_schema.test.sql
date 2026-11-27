@@ -13,7 +13,7 @@ insert into expected_tables values
   ('public', 'menu_items', array['id','business_id','category_id','name','description','price_amount','image_path','image_alt','image_presentation','is_available','is_featured','is_active','display_order','created_at','updated_at'], array['id']),
   ('private', 'platform_admins', array['user_id','created_at'], array['user_id']),
   ('public','business_entitlements',array['business_id','loyalty_enabled','created_at','updated_at'],array['business_id']),
-  ('public','business_presentation',array['business_id','tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path','created_at','updated_at'],array['business_id']);
+  ('public','business_presentation',array['business_id','tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path','created_at','card_palette','updated_at'],array['business_id']);
 select has_schema('private', 'Private schema exists');
 select tables_are('public', array['businesses','profiles','business_memberships','loyalty_settings','menu_categories','menu_items','point_transactions','business_entitlements','business_presentation']);
 select tables_are('private', array['platform_admins']);
@@ -95,7 +95,7 @@ select has_unique('public','menu_categories','Category UNIQUE');
 select is((select count(*) from pg_constraint where conrelid='public.menu_items'::regclass and contype='u'),
   0::bigint, 'Items have no UNIQUE name');
 select is((select count(*) from pg_constraint c join expected_tables e
-  on c.conrelid=format('%I.%I',e.schema_name,e.table_name)::regclass where c.contype='c'), 31::bigint, '31 named CHECKs including reserved slugs and bounded presentation');
+  on c.conrelid=format('%I.%I',e.schema_name,e.table_name)::regclass where c.contype='c'), 32::bigint, '32 named CHECKs including reserved slugs, presentation and card palette');
 
 select has_trigger('auth','users','on_auth_user_created','Auth signup trigger');
 select triggers_are('public',t,array[t || '_set_updated_at'])

@@ -64,7 +64,7 @@ insert into expected_acl values
  ('public','menu_categories',true,true,array['business_id','name','slug','display_order','is_active'],array['name','slug','display_order','is_active']),
  ('public','menu_items',true,true,array['business_id','category_id','name','description','price_amount','image_path','image_alt','image_presentation','is_available','is_featured','is_active','display_order'],array['category_id','name','description','price_amount','image_path','image_alt','image_presentation','is_available','is_featured','is_active','display_order']),
  ('public','business_entitlements',true,true,array[]::text[],array[]::text[]),
- ('public','business_presentation',true,true,array[]::text[],array['tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path']);
+ ('public','business_presentation',true,true,array[]::text[],array['tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path','card_palette']);
 select is(has_table_privilege(r,format('%I.%I',s,t),p),case when p='SELECT' and r='anon' then anon_read when p='SELECT' and r='authenticated' then auth_read else false end,
   r||' '||s||'.'||t||' table '||p)
  from expected_acl cross join unnest(array['anon','authenticated','service_role']) r

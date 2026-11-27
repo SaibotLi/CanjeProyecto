@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { usePublicMenu } from '../features/menu/usePublicMenu'
 import type { MenuCategory } from '../features/menu/types'
 import { MenuSection } from '../features/menu/components/MenuSection'
@@ -7,25 +7,37 @@ import { PointsOnboarding } from '../features/menu/components/PointsOnboarding'
 import { MenuLoadState } from '../features/menu/components/MenuLoadState'
 import { useActiveCategory } from '../features/menu/useActiveCategory'
 import '../features/menu/menu.css'
+import '../features/business/cardPalette.css'
 import {useBusiness} from '../features/business/businessContext'
 import {businessPath} from '../features/business/businessRoutes'
+
+import {useAuth} from '../features/auth/authContext'
+import {useAuthority} from '../features/authority/authorityContext'
+import {canEditCardPalette} from '../features/business/cardPaletteData'
+import {CardPaletteEditor} from '../features/business/CardPaletteEditor'
 
 const noCategories: MenuCategory[] = []
 
 export function MenuPage() {
-  const {business}=useBusiness()
+  const {business,confirmCardPalette}=useBusiness()
+  const auth=useAuth(),authority=useAuthority()
+  const [editorOwner,setEditorOwner]=useState<string|null>(null)
+  const [paletteSaved,setPaletteSaved]=useState(false)
+  const canEdit=!auth.signingOut&&!auth.logoutError&&business.isActive&&canEditCardPalette(authority,business.id,auth.session?.user.id)
   const { state, retry } = usePublicMenu(business.slug)
   const menu = state.status === 'success' || state.status === 'empty' ? state.data : undefined
   const pointsEnabled=business.loyaltyEnabled&&menu?.pointsEnabled===true
   const categories = menu?.categories ?? noCategories
   const { activeSlug, navRef, selectCategory } = useActiveCategory(categories)
   return <div className="digital-menu">
+    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={menu?.items[0]} currencyPerPoint={menu?.previewCurrencyPerPoint??1000} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}}/>}
+    {paletteSaved&&<p role="status">Paleta guardada en todas las tarjetas.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
     <MenuLoadState status={state.status} onRetry={retry} />
     {state.status === 'success' && <CategoryNavigation categories={categories} activeSlug={activeSlug} onSelect={selectCategory} navRef={navRef} />}
     {categories.map((category, index) => <Fragment key={category.id}>
-      {menu && <MenuSection category={category} items={menu.items.filter(item => item.categoryId === category.id)} currencyPerPoint={menu.previewCurrencyPerPoint} pointsEnabled={pointsEnabled} />}
+      {menu && <MenuSection category={category} items={menu.items.filter(item => item.categoryId === category.id)} currencyPerPoint={menu.previewCurrencyPerPoint} pointsEnabled={pointsEnabled} onEditPalette={canEdit?()=>{setPaletteSaved(false);setEditorOwner(auth.session!.user.id)}:undefined} />}
       {index === 0 && menu&&pointsEnabled && <PointsOnboarding currencyPerPoint={menu.previewCurrencyPerPoint} businessName={business.name} pointsPath={businessPath(business.slug,'points')} />}
     </Fragment>)}
     {state.status === 'success' && <p className="menu-endnote">Precios en {business.currency}{pointsEnabled&&<> · Puntos estimados por producto, no un saldo.<br />La suma de estimaciones puede diferir de los puntos de un consumo total.</>}</p>}

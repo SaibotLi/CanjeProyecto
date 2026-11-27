@@ -224,6 +224,7 @@ export type Database = {
                     "accent": string;
                     "address": string;
                     "business_id": string;
+                    "card_palette": string;
                     "city": string;
                     "contact_phone": string;
                     "country_code": string;
@@ -241,6 +242,7 @@ export type Database = {
                     "accent"?: string;
                     "address"?: string;
                     "business_id": string;
+                    "card_palette"?: string;
                     "city"?: string;
                     "contact_phone"?: string;
                     "country_code"?: string;
@@ -258,6 +260,7 @@ export type Database = {
                     "accent"?: string;
                     "address"?: string;
                     "business_id"?: string;
+                    "card_palette"?: string;
                     "city"?: string;
                     "contact_phone"?: string;
                     "country_code"?: string;

@@ -1,0 +1,27 @@
+/* Card-only tokens: page theme, points and image geometry stay independent. */
+.drink-item { background:var(--card-surface,var(--color-surface));color:var(--card-text,var(--color-text));border-color:var(--card-border,var(--color-border)); }
+.drink-featured { border-color:color-mix(in srgb,var(--color-primary) 35%,var(--card-border,var(--color-border))); }
+.drink-media,.drink-media-cutout { background:var(--card-media,var(--color-surface-elevated)); }
+.drink-description,.drink-image-placeholder,.drink-unavailable h3,.drink-unavailable .drink-description,.drink-unavailable .drink-price { color:var(--card-muted,var(--color-text-muted)); }
+.card-palette-edit { display:inline-flex;align-items:center;min-height:44px;margin-top:.5rem;padding:.25rem .5rem;border:1px solid var(--card-border,var(--color-border));border-radius:.5rem;color:inherit;background:transparent;font-size:.75rem;text-decoration:underline;text-underline-offset:3px; }
+.card-palette-edit:hover { background:color-mix(in srgb,currentColor 8%,transparent); }
+.card-palette-dialog { margin:auto;width:min(42rem,calc(100% - 2rem));max-height:calc(100svh - 2rem);padding:clamp(1rem,4vw,1.75rem);border:1px solid var(--color-border);border-radius:1.25rem;background:var(--color-bg);color:var(--color-text);box-shadow:0 24px 80px #0008;overflow-y:auto; }
+.card-palette-dialog::backdrop { background:#000a; }
+.card-palette-dialog h2 { font-size:1.5rem; }
+.card-palette-dialog p { font-size:.875rem;line-height:1.5;margin-block:.75rem; }
+.card-palette-options { margin-block:1.25rem;border:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem; }
+.card-palette-options legend { margin-bottom:.75rem;font-weight:650;font-size:.875rem; }
+.card-palette-option { display:flex;gap:.625rem;align-items:center;padding:.75rem;border:1px solid var(--color-border);border-radius:.75rem;cursor:pointer;min-width:0; }
+.card-palette-option:has(input:checked) { border-color:var(--color-primary);outline:1px solid var(--color-primary); }
+.card-palette-option:has(input:focus-visible) { outline:3px solid var(--color-primary);outline-offset:3px; }
+.card-palette-option input { width:1rem;height:1rem;flex-shrink:0;accent-color:var(--color-primary); }
+.card-palette-option strong { display:block;font-size:.875rem; }
+.card-palette-option small { display:block;font-size:.75rem;color:var(--color-text-muted);margin-top:.25rem; }
+.card-palette-swatch { display:flex;flex:0 0 2rem;height:2rem;border:1px solid var(--color-border);border-radius:.35rem;overflow:hidden; }
+.card-palette-swatch span { width:50%;background:var(--card-media,var(--color-surface-elevated)); }
+.card-palette-swatch span+span { background:var(--card-surface,var(--color-surface)); }
+.card-palette-preview { margin-block:1rem; }
+.card-palette-preview .drink-item { pointer-events:none; }
+.card-palette-actions { display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem; }
+.card-palette-error { border:1px solid var(--color-border);border-radius:.5rem;padding:.75rem; }
+@media(max-width:35rem) { .card-palette-options { grid-template-columns:minmax(0,1fr); }.card-palette-actions button { width:100%; } }

@@ -138,3 +138,30 @@ Límites: navegador con safe-area efectiva 0; se verificaron viewport-fit y env(
 ## Theming futuro
 
 Cada negocio podrá aportar valores de marca que se asignen a los tokens semánticos. Esto no implica una UI multi-business ni un constructor de temas durante el MVP.
+
+## Paletas de tarjetas por comercio — 27/11/2026
+
+Implementación validada en LOCAL y publicación autorizada por el usuario. El Admin vigente del
+comercio abre «Editar paleta» desde cualquier tarjeta. Se aplica a todas las tarjetas,
+con vista previa y confirmación explícita. Ofrece el estilo original y cinco pares
+preseleccionados: Noche, Bosque, Borgoña, Marino y Arena. Cancelar no modifica datos.
+Se conservan el tema de página, los puntos, las imágenes y la geometría de las cards.
+
+Persistencia: `business_presentation.card_palette`, default `original`, CHECK de IDs
+permitidos. Migration forward-only `20261127120000_business_card_palette.sql`;
+reutiliza RLS existente de Admin de comercio activo y añade únicamente UPDATE de esa
+columna. Staff, Customer, otro comercio y Platform sin membership Admin no escriben.
+El guardado vuelve a comprobar la membresía, no reemplaza otros campos de settings y
+sólo confirma éxito con la fila devuelta por DB. Ante resultado incierto ofrece
+comprobar la carta antes de reintentar. No incorpora colores/CSS arbitrarios.
+
+Validación: lint, typecheck, build; tests de menú/Admin/SaaS y paletas; REST LOCAL con
+JWT reales (aislamiento, Staff/Customer/anon, Platform AAL2 read-only, negocio inactivo
+y revocación SAME JWT). Navegador: abrir desde ambas tarjetas, preview, cancelar,
+guardar ambas, persistencia tras reload, Escape y layout móvil sin overflow.
+Fixtures propias limpiadas, datos locales previos conservados, sin movimientos económicos.
+Migration aplicada y verificada en Hosted antes de publicar el frontend: ocho versiones
+exactas, políticas y datos protegidos intactos, presentaciones previas conservadas y
+paleta `original` por defecto. Valhalla mantiene sus 14 bebidas y 5 categorías.
+No se cambia su paleta automáticamente. Checks: 51 tests frontend, cinco checks REST
+LOCAL y 1.502 assertions de schema/ACL/SaaS; lint, typecheck y build PASS.

@@ -13,6 +13,7 @@
     "dev:saas:local": "node supabase/scripts/loyalty-dev.mjs",
     "test:saas": "pnpm --filter @canjeproyect/web test:saas",
     "supabase:test:saas": "node --test supabase/tests/saas-rest.test.mjs",
+    "supabase:test:card-palette": "node --test supabase/tests/card-palette-rest.test.mjs",
     "test:loyalty": "pnpm --filter @canjeproyect/web test:loyalty",
     "test:loyalty:local": "pnpm --filter @canjeproyect/web test:loyalty:local",
     "lint": "pnpm --filter @canjeproyect/web lint",

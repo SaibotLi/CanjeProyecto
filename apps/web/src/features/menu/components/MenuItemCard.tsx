@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { MenuItem } from '../types'
 import { formatMenuPrice, previewMenuPoints } from '../presentation'
 
-export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true }: { item: MenuItem; currencyPerPoint: number; pointsEnabled?: boolean }) {
+export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onEditPalette }: { item: MenuItem; currencyPerPoint: number; pointsEnabled?: boolean; onEditPalette?: () => void }) {
   const [failedImageUrl, setFailedImageUrl] = useState<string>()
   const hasImage = item.imageUrl && item.imageUrl !== failedImageUrl
   return <article className={['drink-item', item.isFeatured ? 'drink-featured' : '', !item.isAvailable ? 'drink-unavailable' : ''].filter(Boolean).join(' ')}>
@@ -14,6 +14,7 @@ export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true }: {
       <div className="drink-title-row"><h3>{item.name}</h3>{!item.isAvailable && <span className="unavailable-label">AGOTADO</span>}</div>
       {item.description && <p className="drink-description">{item.description}</p>}
       <div className="drink-details"><strong className="drink-price">{formatMenuPrice(item.price)}</strong>{pointsEnabled && <span className="drink-points" aria-label={`${previewMenuPoints(item.price, currencyPerPoint)} puntos estimados`}><span aria-hidden="true">⚡</span> +{previewMenuPoints(item.price, currencyPerPoint)} PTS</span>}</div>
+      {onEditPalette && <button type="button" className="card-palette-edit" onClick={onEditPalette}>Editar paleta</button>}
     </div>
   </article>
 }

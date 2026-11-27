@@ -13,7 +13,7 @@ select ok(not has_table_privilege(r,'public.business_presentation','INSERT,DELET
 select ok(not has_column_privilege('authenticated','public.business_presentation',c,'UPDATE'),'No identity/timestamp mutation: '||c)
   from unnest(array['business_id','created_at','updated_at']) c;
 select ok(has_column_privilege('authenticated','public.business_presentation',c,'UPDATE'),'Merchant-editable presentation: '||c)
-  from unnest(array['tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path']) c;
+  from unnest(array['tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path','card_palette']) c;
 select ok(not has_function_privilege(r,f,'EXECUTE'),'Internal only: '||r||'/'||f)
   from unnest(array['anon','authenticated','service_role','supabase_auth_admin']) r
   cross join unnest(array['private.provision_business(uuid,text,text,boolean,text)','private.initialize_business_configuration()','private.require_loyalty_entitlement(uuid,boolean)']) f;
@@ -32,5 +32,7 @@ select throws_ok($$insert into public.businesses(slug,name,timezone) values ('ad
 select throws_ok($$update public.business_presentation set logo_path='a11a0000-0000-4000-8000-000000000001/11111111-1111-4111-8111-111111111111.png' where business_id='cafe0000-0000-4000-8000-000000000001'$$,'23514',null,'Logo path is scoped to business');
 select throws_ok($$update public.business_presentation set template='custom-html' where business_id='cafe0000-0000-4000-8000-000000000001'$$,'23514',null,'No arbitrary template/code input');
 select throws_ok($$update public.business_presentation set website_url='javascript:alert(1)' where business_id='cafe0000-0000-4000-8000-000000000001'$$,'23514',null,'No executable contact URL');
+select is((select card_palette from public.business_presentation where business_id='cafe0000-0000-4000-8000-000000000001'),'original','New presentation inherits the theme until Admin selects a card palette');
+select throws_ok($$update public.business_presentation set card_palette='custom-css' where business_id='cafe0000-0000-4000-8000-000000000001'$$,'23514',null,'No arbitrary card color or code input');
 select * from finish();
 rollback;
