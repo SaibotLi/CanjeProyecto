@@ -277,7 +277,7 @@ body:has(#root > .marketing) {
 .m-phone {
   position: relative;
   width: 252px;
-  padding: 9px;
+  padding: 28px 9px 9px;
   border-radius: 34px;
   background: #0d1510;
   transform: rotate(7deg);
@@ -292,11 +292,11 @@ body:has(#root > .marketing) {
 }
 .m-phone-speaker {
   position: absolute;
-  top: 16px;
-  left: calc(50% - 28px);
-  width: 56px;
-  height: 9px;
-  background: #0d1510;
+  top: 11px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 5px;
+  background: #39433b;
   border-radius: 9px;
 }
 .m-paper {
@@ -395,18 +395,24 @@ body:has(#root > .marketing) {
 .m-demo figure {
   margin: 0;
   justify-self: center;
-  max-width: 300px;
-  padding: 1.5rem 1.5rem 1rem;
+  width: 100%;
+  max-width: 384px;
+}
+.m-demo-frame {
+  padding: 1.25rem;
   background: var(--soft);
-  border-radius: 120px 120px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 12px 28px #24302012;
+  transition: transform 200ms ease, box-shadow 200ms ease;
 }
 .m-demo figure img {
   width: 100%;
   height: auto;
   display: block;
-  border: 1px solid #c4cbbb;
-  border-radius: 15px;
-  box-shadow: 0 15px 30px #24302012;
+  border: 6px solid #0d1510;
+  border-radius: 18px;
+  box-shadow: 0 8px 18px #24302020;
 }
 .m-demo figcaption {
   font-size: 0.75rem;
@@ -844,8 +850,10 @@ body:has(#root > .marketing) {
     gap: 1.5rem;
   }
   .m-demo figure {
+    max-width: 320px;
+  }
+  .m-demo-frame {
     padding: 1rem;
-    max-width: 250px;
   }
 }
 @media (max-width: 600px) {
@@ -938,7 +946,7 @@ body:has(#root > .marketing) {
     font-size: 0.9rem;
   }
   .m-demo figure {
-    max-width: 255px;
+    max-width: 320px;
     width: 100%;
   }
   .m-section .m-kicker {
@@ -1268,6 +1276,9 @@ body:has(#root > .marketing) {
     display: inline-flex;
     align-items: center;
   }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .m-demo-frame:hover { transform: translateY(-4px); box-shadow: 0 16px 32px #2430201c; }
 }
 @media (prefers-reduced-motion: reduce) {
   .marketing * {
