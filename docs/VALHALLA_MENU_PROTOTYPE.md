@@ -2,7 +2,7 @@
 
 ## Current menu — beverages only
 
-Landing screenshots were refreshed on 2026-11-27 from the actual Hosted Valhalla menu: a branded beer view in the hero and a cocktail/wine view in the product section. Crops show public catalogue content only, excluding the signed-in operator navigation. Both are optimised WebP assets, about 25 KB each, with matching dimensions, accessible descriptions and a caption identifying Valhalla. The previous local demo image is removed. This update does not change the menu, account roles or the landing's account/navigation flow.
+Landing screenshots were refreshed on 2026-11-27 from the actual Hosted Valhalla menu: a branded beer view in the hero and a cocktail/wine view in the product section. Crops show public catalogue content only, excluding the signed-in operator navigation. The quality update re-renders the live public page at 3x through a temporary local capture surface, rather than enlarging the previous raster: hero 1080×2184, drinks 1170×2184. Visible capture sections are joined at exact pixel offsets and checked for continuity, then encoded as lossless WebP (about 430 KB each). Existing CSS display sizes, aspect ratios, frames and accessible descriptions are preserved. The previous local demo image is removed. This update does not change the menu, account roles or the landing's account/navigation flow.
 
 The hero capture was retaken and its phone bezel now reserves space above the screenshot for the speaker, so it cannot cross the Valhalla Space name. The second capture uses a larger rectangular frame with equal padding on all sides, a dark device border and a caption outside the coloured frame. Only the outer frame lifts slightly on pointer hover, respecting reduced-motion preferences.
 
