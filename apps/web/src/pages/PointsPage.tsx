@@ -43,6 +43,6 @@ function PointBalance({ businessId, businessName }: { businessId: string; busine
     {result.error && <AuthStatus error message="No pudimos actualizar el saldo. La última lectura sigue visible; reintentá al recuperar la conexión." />}
     <div className="section-heading"><h2>Mis movimientos</h2></div>
     {result.busy && !result.data ? <AuthStatus message="Cargando movimientos…" /> : result.data && <LoyaltyHistory entries={result.entries} more={result.more} />}
-    <p className="context-note">El saldo incluye todo tu historial en este negocio, también los consumos de cero puntos y sus reversas.</p>
+    <p className="context-note">El saldo disponible descuenta los puntos canjeados. Este historial muestra compras y reversas; consultá tus canjes en Usar mis puntos.</p>
   </>
 }

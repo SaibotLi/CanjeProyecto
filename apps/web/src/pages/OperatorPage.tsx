@@ -1,3 +1,5 @@
+import {RewardValidation} from '../features/loyalty/RewardValidation'
+import '../features/loyalty/rewards.css'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext'
@@ -73,6 +75,7 @@ function OperatorWorkspace({ userId, businessId }: { userId: string; businessId:
       <button className="button-primary" type="submit" disabled={locked || !enabled || !state.customer || preview === null}>{busy ? 'Confirmando…' : 'Confirmar acreditación'}</button>
     </form>}
     {context.business.loyaltyEnabled&&state.reversal && <section className="reversal-confirmation" aria-label="Confirmar reversa"><h2>Revertir consumo completo</h2>{selected && <p>{readableCode(selected.customer_code)} · {formatPaid(selected.paid_amount)} · {formatPoints(selected.points_delta)} puntos</p>}<p>Se conservará el crédito original y se registrará un movimiento compensatorio completo.</p><label htmlFor="reversal-reason">Motivo obligatorio</label><textarea id="reversal-reason" maxLength={240} value={state.reversal.reason} disabled={locked} onChange={e => store.reason(e.target.value)} /><div className="operator-links"><button type="button" className="button-secondary" disabled={locked} onClick={() => store.selectReversal(null)}>Cancelar reversa</button><button type="button" className="button-primary" disabled={locked || !admin || !business?.isActive || !selected || !state.reversal.reason.trim()} onClick={() => { void store.reverse() }}>Confirmar reversa completa</button></div></section>}
+    <RewardValidation disabled={!allowed||locked} onUsed={()=>{void refreshHistory()}}/>
     <section id="operational-history"><div className="section-heading"><h2>Historial operativo</h2><button type="button" className="button-secondary" disabled={history.busy} onClick={() => { void history.refresh() }}>Actualizar historial</button></div><p className="muted">{admin ? `Movimientos autorizados de ${context.business.name}.` : 'Tus acreditaciones y las reversas de esos consumos.'}</p>
       {allowed ? <>{history.error && <AuthStatus error message="No pudimos actualizar el historial. Reintentá; las operaciones pendientes se conservan." />}{history.busy && !history.data && <AuthStatus message="Cargando historial…" />}{history.data && <LoyaltyHistory entries={history.entries} operator admin={admin} disabled={locked || !business?.isActive || !context.business.loyaltyEnabled} reverse={store.selectReversal} more={history.more} />}</> : <AuthStatus message="Historial pausado hasta comprobar permisos actuales." />}
     </section>

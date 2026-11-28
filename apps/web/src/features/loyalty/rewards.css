@@ -22,3 +22,17 @@
 .rewards-how li span { font-size: .85rem; color: var(--color-text-muted); }
 .rewards-workspace > .button-secondary { justify-self: start; }
 @media (max-width: 800px) { .rewards-preview-grid { grid-template-columns: 1fr; } }
+
+.rewards-live-card { width: min(100%, 36rem); }
+.rewards-live-card .button-primary { width: 100%; white-space: normal; }
+.rewards-available { font-size: 1rem; padding-block: .5rem; }
+.rewards-available strong { color: var(--color-primary); }
+.reward-voucher-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1rem; margin-top: 1rem; }
+.reward-voucher { display: grid; align-content: start; gap: .8rem; padding: 1.25rem; border: 1px solid var(--color-primary); border-radius: 1rem; background: var(--color-surface); min-width: 0; }
+.reward-voucher-used { border-color: var(--color-border); color: var(--color-text-muted); }
+.reward-voucher-code { overflow-wrap: anywhere; user-select: all; font-size: .85rem; }
+.reward-validator { display: grid; gap: .85rem; margin-block: 1.5rem; }
+.reward-validator > input { width: 100%; min-width: 0; padding: .8rem; min-height: 48px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; }
+.reward-validator button { white-space: normal; }
+.reward-validation-result { border-left: 3px solid var(--color-primary); padding: 1rem; }
+.reward-confirmation { border-top: 1px solid var(--color-border); padding-top: 1rem; }

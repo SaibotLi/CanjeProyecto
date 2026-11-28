@@ -1,35 +1,53 @@
-import { Link } from 'react-router-dom'
-import { PageHeading } from '../components/PageHeading'
-import { Icon } from '../components/Icon'
-import { useBusiness } from '../features/business/businessContext'
-import { businessPath } from '../features/business/businessRoutes'
+import {useCallback,useRef,useState} from 'react'
+import {Link} from 'react-router-dom'
+import {PageHeading} from '../components/PageHeading'
+import {useBusiness} from '../features/business/businessContext'
+import {businessPath} from '../features/business/businessRoutes'
+import {useAuth} from '../features/auth/authContext'
+import {AuthRequired} from '../features/auth/AuthRequired'
+import {useLoyaltyRead} from '../features/loyalty/useLoyaltyRead'
+import {formatPaid,formatPoints} from '../features/loyalty/loyaltyData'
+import {claimReward,pendingClaim,readRewards,RewardError,type Voucher} from '../features/loyalty/rewardData'
 import '../features/loyalty/rewards.css'
-
-const examples = [
-  { id: 'small', points: 100, amount: '$1.000', minimum: '$10.000', caption: 'Un detalle para tu próxima visita.' },
-  { id: 'medium', points: 200, amount: '$2.000', minimum: '$20.000', caption: 'Volver tiene sus pequeños premios.' },
-  { id: 'large', points: 300, amount: '$3.000', minimum: '$30.000', caption: 'Más encuentros, más motivos para volver.' },
-] as const
-
-export function RewardsPage() {
-  const { business } = useBusiness()
-  const pointsPath = businessPath(business.slug, 'points')
-  if (!business.loyaltyEnabled) return <section className="auth-panel"><h1>Recompensas no disponibles</h1><p>Este comercio no tiene habilitada la sección de puntos.</p><Link className="button-secondary" to={businessPath(business.slug)}>Volver a la carta</Link></section>
-  return <div className="rewards-workspace">
-    <PageHeading eyebrow={business.name} title="Usar mis puntos" description="Un adelanto de los beneficios que podrían acompañar tu próxima visita." />
-    <aside className="rewards-preview-notice" aria-labelledby="rewards-preview-title"><span className="rewards-preview-icon"><Icon name="gift" /></span><div><strong id="rewards-preview-title">Vista previa · canjes todavía no habilitados</strong><p>Los puntos, descuentos y condiciones de abajo son ejemplos. No son ofertas vigentes y no se descontará nada de tu saldo.</p></div></aside>
-    <section className="rewards-preview-grid" aria-label="Ejemplos de recompensas">
-      {examples.map((reward, index) => <article className="rewards-preview-card" key={reward.id}>
-        <div className="rewards-preview-top"><span className="rewards-preview-icon"><Icon name="gift" /></span><span className="rewards-points">{reward.points} puntos · ejemplo</span></div>
-        <span className="eyebrow">PARA TU PRÓXIMA COMPRA</span>
-        <h2>{reward.amount}<span>menos</span></h2>
-        <p className="rewards-caption">{reward.caption}</p>
-        <div className="rewards-example-terms"><strong>Condiciones ilustrativas</strong><p>Compra mínima de {reward.minimum}.</p><p>Un beneficio por compra. No acumulable con promociones.</p></div>
-        <button className="button-secondary" type="button" disabled aria-describedby={`reward-unavailable-${index}`}>Reclamar recompensa</button>
-        <small id={`reward-unavailable-${index}`} className="muted">Próximamente · todavía no se puede reclamar</small>
-      </article>)}
-    </section>
-    <section className="rewards-how"><h2>Así se verá el recorrido</h2><ol><li><strong>Acumulá puntos</strong><span>Consultá tus consumos confirmados desde Mis puntos.</span></li><li><strong>Elegí tu beneficio</strong><span>En el futuro podrás ver los premios disponibles y sus condiciones.</span></li><li><strong>Usalo en tu visita</strong><span>El canje y la validación por el personal se habilitarán más adelante.</span></li></ol></section>
-    <Link className="button-secondary" to={pointsPath}>Volver a mis puntos</Link>
-  </div>
+export function RewardsPage(){const auth=useAuth(),{business}=useBusiness();return <AuthRequired>{auth.session&&<RewardsWorkspace key={`${business.id}:${auth.session.user.id}`}/>}</AuthRequired>}
+function RewardsWorkspace(){
+ const auth=useAuth(),{business}=useBusiness(),userId=auth.session!.user.id
+ const load=useCallback(()=>readRewards(auth.store,business.id),[auth.store,business.id]),account=useLoyaltyRead(load,auth.revision)
+ const [confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[issued,setIssued]=useState<Voucher|null>(null),inFlight=useRef(false)
+ const key=`canje.reward.claim:${business.id}:${userId}`
+ const [pending,setPending]=useState(()=>{try{return !!window.sessionStorage.getItem(key)}catch{return false}})
+ const current=()=>auth.store.getSnapshot().session?.user.id===userId&&!auth.store.getSnapshot().signingOut
+ async function claim(){
+  if(inFlight.current)return
+  inFlight.current=true;setBusy(true);setMessage('')
+  try{
+   let requestId:string
+   try{requestId=pendingClaim(window.sessionStorage,key)}catch{throw new RewardError('No pudimos conservar el intento en este navegador. No se envió el canje.',true)}
+   setPending(true)
+   const voucher=await claimReward(auth.store,business.id,requestId)
+   if(!current())return
+   setIssued(voucher);setConfirm(false);setMessage('Canje confirmado. Mostrá el comprobante al personal para utilizarlo.')
+   try{window.sessionStorage.removeItem(key);setPending(false)}catch{setMessage('Canje confirmado. Conservá el comprobante; este navegador no pudo limpiar el intento anterior.')}
+   await account.refresh()
+  }catch(cause){if(current()){setMessage(cause instanceof Error?cause.message:'No pudimos confirmar el canje.');if(cause instanceof RewardError&&cause.definite&&!pending){try{window.sessionStorage.removeItem(key);setPending(false)}catch{/* Keep safe retry intent. */}}}}
+  finally{inFlight.current=false;setBusy(false)}
+ }
+ const offer=account.data?.offer,affordable=!!offer&&BigInt(account.data!.balance)>=BigInt(offer.points_cost)
+ const loadedVouchers=account.data?.vouchers??[]
+ const vouchers=issued&&!loadedVouchers.some(v=>v.id===issued.id)?[issued,...loadedVouchers]:loadedVouchers
+ return <div className="rewards-workspace"><PageHeading eyebrow={business.name} title="Usar mis puntos" description="Canjeá tus puntos por un descuento para tu próxima compra."/>
+  {account.error&&<div role="alert"><p>No pudimos cargar tus recompensas. Si es la primera vez, el administrador debe aplicar la migración de canjes en Supabase.</p><button type="button" className="button-secondary" onClick={()=>void account.refresh()}>Reintentar</button></div>}
+  {account.busy&&!account.data&&<p role="status">Consultando saldo y comprobantes…</p>}
+  {account.data&&<p className="rewards-available">Saldo disponible: <strong>{formatPoints(account.data.balance)} puntos</strong></p>}
+  {offer?<article className="rewards-preview-card rewards-live-card"><span className="eyebrow">TU PRÓXIMA COMPRA</span><h2>{formatPaid(offer.discount_amount)}<span>de descuento</span></h2><p>Por {formatPoints(offer.points_cost)} puntos.</p><p>Válido en cualquier producto de {business.name}. Un solo uso, hasta el importe de la compra y sin vuelto.</p><p className="muted">Los puntos se descuentan al crear el comprobante, no al usarlo. No vence y no se puede cancelar desde la app.</p>
+   {!offer.enabled&&<p role="status">Los nuevos canjes están pausados. Tus comprobantes anteriores se conservan.</p>}
+   {!affordable&&<p className="muted">Necesitás {formatPoints((BigInt(offer.points_cost)-BigInt(account.data!.balance)).toString())} puntos más.</p>}
+   {!confirm?<button className="button-primary" type="button" disabled={busy||pending||account.busy||account.error||!offer.enabled||!affordable} onClick={()=>setConfirm(true)}>Canjear {formatPoints(offer.points_cost)} puntos</button>:<div className="reward-confirmation"><p>¿Confirmás el canje de {formatPoints(offer.points_cost)} puntos? El descuento queda en un comprobante personal para mostrar al comercio.</p><div className="operator-links"><button type="button" className="button-secondary" disabled={busy||pending} onClick={()=>setConfirm(false)}>Volver</button><button type="button" className="button-primary" disabled={busy||pending||!offer.enabled||!affordable} onClick={()=>void claim()}>Confirmar canje</button></div></div>}
+  </article>:account.data&&<p>Este comercio todavía no tiene una recompensa configurada.</p>}
+  {pending&&<section className="rewards-preview-notice"><div><strong>Hay un canje pendiente de confirmar</strong><p>Recuperá el mismo intento. No se creará otro descuento ni se cobrarán dos veces los puntos.</p><button type="button" className="button-primary" disabled={busy} onClick={()=>void claim()}>{busy?'Verificando…':'Recuperar mismo canje'}</button></div></section>}
+  {message&&<p role="status">{message}</p>}
+  <section aria-labelledby="my-vouchers"><h2 id="my-vouchers">Mis comprobantes</h2><p className="muted">Estos canjes ya descontaron puntos. El personal de {business.name} debe verificar el código antes de aplicar el descuento.</p><div className="reward-voucher-list">{vouchers.map(v=><VoucherCard key={v.id} voucher={v}/>)}{account.data&&!vouchers.length&&<p>Todavía no tenés comprobantes.</p>}</div></section>
+  <Link className="button-secondary" to={businessPath(business.slug,'points')}>Volver a mis puntos</Link>
+ </div>
 }
+function VoucherCard({voucher:v}:{voucher:Voucher}){const [copied,setCopied]=useState(false),[error,setError]=useState(false);return <article className={`reward-voucher ${v.status==='used'?'reward-voucher-used':''}`}><span className="eyebrow">{v.status==='available'?'DISPONIBLE · UN SOLO USO':'YA UTILIZADO'}</span><h3>{formatPaid(v.discount_amount)} de descuento</h3><p>{formatPoints(v.points_cost)} puntos canjeados</p><code className="reward-voucher-code">{v.id}</code>{v.status==='available'&&<button type="button" className="button-secondary" onClick={()=>{void navigator.clipboard.writeText(v.id).then(()=>{setCopied(true);setError(false)}).catch(()=>setError(true))}}>{copied?'Código copiado':'Copiar código para el personal'}</button>}{error&&<p role="alert">No pudimos copiarlo. Seleccioná el código manualmente.</p>}{v.status==='used'&&v.applied_discount&&<p>Descuento aplicado: {formatPaid(v.applied_discount)}.</p>}</article>}
