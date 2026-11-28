@@ -6,7 +6,7 @@ export function businessPath(slug: string, section = ''): string {
   if (!isBusinessSlug(slug)) throw new Error('Comercio inválido.')
   return `/${slug}${section ? `/${section}` : ''}`
 }
-const sections = new Set(['','profile','points','operar','admin','admin/categories','admin/products','admin/settings','admin/share'])
+const sections = new Set(['','profile','points','rewards','operar','admin','admin/categories','admin/products','admin/settings','admin/share'])
 export function businessDestination(value: unknown): string | null {
   if (typeof value !== 'string') return null
   const [,slug,...rest] = value.split('/')

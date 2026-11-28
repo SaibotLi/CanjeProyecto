@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { CustomerLayout } from '../layouts/CustomerLayout'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { MenuPage } from '../pages/MenuPage'
+import { RewardsPage } from '../pages/RewardsPage'
 import { PointsPage } from '../pages/PointsPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { AdminPage } from '../pages/AdminPage'
@@ -29,7 +30,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <PlatformHomePage /> },
       { path: '/points', element: <LegacyRoute section="points" /> },
       { path: '/operar', element: <LegacyRoute section="operar" /> },
-      { path: '/rewards', element: <LegacyRoute section="points" /> },
+      { path: '/rewards', element: <LegacyRoute section="rewards" /> },
       { path: '/profile', element: <AuthRequired><ProfilePage /></AuthRequired> },
       { path: '/login', element: <AuthPage key="login" mode="login" /> },
       { path: '/register', element: <AuthPage key="register" mode="register" /> },
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
       {index:true,element:<MenuPage/>},
       {path:'profile',element:<AuthRequired><ProfilePage/></AuthRequired>},
       {path:'points',element:<PointsPage/>},
+      {path:'rewards',element:<RewardsPage/>},
       {path:'operar',element:<AuthRequired><OperatorPage/></AuthRequired>},
       {path:'*',element:<NotFoundPage/>},
     ]},

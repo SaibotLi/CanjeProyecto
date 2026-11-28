@@ -1,0 +1,24 @@
+.rewards-workspace { display: grid; gap: 1.5rem; min-width: 0; }
+.rewards-workspace .page-heading { margin-bottom: 0; }
+.rewards-preview-notice { display: flex; align-items: flex-start; gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.rewards-preview-notice strong { font-size: .95rem; }
+.rewards-preview-notice p { margin-top: .4rem; font-size: .85rem; color: var(--color-text-muted); }
+.rewards-preview-icon { display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-primary); }
+.rewards-preview-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+.rewards-preview-card { display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.25rem, 3vw, 1.75rem); min-width: 0; border: 1px solid var(--color-border); border-radius: 1.25rem; background: linear-gradient(150deg,color-mix(in srgb,var(--color-primary) 5%,var(--color-surface)),var(--color-surface)); }
+.rewards-preview-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; }
+.rewards-points { padding: .35rem .6rem; border: 1px solid var(--color-border); border-radius: 99px; font-size: .7rem; color: var(--color-primary); }
+.rewards-preview-card h2 { font-size: clamp(2.5rem, 5vw, 3.5rem); color: var(--color-text); }
+.rewards-preview-card h2 span { display: block; font-family: var(--font-body); font-size: 1rem; margin-top: .35rem; color: var(--color-primary); }
+.rewards-caption { color: var(--color-text-muted); font-size: .9rem; }
+.rewards-example-terms { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--color-border); font-size: .75rem; }
+.rewards-example-terms p { margin-top: .4rem; color: var(--color-text-muted); }
+.rewards-preview-card button { width: 100%; white-space: normal; }
+.rewards-preview-card small { font-size: .7rem; }
+.rewards-how { padding-block: 1rem; }
+.rewards-how h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+.rewards-how ol { margin: 0; padding-left: 1.4rem; display: grid; gap: .9rem; }
+.rewards-how li strong, .rewards-how li span { display: block; }
+.rewards-how li span { font-size: .85rem; color: var(--color-text-muted); }
+.rewards-workspace > .button-secondary { justify-self: start; }
+@media (max-width: 800px) { .rewards-preview-grid { grid-template-columns: 1fr; } }

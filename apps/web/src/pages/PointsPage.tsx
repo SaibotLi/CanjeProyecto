@@ -34,6 +34,7 @@ function OwnPoints({ userId }: { userId: string }) {
     {details.busy && !details.data && <AuthStatus message="Cargando tu cuenta de puntos…" />}
     {details.error && <div role="alert">No pudimos actualizar tu código y negocio. <button type="button" className="button-secondary" onClick={() => { void details.refresh() }}>Reintentar</button></div>}
     {business.loyaltyEnabled&&details.data?.code&&<section className="customer-code-card"><span className="eyebrow">TU CÓDIGO PERSONAL</span><p className="customer-code">{readableCode(details.data.code)}</p><button type="button" className="button-secondary" onClick={() => { void copy() }}>{copied ? 'Código copiado' : 'Copiar código'}</button>{copyError && <p role="alert">No pudimos copiarlo. Podés seleccionar el código y copiarlo manualmente.</p>}<p className="muted">Mostralo al personal antes de acreditar tu consumo. Este código sólo identifica tu cuenta.</p></section>}
+    <Link className="button-primary" to={businessPath(business.slug,'rewards')}>Usar mis puntos · ver recompensas</Link>
     <PointBalance key={business.id} businessId={business.id} businessName={business.name}/>
   </div>
 }
