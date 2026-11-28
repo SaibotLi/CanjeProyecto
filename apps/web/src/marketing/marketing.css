@@ -97,26 +97,17 @@ body:has(#root > .marketing) {
 .m-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-  font-size: 1.15rem;
+  gap: 0.55rem;
+  font-weight: 780;
+  letter-spacing: -0.055em;
+  font-size: 1.4rem;
   white-space: nowrap;
 }
 .m-mark {
-  display: grid;
-  grid-template-columns: repeat(2, 8px);
-  gap: 3px;
-  transform: rotate(-8deg);
+  display: block;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-}
-.m-mark i {
-  height: 8px;
-  background: var(--green);
-  border-radius: 2px;
-}
-.m-mark i:last-child {
-  border-radius: 100%;
 }
 .m-header nav {
   display: flex;
@@ -127,13 +118,18 @@ body:has(#root > .marketing) {
 .m-header nav a {
   padding: 0.6rem 0;
 }
-.m-header nav .m-account {
+.m-header .m-account {
   border: 1px solid var(--green);
   background: var(--green);
   color: white;
   font-weight: 600;
   border-radius: 99px;
   padding: 0.65rem 1.2rem;
+  font-size: .82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height:44px;
 }
 .m-header nav a:not(.m-account):hover,
 .m-footer a:hover {
@@ -222,7 +218,7 @@ body:has(#root > .marketing) {
 }
 @media (hover: hover) {
   .m-button:hover,
-  .m-header nav .m-account:hover {
+  .m-header .m-account:hover {
     background: var(--green-hover);
     color: white !important;
   }
@@ -288,7 +284,7 @@ body:has(#root > .marketing) {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 25px;
+  border-radius: 14px;
 }
 .m-phone-speaker {
   position: absolute;
@@ -862,10 +858,10 @@ body:has(#root > .marketing) {
     gap: 1rem;
   }
   .m-brand {
-    font-size: 0.95rem;
+    font-size: 1.2rem;
     gap: 0.5rem;
   }
-  .m-header nav .m-account {
+  .m-header .m-account {
     font-size: 0.65rem;
     padding: 0.6rem 0.8rem;
   }
@@ -1040,7 +1036,7 @@ body:has(#root > .marketing) {
     font-size: 3.15rem;
   }
   .m-brand {
-    font-size: 0.85rem;
+    font-size: 1.1rem;
   }
   .m-hero-actions {
     align-items: flex-start;
@@ -1190,9 +1186,6 @@ body:has(#root > .marketing) {
 .marketing-home .m-closing .m-kicker {
   color: var(--acid);
 }
-.marketing-home .m-footer .m-mark i {
-  background: var(--acid);
-}
 @media (min-width: 601px) {
   .marketing-home .m-plan > p:nth-child(3) {
     min-height: 4.8em;
@@ -1290,7 +1283,7 @@ body:has(#root > .marketing) {
   .marketing-home .m-fine {
     font-size: 0.75rem !important;
   }
-  .m-header nav .m-account {
+  .m-header .m-account {
     font-size: 0.75rem;
     min-height: 44px;
     display: inline-flex;
@@ -1329,3 +1322,15 @@ body:has(#root > .marketing) {
 .m-phone-link:focus-visible, .m-demo-link:focus-visible { outline: 3px solid #f4c900; outline-offset: 6px; }
 .m-demo-pill { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: rgba(9, 13, 18, 0.92); color: #f4c900; border: 1px solid rgba(244, 201, 0, 0.55); padding: .42rem .9rem; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); transition: background-color 150ms, color 150ms; }
 .m-phone-link:hover .m-demo-pill, .m-demo-link:hover .m-demo-pill { background: #f4c900; color: #171910; }
+.m-hero-benefit { display: block; color: var(--ink); font-weight: 550; }
+@media (max-width: 860px) {
+  .m-header { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .25rem .5rem; padding-block: .7rem .4rem; }
+  .m-header > .m-brand { grid-column: 1/3; grid-row: 1; align-self: center; }
+  .m-header nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-column: 1/5; grid-row: 2; gap: .35rem; }
+  .m-header .m-account { grid-column: 3/5; grid-row: 1; justify-self: end; align-self: center; min-height:44px; }
+  .m-header nav > a:not(.m-account) { display: flex; align-items: center; justify-content: center; min-height:44px; font-size: .78rem; padding: .25rem 0; }
+}
+@media (max-width: 600px) {
+  .marketing-home .m-hero h1 { font-size: clamp(2rem,9vw,3rem); max-width: 16ch; line-height:1.08; }
+  .marketing-home .m-hero-copy { padding-top: 2rem; }
+}
