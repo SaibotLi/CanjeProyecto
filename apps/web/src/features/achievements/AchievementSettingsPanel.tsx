@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState, type FormEvent} from 'react'
 import {useAuth} from '../auth/authContext'
 import {useBusiness} from '../business/businessContext'
-import {defaultSettings, weekdayLabels, achievements, conditionText, type AchievementSettings} from './achievementModel'
+import {defaultSettings, weekdayLabels, achievements, conditionText, activeIds, bonusOf, type AchievementSettings} from './achievementModel'
 import {readAchievements, saveAchievementSettings} from './achievementData'
 import {notifyAchievements} from './useAchievements'
 import './achievements.css'
@@ -70,32 +70,30 @@ export function AchievementSettingsPanel() {
             />
             Activar logros en este comercio
           </label>
-          {achievements.map(a => (
-            <div key={a.id} className="achievement-admin-row">
-              <label>
-                {a.name}: días necesarios
-                <input
-                  type="number"
-                  min={1}
-                  max={365}
-                  required
-                  value={settings[a.goal]}
-                  onChange={e => setSettings(s => ({...s, [a.goal]: Number(e.target.value)}))}
-                />
-              </label>
-              <label>
-                Bonus (PTS, 0 = solo estético)
-                <input
-                  type="number"
-                  min={0}
-                  max={500}
-                  required
-                  value={settings[a.bonus] ?? 0}
-                  onChange={e => setSettings(s => ({...s, [a.bonus]: Number(e.target.value)}))}
-                />
-              </label>
-            </div>
-          ))}
+          <p className="muted">Ocho logros esenciales y rangos de fidelidad recomendados. Activá los sociales solo si tu equipo puede verificarlos en barra.</p>
+          <div className="achievement-toggle-grid">
+            {achievements.map(a => <label key={a.id} className="achievement-toggle">
+              <input type="checkbox" checked={activeIds(settings).includes(a.id)} onChange={e => setSettings(s => ({
+                ...s, active_ids: e.target.checked ? [...activeIds(s), a.id] : activeIds(s).filter(id => id !== a.id),
+              }))}/>
+              <span><strong>{a.name}</strong><small>{a.frame ? `Marco ${a.frame} · ` : ''}{a.metric === 'manual' ? 'Validación manual · ' : ''}+{bonusOf(a.id, settings)} PTS</small></span>
+            </label>)}
+          </div>
+          <details className="achievement-advanced">
+            <summary>Personalizar metas y bonus existentes</summary>
+            {(['first', 'regular', 'quiet'] as const).map(id => {
+              const a = achievements.find(item => item.id === id)!
+              const goal = `${id}_goal` as const, bonus = `${id}_bonus` as const
+              return <div key={id} className="achievement-admin-row">
+                <label>{a.name}: días necesarios
+                  <input type="number" min={1} max={365} required value={settings[goal]} onChange={e => setSettings(s => ({...s, [goal]: Number(e.target.value)}))}/>
+                </label>
+                <label>Bonus (0–500 PTS)
+                  <input type="number" min={0} max={500} required value={bonusOf(id, settings)} onChange={e => setSettings(s => ({...s, [bonus]: Number(e.target.value)}))}/>
+                </label>
+              </div>
+            })}
+          </details>
           <fieldset>
             <legend>Aliado de la calma: días a potenciar</legend>
             <div className="achievement-weekdays">
@@ -125,9 +123,9 @@ export function AchievementSettingsPanel() {
           <p className="muted">Zona: {business.timezone}. Elegí un intervalo dentro del mismo día.</p>
         </fieldset>
         <div className="achievement-rule-preview">
-          {achievements.map(a => (
+          {achievements.filter(a => activeIds(settings).includes(a.id)).map(a => (
             <p key={a.id}>
-              <strong>{a.name} (+{settings[a.bonus] ?? 0} PTS):</strong> {conditionText(a.id, settings)}
+              <strong>{a.name} (+{bonusOf(a.id, settings)} PTS):</strong> {conditionText(a.id, settings)}
             </p>
           ))}
         </div>

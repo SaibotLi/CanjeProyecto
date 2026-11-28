@@ -6,7 +6,7 @@ import {AvatarImage} from '../auth/UserAvatar'
 import {useAvatar} from '../auth/useAvatar'
 import {useBusinessOptional} from '../business/businessContext'
 import {businessPath} from '../business/businessRoutes'
-import {achievements, bonusOf, conditionText, type AchievementId} from './achievementModel'
+import {achievements, bonusOf, conditionText, goalOf, progressOf, progressUnit, frameName, visibleAchievements, type AchievementId} from './achievementModel'
 import {useAchievements, notifyAchievements} from './useAchievements'
 import {claimAchievementBonus, equipAchievement} from './achievementData'
 import './achievements.css'
@@ -81,9 +81,10 @@ export function AchievementCollection() {
     const owner = auth.session?.user.id
     inFlight.current = true; setBusy(true); setError(''); setStatus('')
     try {
-      await claimAchievementBonus(auth.store.getClient(), business.id, id)
+      const confirmed = await claimAchievementBonus(auth.store.getClient(), business.id, id)
+      if (!confirmed.claimed_bonuses?.includes(id)) throw Error('No pudimos confirmar el bonus. Actualizá tu colección e intentá de nuevo.')
       if (auth.store.getSnapshot().session?.user.id === owner) {
-        setStatus(`¡+${points} PTS acreditados en tu saldo de ${business.name}!`)
+        setStatus(`¡Bonus de +${confirmed.claimed_bonus_points?.[id] ?? points} PTS confirmado en ${business.name}!`)
         notifyAchievements()
       }
     } catch (cause) {
@@ -100,6 +101,7 @@ export function AchievementCollection() {
         <span className="eyebrow">TU HISTORIA EN {business.name}</span>
         <h2 id="collection-title">Pequeñas visitas. Grandes historias.</h2>
         <p className="muted">Títulos, marcos exclusivos y puntos bonus por tus visitas confirmadas.</p>
+        <button type="button" className="button-secondary achievement-refresh" disabled={busy} onClick={state.reload}>Actualizar logros</button>
       </div>
       {data.admin_preview && (
         <p className="achievement-notice">Modo de prueba de administrador: podés equipar títulos y marcos. Los puntos bonus solo se acreditan con compras reales confirmadas.</p>
@@ -109,19 +111,22 @@ export function AchievementCollection() {
       )}
       {status && <p role="status" className="rewards-status-message">{status}</p>}
       <div className="achievement-cards">
-        {achievements.map(achievement => {
+        {visibleAchievements(data).map(achievement => {
           const unlocked = (data.enabled || data.admin_preview) && data.unlocked.includes(achievement.id)
           const genuinelyUnlocked = data.enabled && realUnlocked.includes(achievement.id)
-          const bonus = bonusOf(achievement.id, data.settings)
+          const claimable = genuinelyUnlocked && (data.claims_enabled ?? true)
           const alreadyClaimed = claimed.includes(achievement.id)
-          const progress = achievement.id === 'quiet' ? data.quiet_visits : data.visits
-          const goal = data.settings[achievement.goal]
+          const bonus = alreadyClaimed ? data.claimed_bonus_points?.[achievement.id] ?? bonusOf(achievement.id, data.settings) : bonusOf(achievement.id, data.settings)
+          const progress = progressOf(achievement.id, data)
+          const goal = goalOf(achievement.id, data.settings)
+          const canEquipFrame = data.frame_unlocked?.includes(achievement.id) === true
+          const frame = achievement.frame ?? (canEquipFrame ? frameName(achievement.id) : null)
           return (
-            <article key={achievement.id} className={`achievement-card reward-frame-${achievement.id}`}>
+            <article key={achievement.id} className={`achievement-card reward-frame-${frame ? achievement.id : "default"} ${unlocked ? "achievement-card-ready" : "achievement-card-locked"}`}>
               <div className="achievement-card-top">
                 <span className="achievement-sigil" aria-hidden="true">{achievement.icon}</span>
                 <span className="achievement-state">
-                  {data.admin_preview && !genuinelyUnlocked ? 'PRUEBA ADMIN' : unlocked ? 'DESBLOQUEADO' : 'POR DESCUBRIR'}
+                  {alreadyClaimed ? 'COMPLETADO' : data.admin_preview && !genuinelyUnlocked ? 'PRUEBA ADMIN' : claimable && bonus > 0 ? 'RECLAMABLE' : unlocked ? 'COMPLETADO' : 'BLOQUEADO'}
                 </span>
               </div>
               <h3>{achievement.name}</h3>
@@ -131,32 +136,49 @@ export function AchievementCollection() {
                   <PointsBadge>+{bonus} PTS</PointsBadge>
                   {alreadyClaimed ? (
                     <span className="muted">Bonus acreditado ✓</span>
-                  ) : genuinelyUnlocked ? (
+                  ) : claimable ? (
                     <button type="button" className="button-primary" disabled={busy} onClick={() => void claimBonus(achievement.id, bonus)}>
                       Reclamar +{bonus} PTS
                     </button>
+                  ) : genuinelyUnlocked ? (
+                    <span className="muted">Acreditación de puntos pausada</span>
                   ) : (
                     <span className="muted">Se desbloquea al completar el logro</span>
                   )}
                 </div>
               )}
               <strong className="achievement-reward-title">{achievement.title}</strong>
-              <p className="muted">{achievement.frame}</p>
+              {frame && <p className="achievement-frame-preview"><span aria-hidden="true" className="achievement-frame-swatch"/> Marco {frame}</p>}
               <p className="achievement-condition">{conditionText(achievement.id, data.settings)}</p>
               <progress max={goal} value={Math.min(progress, goal)} aria-label={`Progreso de ${achievement.name}`} />
-              <span className="muted">{Math.min(progress, goal)} / {goal} días registrados</span>
+              <span className="muted">{Math.min(progress, goal)} / {goal} {progressUnit(achievement.id)}</span>
               <div className="achievement-equip-actions">
                 <button type="button" className="button-secondary" disabled={busy || !unlocked} aria-pressed={data.title === achievement.id} onClick={() => void equip('title', achievement.id)}>
                   {data.title === achievement.id ? 'Título equipado' : 'Usar título'}
                 </button>
-                <button type="button" className="button-secondary" disabled={busy || !unlocked} aria-pressed={data.frame === achievement.id} onClick={() => void equip('frame', achievement.id)}>
+                {frame && <button type="button" className="button-secondary" disabled={busy || !canEquipFrame} aria-pressed={data.frame === achievement.id} onClick={() => void equip('frame', achievement.id)}>
                   {data.frame === achievement.id ? 'Marco equipado' : 'Usar marco'}
-                </button>
+                </button>}
               </div>
             </article>
           )
         })}
       </div>
+      <fieldset className="achievement-equipment-picker" disabled={busy}>
+        <legend>Personalizá tu tarjeta</legend>
+        <label>Título
+          <select value={data.title ?? ''} onChange={e => void equip('title', (e.target.value || null) as AchievementId | null)}>
+            <option value="">Sin título</option>
+            {achievements.filter(a => data.unlocked.includes(a.id)).map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
+          </select>
+        </label>
+        <label>Marco
+          <select value={data.frame ?? ''} onChange={e => void equip('frame', (e.target.value || null) as AchievementId | null)}>
+            <option value="">Marco clásico</option>
+            {data.frame_unlocked?.map(id => <option key={id} value={id}>{frameName(id)}</option>)}
+          </select>
+        </label>
+      </fieldset>
       <div className="achievement-reset">
         <button type="button" className="button-secondary" disabled={busy || !data.title} onClick={() => void equip('title', null)}>Sin título</button>
         <button type="button" className="button-secondary" disabled={busy || !data.frame} onClick={() => void equip('frame', null)}>Marco clásico</button>

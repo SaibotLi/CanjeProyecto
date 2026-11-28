@@ -25,6 +25,17 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            "achievement_catalog": {
+                Args: Record<PropertyKey, never>;
+                Returns: {id: string; metric: string; goal: number; bonus: number; has_frame: boolean; recommended: boolean}[];
+            };
+            "achievement_purchase_times": {Args: {p_business: string; p_customer: string; p_timezone: string}; Returns: {local_time: string}[]};
+            "achievement_profile": {Args: {p_business: string}; Returns: Json};
+            "equip_achievement": {Args: {p_business: string; p_title: string | null; p_frame: string | null}; Returns: Json};
+            "save_achievement_settings": {Args: {p_business: string; p_settings: Json}; Returns: Json};
+            "claim_achievement_bonus": {Args: {p_business: string; p_achievement: string}; Returns: Json};
+            "award_manual_achievement": {Args: {p_business: string; p_customer_code: string; p_achievement: string}; Returns: Json};
+            "business_metrics": {Args: {p_business: string; p_days: number}; Returns: Json};
             "credit_points": {
                 Args: {
                     "business_id": string;
@@ -175,6 +186,49 @@ export type Database = {
                     }
                 ];
             };
+            "achievement_manual_awards": {
+                Row: {business_id: string; customer_id: string; achievement_id: string; actor_id: string; created_at: string};
+                Insert: {business_id: string; customer_id: string; achievement_id: string; actor_id: string; created_at?: string};
+                Update: {business_id?: string; customer_id?: string; achievement_id?: string; actor_id?: string; created_at?: string};
+                Relationships: [
+                    {foreignKeyName: "achievement_manual_awards_business_id_fkey"; columns: ["business_id"]; isOneToOne: false; referencedRelation: "businesses"; referencedColumns: ["id"]},
+                    {foreignKeyName: "achievement_manual_awards_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"]},
+                    {foreignKeyName: "achievement_manual_awards_actor_id_fkey"; columns: ["actor_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"]}
+                ];
+            };
+            "achievement_legacy_frames": {
+                Row: {business_id: string; user_id: string; frame_id: string};
+                Insert: {business_id: string; user_id: string; frame_id: string};
+                Update: {business_id?: string; user_id?: string; frame_id?: string};
+                Relationships: [
+                    {foreignKeyName: "achievement_legacy_frames_business_id_fkey"; columns: ["business_id"]; isOneToOne: false; referencedRelation: "businesses"; referencedColumns: ["id"]},
+                    {foreignKeyName: "achievement_legacy_frames_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"]}
+                ];
+            };
+            "achievement_settings": {
+                Row: {business_id: string; enabled: boolean; first_goal: number; regular_goal: number; quiet_goal: number; quiet_days: number[]; quiet_start: number; quiet_end: number; first_bonus: number; regular_bonus: number; quiet_bonus: number; active_ids: string[]};
+                Insert: {business_id: string; enabled?: boolean; first_goal?: number; regular_goal?: number; quiet_goal?: number; quiet_days?: number[]; quiet_start?: number; quiet_end?: number; first_bonus?: number; regular_bonus?: number; quiet_bonus?: number; active_ids?: string[]};
+                Update: {business_id?: string; enabled?: boolean; first_goal?: number; regular_goal?: number; quiet_goal?: number; quiet_days?: number[]; quiet_start?: number; quiet_end?: number; first_bonus?: number; regular_bonus?: number; quiet_bonus?: number; active_ids?: string[]};
+                Relationships: [{foreignKeyName: "achievement_settings_business_id_fkey"; columns: ["business_id"]; isOneToOne: true; referencedRelation: "businesses"; referencedColumns: ["id"]}];
+            };
+            "achievement_equipment": {
+                Row: {business_id: string; user_id: string; title: string | null; frame: string | null};
+                Insert: {business_id: string; user_id: string; title?: string | null; frame?: string | null};
+                Update: {business_id?: string; user_id?: string; title?: string | null; frame?: string | null};
+                Relationships: [
+                    {foreignKeyName: "achievement_equipment_business_id_fkey"; columns: ["business_id"]; isOneToOne: false; referencedRelation: "businesses"; referencedColumns: ["id"]},
+                    {foreignKeyName: "achievement_equipment_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"]}
+                ];
+            };
+            "achievement_point_claims": {
+                Row: {id: string; business_id: string; customer_id: string; achievement_id: string; points_awarded: number; created_at: string};
+                Insert: {id?: string; business_id: string; customer_id: string; achievement_id: string; points_awarded: number; created_at?: string};
+                Update: {id?: string; business_id?: string; customer_id?: string; achievement_id?: string; points_awarded?: number; created_at?: string};
+                Relationships: [
+                    {foreignKeyName: "achievement_point_claims_business_id_fkey"; columns: ["business_id"]; isOneToOne: false; referencedRelation: "businesses"; referencedColumns: ["id"]},
+                    {foreignKeyName: "achievement_point_claims_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"]}
+                ];
+            };
             "business_memberships": {
                 Row: {
                     "business_id": string;
@@ -231,6 +285,7 @@ export type Database = {
                     "created_at": string;
                     "description": string;
                     "font_preset": string;
+                    "google_maps_url": string;
                     "instagram_handle": string;
                     "logo_path": string | null;
                     "region": string;
@@ -251,6 +306,7 @@ export type Database = {
                     "created_at"?: string;
                     "description"?: string;
                     "font_preset"?: string;
+                    "google_maps_url"?: string;
                     "instagram_handle"?: string;
                     "logo_path"?: string | null;
                     "region"?: string;
@@ -271,6 +327,7 @@ export type Database = {
                     "created_at"?: string;
                     "description"?: string;
                     "font_preset"?: string;
+                    "google_maps_url"?: string;
                     "instagram_handle"?: string;
                     "logo_path"?: string | null;
                     "region"?: string;
@@ -622,6 +679,12 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            "achievement_profile": { Args: {target_business: string}; Returns: Json };
+            "equip_achievement": { Args: {target_business: string; selected_title: string | null; selected_frame: string | null}; Returns: Json };
+            "save_achievement_settings": { Args: {target_business: string; settings: Json}; Returns: Json };
+            "claim_achievement_bonus": { Args: {target_business: string; achievement_id: string}; Returns: Json };
+            "award_manual_achievement": { Args: {target_business: string; customer_code: string; achievement_id: string}; Returns: Json };
+            "business_metrics": { Args: {target_business: string; period_days: number}; Returns: Json };
             "credit_points": {
                 Args: {
                     "business_id": string;

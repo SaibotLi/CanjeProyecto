@@ -23,9 +23,9 @@ reset role;
 select set_config('request.jwt.claims','{"sub":"e3333333-3333-4333-8333-333333333333","role":"authenticated"}',true);
 set local role authenticated;
 select is((public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'admin_preview')::boolean,true,'Current commerce admin has preview');
-select is(public.equip_achievement('ea111111-1111-4111-8111-111111111111','first','quiet')->>'frame','quiet','Admin may try all cosmetics while system is off');
+select is(public.equip_achievement('ea111111-1111-4111-8111-111111111111','first','regular')->>'frame','regular','Admin may try rank cosmetics while system is off');
 select is((public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'visits')::integer,0,'Preview creates no visits');
-select lives_ok($select public.save_achievement_settings('ea111111-1111-4111-8111-111111111111','{"enabled":true,"first_goal":1,"regular_goal":3,"quiet_goal":3,"quiet_days":[1,2,3,4],"quiet_start":17,"quiet_end":20}')$$,'Own admin can configure');
+select lives_ok($$select public.save_achievement_settings('ea111111-1111-4111-8111-111111111111','{"enabled":true,"first_goal":1,"regular_goal":3,"quiet_goal":3,"quiet_days":[1,2,3,4],"quiet_start":17,"quiet_end":20}')$$,'Own admin can configure');
 select throws_ok($$select public.save_achievement_settings('eb111111-1111-4111-8111-111111111111','{}')$$,'PT403','business_admin_required','No cross-tenant configuration');
 reset role;
 -- Monday/Tuesday/Wednesday 18:00 local; Monday duplicate must not count twice.
@@ -37,7 +37,7 @@ select set_config('request.jwt.claims','{"sub":"e1111111-1111-4111-8111-11111111
 set local role authenticated;
 select is((public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'visits')::integer,3,'One count per local date');
 select is((public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'quiet_visits')::integer,3,'Local quiet interval');
-select is(public.equip_achievement('ea111111-1111-4111-8111-111111111111','regular','quiet')->>'frame','quiet','Unlocked frame is persisted');
+select is(public.equip_achievement('ea111111-1111-4111-8111-111111111111','regular','regular')->>'frame','regular','Unlocked frame is persisted');
 select is(public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'title','regular','Title persists independently');
 reset role;
 select set_config('request.jwt.claims','{"sub":"e2222222-2222-4222-8222-222222222222","role":"authenticated"}',true);

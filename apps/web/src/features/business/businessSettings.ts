@@ -4,9 +4,11 @@ import type {Presentation} from './businessData'
 import {AdminError,uploadMenuImage,type UploadedAsset} from '../admin/adminData'
 import {isThemeAccent,isThemeFont,isThemeTemplate,isThemeTextTone} from './themeCatalog'
 
+import {isGoogleMapsUrl} from './googleMapsUrl'
+
 export type PresentationDraft = Pick<
   Presentation,
-  'tagline' | 'description' | 'city' | 'region' | 'country_code' | 'address' | 'contact_phone' | 'instagram_handle' | 'website_url' | 'template' | 'accent' | 'font_preset' | 'text_tone'
+  'tagline' | 'description' | 'city' | 'region' | 'country_code' | 'address' | 'contact_phone' | 'instagram_handle' | 'website_url' | 'google_maps_url' | 'template' | 'accent' | 'font_preset' | 'text_tone'
 > & {name: string}
 
 export function presentationPayload(draft: PresentationDraft) {
@@ -22,6 +24,7 @@ export function presentationPayload(draft: PresentationDraft) {
     contact_phone: draft.contact_phone.trim(),
     instagram_handle: draft.instagram_handle.trim().replace(/^@/, ''),
     website_url: draft.website_url.trim(),
+    google_maps_url: draft.google_maps_url ?? '',
     template: draft.template,
     accent: draft.accent,
     font_preset: fontPreset,
@@ -42,6 +45,7 @@ export function presentationPayload(draft: PresentationDraft) {
   ) {
     throw new AdminError('Revisá los datos y los límites del formulario.', 'validation')
   }
+  if (!isGoogleMapsUrl(data.google_maps_url)) throw new AdminError('Ingresá un enlace HTTPS válido de Google Maps.', 'validation')
   if (data.website_url) {
     let url: URL
     try { url = new URL(data.website_url) } catch { throw new AdminError('Ingresá un sitio web válido que comience con https://.', 'validation') }

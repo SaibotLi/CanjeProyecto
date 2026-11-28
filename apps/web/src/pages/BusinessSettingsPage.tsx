@@ -1,4 +1,5 @@
 import {AchievementSettingsPanel} from '../features/achievements/AchievementSettingsPanel'
+import {RankingSettingsPanel} from '../features/ranking/RankingSettingsPanel'
 import {AdminRewardsPanel} from '../features/loyalty/AdminRewardsPanel'
 import {useRef,useState,type FormEvent} from 'react'
 import {useAuth} from '../features/auth/authContext'
@@ -32,6 +33,7 @@ function SettingsForm(){
       <label htmlFor="business-phone">Teléfono público</label><input id="business-phone" type="tel" maxLength={40} value={draft.contact_phone} onChange={e=>field('contact_phone',e.target.value)}/>
       <label htmlFor="business-instagram">Instagram (usuario)</label><input id="business-instagram" maxLength={31} placeholder="mi.comercio" value={draft.instagram_handle} onChange={e=>field('instagram_handle',e.target.value)}/>
       <label htmlFor="business-website">Sitio web (opcional)</label><input id="business-website" type="url" maxLength={2048} placeholder="https://" value={draft.website_url} onChange={e=>field('website_url',e.target.value)}/>
+      <label htmlFor="business-maps">Link de Google Maps (opcional)</label><input id="business-maps" type="url" maxLength={2048} value={draft.google_maps_url??''} onChange={e=>field('google_maps_url',e.target.value)}/><small className="muted">Solo para invitar a dejar una reseña voluntaria; nunca a cambio de puntos ni premios.</small>
     </fieldset><fieldset disabled={disabled||busy}><legend>Apariencia</legend>
       <label htmlFor="business-template">Fondo de la app</label><select id="business-template" value={draft.template} onChange={e=>field('template',e.target.value)}>{themeTemplates.map(t=><option key={t.id} value={t.id}>{t.name} · {t.description}</option>)}</select>
       <label htmlFor="business-accent">Botones, hover e íconos</label><select id="business-accent" value={draft.accent} onChange={e=>field('accent',e.target.value)}>{themeAccents.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>
@@ -42,5 +44,6 @@ function SettingsForm(){
       {asset&&<p role="status">Logo subido pendiente de confirmar. El reintento reutiliza ese archivo.</p>}
     </fieldset>{message&&<AuthStatus error={failed} message={message}/>}<button className="button-primary" type="submit" disabled={disabled||busy}>{busy?'Guardando…':'Guardar cambios'}</button></form>
   <AdminRewardsPanel key={`rewards:${business.id}`}/>
-  <AchievementSettingsPanel key={business.id}/></section>
+  <AchievementSettingsPanel key={business.id}/>
+  <RankingSettingsPanel key={`ranking:${business.id}`}/></section>
 }

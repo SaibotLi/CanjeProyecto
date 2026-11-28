@@ -16,6 +16,8 @@ import {useAuthority} from '../features/authority/authorityContext'
 import {canEditCardPalette} from '../features/business/cardPaletteData'
 import {CardPaletteEditor} from '../features/business/CardPaletteEditor'
 
+import {isGoogleMapsUrl} from '../features/business/googleMapsUrl'
+
 const noCategories: MenuCategory[] = []
 
 export function MenuPage() {
@@ -43,5 +45,6 @@ export function MenuPage() {
       {index === 0 && menu&&pointsEnabled && <PointsOnboarding currencyPerPoint={menu.previewCurrencyPerPoint} businessName={business.name} pointsPath={businessPath(business.slug,'points')} />}
     </Fragment>)}
     {state.status === 'success' && <p className="menu-endnote">Precios en {business.currency}{pointsEnabled&&<> · Puntos estimados por producto, no un saldo.<br />La suma de estimaciones puede diferir de los puntos de un consumo total.</>}</p>}
+    {business.presentation.google_maps_url && isGoogleMapsUrl(business.presentation.google_maps_url) && <footer className="menu-review"><a className="button-secondary" href={business.presentation.google_maps_url} target="_blank" rel="noopener noreferrer">Dejanos tu reseña en Google Maps</a></footer>}
   </div>
 }

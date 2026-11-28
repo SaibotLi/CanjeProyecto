@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build --configLoader runner",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
@@ -24,6 +24,7 @@
     "test:auth": "node --import ./tests/register-typescript.mjs --test tests/auth-state.test.mjs",
     "test:auth:local": "node --import ./tests/register-typescript.mjs --test --test-concurrency=1 tests/auth-flow-proof.test.mjs tests/auth-local.test.mjs",
     "test:avatar": "node --import ./tests/register-typescript.mjs --test tests/avatar.test.mjs",
+    "test:metrics": "node --import ./tests/register-typescript.mjs --test tests/metrics.test.mjs",
     "test:achievements": "node --import ./tests/register-typescript.mjs --test tests/achievements.test.mjs",
     "test:redemptions": "node --import ./tests/register-typescript.mjs --test tests/redemptions.test.mjs tests/reward-sharing.test.mjs tests/customer-qr.test.mjs"
   },

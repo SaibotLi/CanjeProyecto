@@ -1,5 +1,25 @@
-export const achievementIds = ['first', 'regular', 'quiet'] as const
-export type AchievementId = typeof achievementIds[number]
+export const achievements = [
+  {id: 'account_verified', name: 'Ya estás adentro', title: 'Recién llegado', icon: '✦', description: 'Tu cuenta confirmada y tu primera compra abren tu historia.', metric: 'visits', target: 1, points: 25, recommended: true, frame: null},
+  {id: 'first', name: 'Primera huella', title: 'Alma recién llegada', icon: '◈', description: 'Todo gran vínculo empieza por una visita.', metric: 'visits', target: 1, points: 50, recommended: true, frame: null},
+  {id: 'second_visit', name: 'Se ve que te gustó', title: 'Reincidente', icon: '↗', description: 'Ya no fue casualidad: estás de vuelta.', metric: 'visits', target: 2, points: 80, recommended: true, frame: null},
+  {id: 'three_visits', name: '¿Lo de siempre?', title: 'Habitual', icon: '✧', description: 'Empezamos a conocer tus favoritos.', metric: 'visits', target: 3, points: 90, recommended: true, frame: null},
+  {id: 'regular', name: 'De la casa', title: 'Parte del salón', icon: '⬡', description: 'Volver convierte un lugar en tu lugar.', metric: 'visits', target: 5, points: 100, recommended: true, frame: 'Bronce'},
+  {id: 'ten_visits', name: 'Ya tenés tu mesa', title: 'De la casa', icon: '◇', description: 'Tu presencia ya es parte de la identidad del lugar.', metric: 'visits', target: 10, points: 150, recommended: true, frame: 'Plata'},
+  {id: 'streak_4_weeks', name: 'Asistencia perfecta', title: 'Presente, profe', icon: '▦', description: 'Cuatro semanas seguidas haciendo espacio para encontrarnos.', metric: 'weeks', target: 4, points: 180, recommended: true, frame: null},
+  {id: 'quiet', name: 'Aliado de la calma', title: 'Guardián del encuentro', icon: '☾', description: 'Elegís los momentos en los que hay tiempo para compartir.', metric: 'quiet', target: 3, points: 80, recommended: true, frame: null},
+  {id: 'first_redemption', name: 'La primera invita la casa… de puntos', title: 'Estrenando beneficios', icon: '✶', description: 'Disfrutá tu primer premio entregado en el comercio.', metric: 'redemptions', target: 1, points: 40, recommended: false, frame: null},
+  {id: 'follow_ig', name: 'Ahora nos seguimos', title: 'En la misma sintonía', icon: '◎', description: 'Mostrá al equipo que seguís la red oficial del local.', metric: 'manual', target: 1, points: 40, recommended: false, frame: null},
+  {id: 'story_mention', name: 'Salimos en tu historia', title: 'Cronista del salón', icon: '✺', description: 'Mostrá al equipo una historia original en la que etiquetaste al local.', metric: 'manual', target: 1, points: 100, recommended: false, frame: null},
+  {id: 'rank_gold', name: 'Rango Oro', title: 'Nombre conocido', icon: '♜', description: 'Una conexión que se hace notar.', metric: 'visits', target: 20, points: 200, recommended: true, frame: 'Oro'},
+  {id: 'rank_platinum', name: 'Rango Platino', title: 'Referente del salón', icon: '✵', description: 'Tu constancia habla por vos.', metric: 'visits', target: 35, points: 220, recommended: true, frame: 'Platino'},
+  {id: 'rank_emerald', name: 'Rango Esmeralda', title: 'Guardián de la casa', icon: '⬢', description: 'Una historia que dejó su marca.', metric: 'visits', target: 50, points: 350, recommended: true, frame: 'Esmeralda'},
+  {id: 'rank_diamond', name: 'Rango Diamante', title: 'Leyenda de la casa', icon: '✷', description: 'El máximo reconocimiento a tu fidelidad.', metric: 'visits', target: 75, points: 500, recommended: true, frame: 'Diamante'},
+] as const
+export type AchievementId = typeof achievements[number]['id']
+export const achievementIds = achievements.map(a => a.id)
+export const rankIds: AchievementId[] = ['regular', 'ten_visits', 'rank_gold', 'rank_platinum', 'rank_emerald', 'rank_diamond']
+export const manualIds = ['follow_ig', 'story_mention'] as const
+export type ManualAchievementId = typeof manualIds[number]
 export type AchievementSettings = {
   enabled: boolean
   first_goal: number
@@ -11,11 +31,12 @@ export type AchievementSettings = {
   first_bonus?: number
   regular_bonus?: number
   quiet_bonus?: number
+  active_ids?: AchievementId[]
 }
 export const defaultSettings: AchievementSettings = {
   enabled: false,
   first_goal: 1,
-  regular_goal: 3,
+  regular_goal: 5,
   quiet_goal: 3,
   quiet_days: [1, 2, 3, 4],
   quiet_start: 17,
@@ -23,28 +44,33 @@ export const defaultSettings: AchievementSettings = {
   first_bonus: 50,
   regular_bonus: 100,
   quiet_bonus: 80,
+  active_ids: achievements.filter(a => a.recommended).map(a => a.id),
 }
-export const achievements = [
-  {id: 'first', name: 'Primera huella', title: 'Alma recién llegada', icon: '✦', description: 'Todo gran vínculo empieza por una visita.', frame: 'Cobre · borde grabado y luz cálida', goal: 'first_goal', bonus: 'first_bonus'},
-  {id: 'regular', name: 'De la casa', title: 'Parte del salón', icon: '◆', description: 'Volver convierte un lugar en tu lugar.', frame: 'Oro · doble línea y un pulso de luz', goal: 'regular_goal', bonus: 'regular_bonus'},
-  {id: 'quiet', name: 'Aliado de la calma', title: 'Guardián del encuentro', icon: '✺', description: 'Elegís esos momentos en los que hay tiempo para compartir.', frame: 'Aurora · destellos turquesa y violeta', goal: 'quiet_goal', bonus: 'quiet_bonus'},
-] as const
 export type AchievementProfile = {
   admin_preview?: boolean
   enabled: boolean
+  claims_enabled?: boolean
   settings: AchievementSettings
   visits: number
   quiet_visits: number
+  progress?: Partial<Record<AchievementId, number>>
   unlocked: AchievementId[]
+  frame_unlocked?: AchievementId[]
   real_unlocked?: AchievementId[]
   claimed_bonuses?: AchievementId[]
+  claimed_bonus_points?: Partial<Record<AchievementId, number>>
   title: AchievementId | null
   frame: AchievementId | null
 }
 export function isAchievementId(value: unknown): value is AchievementId {
   return achievementIds.includes(value as AchievementId)
 }
+export function isManualAchievementId(value: unknown): value is ManualAchievementId {
+  return manualIds.includes(value as ManualAchievementId)
+}
 const validBonus = (n: number | undefined) => n === undefined || (Number.isInteger(n) && n >= 0 && n <= 500)
+const validIds = (v: unknown): v is AchievementId[] => Array.isArray(v) && v.every(isAchievementId) && new Set(v).size === v.length
+const natural = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
 export function validSettings(s: AchievementSettings) {
   return typeof s.enabled === 'boolean'
     && [s.first_goal, s.regular_goal, s.quiet_goal].every(n => Number.isInteger(n) && n >= 1 && n <= 365)
@@ -55,6 +81,10 @@ export function validSettings(s: AchievementSettings) {
     && Number.isInteger(s.quiet_start) && Number.isInteger(s.quiet_end)
     && s.quiet_start >= 0 && s.quiet_end <= 24 && s.quiet_start < s.quiet_end
     && validBonus(s.first_bonus) && validBonus(s.regular_bonus) && validBonus(s.quiet_bonus)
+    && (s.active_ids === undefined || validIds(s.active_ids))
+}
+export function activeIds(settings: AchievementSettings): AchievementId[] {
+  return settings.active_ids ?? defaultSettings.active_ids!
 }
 export function readAchievementProfile(value: unknown): AchievementProfile {
   if (!value || typeof value !== 'object') throw Error('Respuesta de logros inválida.')
@@ -62,31 +92,67 @@ export function readAchievementProfile(value: unknown): AchievementProfile {
   if (
     (p.admin_preview !== undefined && typeof p.admin_preview !== 'boolean')
     || typeof p.enabled !== 'boolean'
+    || (p.claims_enabled !== undefined && typeof p.claims_enabled !== 'boolean')
     || !p.settings || !validSettings(p.settings)
-    || !Array.isArray(p.unlocked) || !p.unlocked.every(isAchievementId)
-    || (p.real_unlocked !== undefined && (!Array.isArray(p.real_unlocked) || !p.real_unlocked.every(isAchievementId)))
-    || (p.claimed_bonuses !== undefined && (!Array.isArray(p.claimed_bonuses) || !p.claimed_bonuses.every(isAchievementId)))
-    || ![p.visits, p.quiet_visits].every(n => Number.isInteger(n) && n >= 0)
-  ) {
-    throw Error('Respuesta de logros inválida.')
-  }
-  // Never render an equipped reward the server does not currently validate.
+    || !validIds(p.unlocked)
+    || (p.real_unlocked !== undefined && !validIds(p.real_unlocked))
+    || (p.claimed_bonuses !== undefined && !validIds(p.claimed_bonuses))
+    || (p.frame_unlocked !== undefined && !validIds(p.frame_unlocked))
+    || ![p.visits, p.quiet_visits].every(natural)
+    || (p.progress !== undefined && (!p.progress || typeof p.progress !== 'object' || Array.isArray(p.progress) || !Object.entries(p.progress).every(([id, n]) => isAchievementId(id) && natural(n))))
+    || (p.claimed_bonus_points !== undefined && (!p.claimed_bonus_points || typeof p.claimed_bonus_points !== 'object' || Array.isArray(p.claimed_bonus_points) || !Object.entries(p.claimed_bonus_points).every(([id, n]) => isAchievementId(id) && natural(n) && n > 0 && n <= 500 && p.claimed_bonuses?.includes(id))))
+  ) throw Error('Respuesta de logros inválida.')
+  const unlocked = (p.enabled || p.admin_preview === true) ? p.unlocked : []
+  // Old servers exposed three cosmetic frames; a Phase 1 server authorizes them independently.
+  const frames = (p.frame_unlocked ?? p.unlocked.filter(id => id === 'regular' || (['first', 'quiet'].includes(id) && p.frame === id)))
+    .filter(id => unlocked.includes(id) && (rankIds.includes(id) || ['first', 'quiet'].includes(id)))
   return {
     ...p,
-    real_unlocked: p.real_unlocked ?? (p.admin_preview ? [] : p.unlocked),
+    unlocked,
+    real_unlocked: p.real_unlocked ?? (p.admin_preview ? [] : unlocked),
     claimed_bonuses: p.claimed_bonuses ?? [],
-    title: (p.enabled || p.admin_preview === true) && p.unlocked.includes(p.title as AchievementId) ? p.title : null,
-    frame: (p.enabled || p.admin_preview === true) && p.unlocked.includes(p.frame as AchievementId) ? p.frame : null,
+    frame_unlocked: frames,
+    title: unlocked.includes(p.title as AchievementId) ? p.title : null,
+    frame: frames.includes(p.frame as AchievementId) ? p.frame : null,
   }
 }
 export const weekdayLabels = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+export function goalOf(id: AchievementId, settings: AchievementSettings): number {
+  if (id === 'first') return settings.first_goal
+  if (id === 'regular') return settings.regular_goal
+  if (id === 'quiet') return settings.quiet_goal
+  return achievements.find(a => a.id === id)!.target
+}
+export function progressOf(id: AchievementId, profile: AchievementProfile): number {
+  const metric = achievements.find(a => a.id === id)!.metric
+  return profile.progress?.[id] ?? (metric === 'quiet' ? profile.quiet_visits : metric === 'visits' ? profile.visits : 0)
+}
+export function progressUnit(id: AchievementId): string {
+  const metric = achievements.find(a => a.id === id)!.metric
+  return metric === 'weeks' ? 'semanas' : metric === 'redemptions' ? 'entregas' : metric === 'manual' ? 'validaciones' : 'días'
+}
 export function conditionText(id: AchievementId, settings: AchievementSettings) {
-  const goal = settings[achievements.find(a => a.id === id)!.goal]
-  return id === 'quiet'
-    ? `${goal} días con una compra registrada, ${settings.quiet_days.map(d => weekdayLabels[d]).join(', ')} de ${settings.quiet_start}:00 a ${settings.quiet_end}:00.`
-    : `${goal} ${goal === 1 ? 'día con una compra registrada' : 'días distintos con compras registradas'}.`
+  const goal = goalOf(id, settings)
+  if (id === 'quiet') return `${goal} días con una compra registrada, ${settings.quiet_days.map(d => weekdayLabels[d]).join(', ')} de ${settings.quiet_start}:00 a ${settings.quiet_end}:00.`
+  if (id === 'streak_4_weeks') return 'Compras en cuatro semanas consecutivas (lunes a domingo).'
+  if (id === 'first_redemption') return 'Un premio efectivamente entregado en barra.'
+  if (id === 'account_verified') return 'Cuenta verificada y primera compra confirmada.'
+  if (isManualAchievementId(id)) return 'Una compra confirmada y validación presencial del equipo.'
+  return `${goal} ${goal === 1 ? 'día con una compra registrada' : 'días distintos con compras registradas'}.`
 }
 export function bonusOf(id: AchievementId, settings: AchievementSettings): number {
-  const key = achievements.find(a => a.id === id)!.bonus
-  return settings[key] ?? 0
+  if (id === 'first') return settings.first_bonus ?? 50
+  if (id === 'regular') return settings.regular_bonus ?? 100
+  if (id === 'quiet') return settings.quiet_bonus ?? 80
+  return achievements.find(a => a.id === id)!.points
+}
+export function frameName(id: AchievementId) {
+  return achievements.find(a => a.id === id)?.frame ?? (id === 'first' ? 'Cobre (clásico)' : id === 'quiet' ? 'Aurora (clásico)' : null)
+}
+export function visibleAchievements(profile: AchievementProfile) {
+  const active = activeIds(profile.settings)
+  const nextRank = rankIds.filter(id => id.startsWith('rank_') && active.includes(id))
+    .find(id => progressOf(id, profile) < goalOf(id, profile.settings))
+  return achievements.filter(a => (active.includes(a.id) || profile.claimed_bonuses?.includes(a.id)) &&
+    (!a.id.startsWith('rank_') || a.id === nextRank || progressOf(a.id, profile) >= goalOf(a.id, profile.settings) || profile.claimed_bonuses?.includes(a.id)))
 }

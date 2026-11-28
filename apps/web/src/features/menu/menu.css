@@ -78,3 +78,5 @@
   .drink-item:not(.drink-unavailable):hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border)); }
 }
 @media (prefers-reduced-motion: reduce) { .menu-category-link, .drink-item { transition: none; } }
+.menu-review { display: flex; justify-content: center; padding: 1.5rem 1rem 2rem; text-align: center; }
+.menu-review a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -1,5 +1,4 @@
 import {useEffect, useState} from 'react'
-import QRCode from 'qrcode'
 import {PointsBadge} from '../../components/PointsBadge'
 import {useAuth} from '../auth/authContext'
 import {useBusiness} from '../business/businessContext'
@@ -33,12 +32,12 @@ export function PurchaseClaimQr({token, onUpdate, onClose, onClaimed}: Props) {
   useEffect(() => {
     let active = true
     if (effectiveStatus !== 'pending') return
-    void QRCode.toDataURL(purchaseClaimUrl(window.location.origin, business.slug, token.id), {
+    void import('qrcode').then(({default:QRCode}) => QRCode.toDataURL(purchaseClaimUrl(window.location.origin, business.slug, token.id), {
       width: 260,
       margin: 2,
       errorCorrectionLevel: 'M',
       color: {dark: '#081015', light: '#ffffff'},
-    })
+    }))
       .then(url => { if (active) setImage(url) })
       .catch(() => { if (active) setError('No pudimos renderizar el QR.') })
     return () => { active = false }

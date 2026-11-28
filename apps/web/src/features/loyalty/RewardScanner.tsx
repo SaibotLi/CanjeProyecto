@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {cameraError} from './qrCamera'
+import {cameraError,decodeQrPixels} from './qrCamera'
 export function RewardScanner({disabled,onRead,label='Escanear QR de recompensa'}:{disabled:boolean;onRead:(value:string)=>void;label?:string}){
  const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),generation=useRef(0),mounted=useRef(false),blocked=useRef(disabled),opening=useRef(false)
  const [active,setActive]=useState(false),[starting,setStarting]=useState(false),[message,setMessage]=useState('')
@@ -17,7 +17,7 @@ export function RewardScanner({disabled,onRead,label='Escanear QR de recompensa'
    stream.current=camera;video.current!.srcObject=camera;await video.current!.play()
    if(!mounted.current||generation.current!==ticket||blocked.current){camera.getTracks().forEach(t=>t.stop());return}
    setActive(true)
-   const {decodeQrPixels}=await import('./qrCamera'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
    if(!ctx)throw Error('Canvas unavailable')
    function scan(){
     if(!mounted.current||generation.current!==ticket||blocked.current)return

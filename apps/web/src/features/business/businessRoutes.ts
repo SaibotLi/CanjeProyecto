@@ -1,4 +1,4 @@
-export const reservedSlugs = new Set(['admin','api','assets','auth','billing','contact','contacto','icons','login','negocios','onboarding','planes','platform','points','precios','pricing','privacidad','profile','register','rewards','settings','terms','www','operar'])
+export const reservedSlugs = new Set(['admin','api','assets','auth','billing','contact','contacto','icons','login','negocios','onboarding','planes','platform','points','precios','pricing','privacidad','profile','ranking','register','rewards','settings','terms','www','operar'])
 export function isBusinessSlug(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 80 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) && !reservedSlugs.has(value)
 }
@@ -6,7 +6,7 @@ export function businessPath(slug: string, section = ''): string {
   if (!isBusinessSlug(slug)) throw new Error('Comercio inválido.')
   return `/${slug}${section ? `/${section}` : ''}`
 }
-const sections = new Set(['','profile','points','rewards','operar','admin','admin/categories','admin/products','admin/settings','admin/share'])
+const sections = new Set(['','profile','points','rewards','ranking','operar','admin','admin/categories','admin/products','admin/settings','admin/share','admin/metrics'])
 export function businessDestination(value: unknown): string | null {
   if (typeof value !== 'string') return null
   const [,slug,...rest] = value.split('/')

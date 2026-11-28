@@ -1,3 +1,4 @@
+import {ManualAchievementPanel} from '../features/achievements/ManualAchievementPanel'
 import {RewardValidation} from '../features/loyalty/RewardValidation'
 import {QuickBarCalculator} from '../features/loyalty/QuickBarCalculator'
 import {PurchaseClaimQr} from '../features/loyalty/PurchaseClaimQr'
@@ -410,6 +411,16 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
             </div>
           </div>
         </form>
+      )}
+
+      {context.business.loyaltyEnabled && state.customer && allowed && (
+        <ManualAchievementPanel
+          key={state.customer.customer_code}
+          businessId={businessId}
+          code={state.customer.customer_code}
+          name={state.customer.display_name}
+          disabled={!enabled || locked || state.customer.customer_code === ownCode.data}
+        />
       )}
 
       {context.business.loyaltyEnabled && state.reversal && (

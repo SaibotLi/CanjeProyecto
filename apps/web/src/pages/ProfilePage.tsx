@@ -9,6 +9,7 @@ import {useBusinessOptional} from '../features/business/businessContext'
 import {businessPath} from '../features/business/businessRoutes'
 import { AchievementCollection } from '../features/achievements/ProfileRewards'
 import { AvatarEditor } from '../features/auth/AvatarEditor'
+import { RankingPrivacyForm } from '../features/ranking/RankingPrivacyForm'
 
 export function ProfilePage() {
   const auth = useAuth()
@@ -21,7 +22,7 @@ export function ProfilePage() {
     <AchievementCollection key={`${business?.id}:${auth.session.user.id}`}/>
     {auth.profileStatus === 'loading' && <AuthStatus message="Cargando tu perfil…" />}
     {auth.profileStatus === 'error' && <><AuthStatus error message="No pudimos cargar tu perfil." /><button type="button" className="button-secondary" onClick={() => { void auth.store.reload() }}>Reintentar</button></>}
-    {auth.profile && auth.profile.id === auth.session.user.id && <ProfileForm key={auth.profile.id} displayName={auth.profile.displayName ?? ''} />}
+    {auth.profile && auth.profile.id === auth.session.user.id && <><ProfileForm key={auth.profile.id} displayName={auth.profile.displayName ?? ''} /><RankingPrivacyForm key={`ranking-privacy:${auth.profile.id}`} /></>}
     <div className="auth-security"><h2>Seguridad de tu cuenta</h2><p className="muted">{needsMfa(auth.assurance) ? 'Verificá tu segundo factor para completar esta sesión.' : auth.assurance?.currentLevel === 'aal2' ? 'Segundo factor verificado en esta sesión.' : 'Podés activar un segundo factor con una app de autenticación.'}</p><Link className="text-link" to="/auth/mfa">{needsMfa(auth.assurance) ? 'Verificar segundo factor' : 'Configurar segundo factor'}</Link></div>
     <LogoutButton />
     {business?.loyaltyEnabled&&<Link className="button-secondary" to={businessPath(business.slug,'points')}>Ver mis puntos y mi código</Link>}
