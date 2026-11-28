@@ -25,7 +25,7 @@
     "test:auth:local": "node --import ./tests/register-typescript.mjs --test --test-concurrency=1 tests/auth-flow-proof.test.mjs tests/auth-local.test.mjs",
     "test:avatar": "node --import ./tests/register-typescript.mjs --test tests/avatar.test.mjs",
     "test:achievements": "node --import ./tests/register-typescript.mjs --test tests/achievements.test.mjs",
-    "test:redemptions": "node --import ./tests/register-typescript.mjs --test tests/redemptions.test.mjs tests/reward-sharing.test.mjs"
+    "test:redemptions": "node --import ./tests/register-typescript.mjs --test tests/redemptions.test.mjs tests/reward-sharing.test.mjs tests/customer-qr.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
@@ -34,7 +34,8 @@
     "qrcode": "1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.13.0"
+    "react-router-dom": "^7.13.0",
+    "jsqr": "1.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

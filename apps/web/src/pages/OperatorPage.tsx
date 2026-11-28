@@ -1,7 +1,9 @@
 import {RewardValidation} from '../features/loyalty/RewardValidation'
 import '../features/loyalty/rewards.css'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { Link } from 'react-router-dom'
+import { Link,useSearchParams } from 'react-router-dom'
+import {RewardScanner} from '../features/loyalty/RewardScanner'
+import {parseCustomerQr} from '../features/loyalty/customerQr'
 import { useAuth } from '../features/auth/authContext'
 import { useAuthority } from '../features/authority/authorityContext'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
@@ -38,6 +40,8 @@ function OperatorWorkspace({ userId, businessId }: { userId: string; businessId:
     }
     return current
   })
+  const [params]=useSearchParams(),personalCode=params.get('cliente'),[qrError,setQrError]=useState('')
+  useEffect(()=>{if(!personalCode)return;try{const code=parseCustomerQr(personalCode,window.location.origin,context.business.slug);store.edit('code',code)}catch{/* Keep manual entry when a link is invalid. */}},[store,personalCode,context.business.slug])
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const business = authority.data?.operatorBusinesses.find(b => b.id === businessId)
   const allowed = authority.status === 'ready' && !authority.checking && !!business && !context.checking && !context.refreshError
@@ -71,6 +75,8 @@ function OperatorWorkspace({ userId, businessId }: { userId: string; businessId:
     {state.last && <section className="operation-receipt" role="status"><h2>{state.last.entry_type === 'credit' ? 'Consumo confirmado' : 'Reversa confirmada'}</h2><p>{readableCode(state.last.customer_code)} · {formatPaid(state.last.paid_amount)}</p><strong><PointsBadge negative={state.last.entry_type!=='credit'}>{state.last.entry_type === 'credit' ? '+' : ''}{formatPoints(state.last.points_delta)} PTS</PointsBadge></strong><p className="muted">Resultado confirmado por {context.business.name}.</p></section>}
     {context.business.loyaltyEnabled&&<form className="auth-form credit-form" onSubmit={event => { event.preventDefault(); void store.credit() }} aria-busy={busy}>
       <label htmlFor="customer-code">1. Código del cliente</label><div className="code-entry"><input id="customer-code" name="customer-code" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD-EFGH-JK" maxLength={12} value={state.draft.code} disabled={locked} onChange={e => store.edit('code', e.target.value)} /><button className="button-secondary" type="button" disabled={locked || !allowed || state.status === 'resolving'} onClick={() => { void store.lookup() }}>{state.status === 'resolving' ? 'Buscando…' : 'Buscar cliente'}</button></div>
+      <RewardScanner label="Escanear QR personal del cliente" disabled={locked||!allowed||state.status==='resolving'} onRead={value=>{try{const code=parseCustomerQr(value,window.location.origin,context.business.slug);setQrError('');store.edit('code',code);void store.lookup()}catch(cause){setQrError(cause instanceof Error?cause.message:'QR inválido.')}}}/>
+      {qrError&&<p role="alert">{qrError}</p>}
       {state.customer && <section className="resolved-customer" aria-label="Cliente identificado"><strong>{state.customer.display_name || 'Cuenta sin nombre visible'}</strong><p>{readableCode(state.customer.customer_code)}</p><p className="muted">Confirmá con el cliente que éste es su código.</p></section>}
       <label htmlFor="paid-amount">2. Importe efectivamente pagado · ARS</label><input id="paid-amount" name="paid-amount" inputMode="decimal" autoComplete="off" placeholder="6500" maxLength={15} value={state.draft.amount} disabled={locked} onChange={e => store.edit('amount', e.target.value)} />
       <p className="muted">Sin separadores de miles. Admitimos coma o punto y hasta dos decimales.</p>

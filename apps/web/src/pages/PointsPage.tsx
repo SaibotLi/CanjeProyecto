@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import {PointsBadge} from '../components/PointsBadge'
+import {CustomerQr} from '../features/loyalty/PersonalQrCard'
 import { PageHeading } from '../components/PageHeading'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
 import { useAuth } from '../features/auth/authContext'
@@ -34,7 +35,7 @@ function OwnPoints({ userId }: { userId: string }) {
   return <div className="loyalty-workspace"><PageHeading eyebrow={business.name} title="Mis puntos" description={business.loyaltyEnabled?'Tu saldo y tus consumos confirmados en este comercio.':'Fidelización no está disponible. Tu historial anterior se conserva para consulta.'} />
     {details.busy && !details.data && <AuthStatus message="Cargando tu cuenta de puntos…" />}
     {details.error && <div role="alert">No pudimos actualizar tu código y negocio. <button type="button" className="button-secondary" onClick={() => { void details.refresh() }}>Reintentar</button></div>}
-    {business.loyaltyEnabled&&details.data?.code&&<section className="customer-code-card"><span className="eyebrow">TU CÓDIGO PERSONAL</span><p className="customer-code">{readableCode(details.data.code)}</p><button type="button" className="button-secondary" onClick={() => { void copy() }}>{copied ? 'Código copiado' : 'Copiar código'}</button>{copyError && <p role="alert">No pudimos copiarlo. Podés seleccionar el código y copiarlo manualmente.</p>}<p className="muted">Mostralo al personal antes de acreditar tu consumo. Este código sólo identifica tu cuenta.</p></section>}
+    {business.loyaltyEnabled&&details.data?.code&&<section className="customer-code-card"><span className="eyebrow">TU CÓDIGO PERSONAL</span><CustomerQr code={details.data.code}/><p className="customer-code">{readableCode(details.data.code)}</p><button type="button" className="button-secondary" onClick={() => { void copy() }}>{copied ? 'Código copiado' : 'Copiar código'}</button>{copyError && <p role="alert">No pudimos copiarlo. Podés seleccionar el código y copiarlo manualmente.</p>}<p className="muted">Mostralo al personal antes de acreditar tu consumo. Este código sólo identifica tu cuenta.</p></section>}
     <PointBalance key={business.id} businessId={business.id} businessName={business.name}/>
   </div>
 }
