@@ -34,13 +34,12 @@ function OwnPoints({ userId }: { userId: string }) {
     {details.busy && !details.data && <AuthStatus message="Cargando tu cuenta de puntos…" />}
     {details.error && <div role="alert">No pudimos actualizar tu código y negocio. <button type="button" className="button-secondary" onClick={() => { void details.refresh() }}>Reintentar</button></div>}
     {business.loyaltyEnabled&&details.data?.code&&<section className="customer-code-card"><span className="eyebrow">TU CÓDIGO PERSONAL</span><p className="customer-code">{readableCode(details.data.code)}</p><button type="button" className="button-secondary" onClick={() => { void copy() }}>{copied ? 'Código copiado' : 'Copiar código'}</button>{copyError && <p role="alert">No pudimos copiarlo. Podés seleccionar el código y copiarlo manualmente.</p>}<p className="muted">Mostralo al personal antes de acreditar tu consumo. Este código sólo identifica tu cuenta.</p></section>}
-    <Link className="button-primary" to={businessPath(business.slug,'rewards')}>Usar mis puntos · ver recompensas</Link>
     <PointBalance key={business.id} businessId={business.id} businessName={business.name}/>
   </div>
 }
 function PointBalance({ businessId, businessName }: { businessId: string; businessName: string }) {
-  const auth = useAuth(), result = useHistory(auth.store.getClient(), businessId, true, auth.revision)
-  return <><section className="balance-card"><div><p className="eyebrow">SALDO REAL · {businessName}</p><p className="balance-number">{result.data ? formatPoints(result.data.balance!) : '—'}<span>puntos</span></p></div><button type="button" className="button-secondary" disabled={result.busy} onClick={() => { void result.refresh() }}>{result.busy ? 'Actualizando…' : 'Actualizar saldo'}</button></section>
+  const auth = useAuth(), {business} = useBusiness(), result = useHistory(auth.store.getClient(), businessId, true, auth.revision)
+  return <><section className="balance-card balance-rewards-card"><div><p className="eyebrow">SALDO REAL · {businessName}</p><p className="balance-number">{result.data ? formatPoints(result.data.balance!) : '—'}<span>puntos</span></p></div><button type="button" className="button-secondary" disabled={result.busy} onClick={() => { void result.refresh() }}>{result.busy ? 'Actualizando…' : 'Actualizar saldo'}</button><div className="balance-rewards-footer"><Link className="button-primary" to={businessPath(business.slug,'rewards')}>Usar mis puntos · ver recompensas</Link></div></section>
     {result.error && <AuthStatus error message="No pudimos actualizar el saldo. La última lectura sigue visible; reintentá al recuperar la conexión." />}
     <div className="section-heading"><h2>Mis movimientos</h2></div>
     {result.busy && !result.data ? <AuthStatus message="Cargando movimientos…" /> : result.data && <LoyaltyHistory entries={result.entries} more={result.more} />}

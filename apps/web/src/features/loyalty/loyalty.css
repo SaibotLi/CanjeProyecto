@@ -24,3 +24,14 @@
 .loyalty-empty { padding: 1rem 0; color: var(--color-text-muted); }
 .credit-form summary { cursor: pointer; min-height: 44px; }
 @media (min-width: 560px) { .code-entry { grid-template-columns: 1fr auto; } }
+
+/* Balance and reward access share a single card, with the action at the bottom. */
+.balance-rewards-card { gap: 1.25rem; }
+.balance-rewards-card > div:first-child { min-width: 0; }
+.balance-rewards-card > .button-secondary { align-self: center; white-space: normal; }
+.balance-rewards-footer { grid-column: 1 / -1; border-top: 1px solid var(--color-border); padding-top: 1.25rem; }
+.balance-rewards-footer .button-primary { display: flex; width: 100%; min-height: 48px; text-align: center; white-space: normal; }
+@media (max-width: 380px) {
+  .balance-rewards-card { gap: 1rem; padding: 1.25rem; }
+  .balance-rewards-card > .button-secondary { max-width: 8rem; }
+}
