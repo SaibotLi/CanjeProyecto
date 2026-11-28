@@ -6,9 +6,9 @@ import { businessPath } from '../features/business/businessRoutes'
 import '../features/loyalty/rewards.css'
 
 const examples = [
-  { id: 'small', points: 40, amount: '$1.000', minimum: '$10.000', caption: 'Un detalle para tu próxima visita.' },
-  { id: 'medium', points: 80, amount: '$2.000', minimum: '$20.000', caption: 'Volver tiene sus pequeños premios.' },
-  { id: 'large', points: 120, amount: '$3.000', minimum: '$30.000', caption: 'Más encuentros, más motivos para volver.' },
+  { id: 'small', points: 100, amount: '$1.000', minimum: '$10.000', caption: 'Un detalle para tu próxima visita.' },
+  { id: 'medium', points: 200, amount: '$2.000', minimum: '$20.000', caption: 'Volver tiene sus pequeños premios.' },
+  { id: 'large', points: 300, amount: '$3.000', minimum: '$30.000', caption: 'Más encuentros, más motivos para volver.' },
 ] as const
 
 export function RewardsPage() {
