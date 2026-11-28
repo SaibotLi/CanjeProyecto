@@ -39,6 +39,6 @@ export function mapPublicMenu(row: PublicMenuRow, publicImageUrl: ImageUrlResolv
   }
   return {
     categories: categories.sort(byDisplayOrder), items: items.sort(byDisplayOrder),
-    previewCurrencyPerPoint: settings?.currency_per_point ?? 1000, pointsEnabled: contracted && settings?.points_enabled === true,
+    previewCurrencyPerPoint: settings?.currency_per_point ?? 100, pointsEnabled: contracted && settings?.points_enabled === true,
   }
 }

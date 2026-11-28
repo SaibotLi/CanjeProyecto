@@ -64,3 +64,38 @@
 .reward-alternative { display:grid;gap:.75rem;padding-block:.5rem; }
 .reward-alternative>p { margin:0;font-size:.85rem; }
 @media(max-width:480px){.reward-inbox-footer{align-items:stretch;flex-direction:column}.reward-inbox-footer button{width:100%}}
+
+/* Multi-reward catalog, filters, pills & 1-tap inbox */
+.rewards-balance-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .85rem 1.1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.rewards-status-message { padding: .85rem 1rem; border-left: 3px solid var(--color-primary); background: var(--color-surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: .9rem; }
+.rewards-filter-bar { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .25rem; }
+.rewards-filter-bar::-webkit-scrollbar { display: none; }
+.rewards-filter-pill { flex: 0 0 auto; min-height: 40px; padding: .45rem .9rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-muted); font-size: .8rem; font-weight: 600; }
+.rewards-filter-pill.is-active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+
+.rewards-catalog-grid { display: grid; grid-template-columns: 1fr; gap: .85rem; }
+@media (min-width: 640px) { .rewards-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rewards-offer-card { display: flex; flex-direction: column; gap: .75rem; padding: 1.15rem; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); min-width: 0; }
+.rewards-offer-card.is-affordable { border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border)); background: linear-gradient(155deg, color-mix(in srgb, var(--color-primary) 7%, var(--color-surface)), var(--color-surface)); }
+.rewards-offer-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.rewards-offer-card h3 { font-size: 1.05rem; line-height: 1.3; font-weight: 650; }
+.rewards-offer-card .button-primary { margin-top: auto; width: 100%; min-height: 46px; }
+.rewards-progress-wrap { margin-top: auto; display: grid; gap: .35rem; }
+.rewards-progress-wrap progress { width: 100%; height: 6px; accent-color: var(--color-primary); }
+.rewards-progress-wrap span { font-size: .78rem; }
+
+.reward-type-pill { display: inline-flex; align-items: center; padding: .2rem .55rem; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text-muted); width: fit-content; }
+.reward-type-points_and_cash, .reward-type-bogo { color: var(--color-primary); border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); }
+.reward-type-experience { color: var(--color-primary-bright); border-color: var(--color-primary); }
+
+.reward-inbox-title { display: block; font-size: 1rem; margin-top: .35rem; }
+.reward-inbox-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; flex-shrink: 0; }
+.reward-manual-details { border: 1px solid var(--color-border); border-radius: .85rem; padding: .85rem 1rem; background: var(--color-bg); }
+.reward-manual-details summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+
+.admin-rewards-section { margin-top: 1.5rem; display: grid; gap: 1rem; }
+.admin-reward-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .65rem; }
+.admin-reward-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: .85rem 1rem; border: 1px solid var(--color-border); border-radius: .85rem; background: var(--color-bg); }
+.admin-reward-list li.is-paused { opacity: .65; }
+.admin-reward-list li > div:first-child { display: grid; gap: .25rem; min-width: 0; flex: 1 1 14rem; }
+.admin-reward-actions { display: flex; gap: .5rem; flex-wrap: wrap; }

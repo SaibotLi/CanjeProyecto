@@ -72,3 +72,7 @@
   .achievement-identity-compact .achievement-equipped-title { font-size: .6rem; overflow-wrap: anywhere; }
   .admin-header-actions .header-profile-card { flex-basis: 16rem; }
 }
+
+.achievement-bonus-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: .35rem; }
+.achievement-bonus-row .button-primary { min-height: 40px; padding: .4rem .85rem; font-size: .82rem; }
+.achievement-admin-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }

@@ -32,7 +32,7 @@ export function MenuPage() {
   const paletteItem = orderedItems.find(item => item.isFeatured) ?? orderedItems[0]
   const { activeSlug, navRef, selectCategory } = useActiveCategory(categories)
   return <div className="digital-menu">
-    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??1000} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}}/>}
+    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}}/>}
     {paletteSaved&&<p role="status">Paleta guardada en todas las tarjetas.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
