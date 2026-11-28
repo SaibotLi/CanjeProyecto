@@ -16,7 +16,7 @@ const identities = JSON.parse(readFileSync(new URL('../fixtures/identities.json'
 
 test('Task 2G LOCAL Storage / real JWT tenant authorization (Sprint 2 DELETE DENY approved)', { concurrency: false }, async t => {
   assert.equal(localSql('select (select count(*) from auth.users)+(select count(*) from public.profiles)+(select count(*) from public.business_memberships)+(select count(*) from private.platform_admins)+(select count(*) from storage.objects);'), '0')
-  assert.equal(localSql("select string_agg(id,',' order by id) from storage.buckets;"), bucket)
+  assert.equal(localSql("select string_agg(id,',' order by id) from storage.buckets;"), 'menu-images,user-avatars')
   assert.equal(localSql("select string_agg(id::text,',' order by id) from public.businesses;"), A)
   const fixture = storageFixtures(), otherBucket = `task2g-other-${randomUUID()}`
   const emails = [], createdPaths = [], actors = {}

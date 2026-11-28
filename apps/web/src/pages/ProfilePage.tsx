@@ -7,14 +7,16 @@ import { AuthStatus } from '../features/auth/components/AuthStatus'
 import { useAuthority } from '../features/authority/authorityContext'
 import {useBusinessOptional} from '../features/business/businessContext'
 import {businessPath} from '../features/business/businessRoutes'
+import { AvatarEditor } from '../features/auth/AvatarEditor'
 
 export function ProfilePage() {
   const auth = useAuth()
   const authority = useAuthority()
   const context=useBusinessOptional(),business=context?.business
   if (!auth.session) return null
-  return <section className="auth-panel"><span className="eyebrow">{business?`TU CUENTA · ${business.name}`:'TU CUENTA'}</span><h1>Mi perfil</h1>
+  return <section className="auth-panel profile-panel"><span className="eyebrow">{business?`TU CUENTA · ${business.name}`:'TU CUENTA'}</span><h1>Mi perfil</h1>
     <p className="auth-email">{auth.session.user.email}</p>
+    <AvatarEditor key={auth.session.user.id} />
     {auth.profileStatus === 'loading' && <AuthStatus message="Cargando tu perfil…" />}
     {auth.profileStatus === 'error' && <><AuthStatus error message="No pudimos cargar tu perfil." /><button type="button" className="button-secondary" onClick={() => { void auth.store.reload() }}>Reintentar</button></>}
     {auth.profile && auth.profile.id === auth.session.user.id && <ProfileForm key={auth.profile.id} displayName={auth.profile.displayName ?? ''} />}
@@ -23,7 +25,7 @@ export function ProfilePage() {
     {business?.loyaltyEnabled&&<Link className="button-secondary" to={businessPath(business.slug,'points')}>Ver mis puntos y mi código</Link>}
     {business?.loyaltyEnabled&&authority.status === 'ready' && !authority.checking && authority.data?.operatorTenant && <Link className="button-primary" to={businessPath(business.slug,'operar')}>Acreditar consumos</Link>}
     {business&&authority.status === 'ready' && authority.data?.tenant && <Link className="button-secondary" to={businessPath(business.slug,'admin')}>Administrar mi carta</Link>}
-    {!business&&authority.status==='ready'&&authority.data&&<section><h2>Mis comercios</h2>{authority.data.operatorBusinesses.map(b=><div className="auth-actions" key={b.id}><span>{b.name} · {b.role==='admin'?'Administración':'Staff'}</span><Link className="text-link" to={businessPath(b.slug)}>Ver carta</Link><Link className="text-link" to={businessPath(b.slug,b.role==='admin'?'admin':'operar')}>Abrir panel</Link></div>)}{!authority.data.operatorBusinesses.length&&<p className="muted">No administrás comercios. Podés abrir una carta desde Inicio o con su QR.</p>}</section>}
+    {!business&&authority.status==='ready'&&authority.data&&<section className="profile-businesses"><h2>Mis comercios</h2><div className="profile-business-list">{authority.data.operatorBusinesses.map(b=><article className="profile-business" key={b.id}><strong>{b.name} · {b.role==='admin'?'Administración':'Staff'}</strong><div className="profile-business-actions"><Link className="button-secondary" to={businessPath(b.slug)}>Ver carta</Link><Link className="button-primary" to={businessPath(b.slug,b.role==='admin'?'admin':'operar')}>Abrir panel</Link></div></article>)}</div>{!authority.data.operatorBusinesses.length&&<p className="muted">No administrás comercios. Podés abrir una carta desde Inicio o con su QR.</p>}</section>}
     {authority.status === 'ready' && !authority.checking && authority.data?.platform.isAdmin && <Link className="button-secondary" to="/platform">Platform · Vista de negocios</Link>}
     <p className="context-note">Tu identidad es única. Los permisos y la actividad se mantienen separados en cada comercio.</p>
   </section>

@@ -6,8 +6,9 @@ select no_plan();
 select results_eq($$select jsonb_build_array(id,name,public,file_size_limit,allowed_mime_types,type::text,versioning_status)
  from storage.buckets order by id$$,
  $$values (jsonb_build_array('menu-images','menu-images',true,5242880,
- array['image/jpeg','image/png','image/webp','image/avif'],'STANDARD','DISABLED'))$$,
- 'Exactly reproducible public menu-images bucket, 5 MiB and explicit MIME allowlist');
+ array['image/jpeg','image/png','image/webp','image/avif'],'STANDARD','DISABLED')),
+ (jsonb_build_array('user-avatars','user-avatars',false,2097152,array['image/webp'],'STANDARD','DISABLED'))$$,
+ 'Catalog images and private personal avatars have separate limits and visibility');
 select is((select count(*) from storage.objects),0::bigint,'Normal seed has no Storage objects');
 select ok(relrowsecurity,'Managed Storage RLS enabled: '||relname) from pg_class
  where oid in ('storage.objects'::regclass,'storage.buckets'::regclass);
@@ -24,14 +25,20 @@ $$((bucket_id = 'menu-images'::text) AND (char_length(name) = ANY (ARRAY[77, 78]
 $$((bucket_id = 'menu-images'::text) AND (( SELECT (auth.jwt() ->> 'aal'::text)) = 'aal2'::text) AND ( SELECT private.is_platform_admin() AS is_platform_admin))$$,null),
 ('menu_images_business_insert','INSERT',null,
 $$((bucket_id = 'menu-images'::text) AND storage.allow_only_operation('object.upload'::text) AND (char_length(name) = ANY (ARRAY[77, 78])) AND ((name COLLATE "C") ~ '\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](jpg|jpeg|png|webp|avif)\Z'::text) AND ((user_metadata IS NULL) OR (user_metadata = '{}'::jsonb)) AND ((metadata ->> 'mimetype'::text) = CASE storage.extension(name) WHEN 'jpg'::text THEN 'image/jpeg'::text WHEN 'jpeg'::text THEN 'image/jpeg'::text WHEN 'png'::text THEN 'image/png'::text WHEN 'webp'::text THEN 'image/webp'::text WHEN 'avif'::text THEN 'image/avif'::text ELSE NULL::text END) AND (EXISTS ( SELECT 1 FROM businesses business WHERE (((business.id)::text = (storage.foldername(objects.name))[1]) AND private.is_business_admin(business.id) AND business.is_active))))$$);
-select is((select count(*) from pg_policies where schemaname='storage'),3::bigint,'Exactly three Storage policies; application DELETE deferred beyond Sprint 2 (A-S2-004)');
+select is((select count(*) from pg_policies where schemaname='storage'),7::bigint,'Three catalog policies and four own-avatar policies');
 select results_eq($$select jsonb_build_array(tablename,policyname,cmd,roles,permissive,
  regexp_replace(qual,'\s','','g'),regexp_replace(with_check,'\s','','g'))
- from pg_policies where schemaname='storage' order by policyname$$,
+ from pg_policies where schemaname='storage' and policyname like 'menu_images_%' order by policyname$$,
  $$select jsonb_build_array('objects',n,c,array['authenticated'],'PERMISSIVE',
  regexp_replace(u,'\s','','g'),regexp_replace(w,'\s','','g')) from expected_storage order by n$$,
  'Exact Storage policies: bucket/real canonical path/current membership/active writes/AAL2/operation/empty metadata/MIME');
-select is((select count(*) from pg_policies where schemaname='storage' and cmd in ('ALL','UPDATE','DELETE')),0::bigint,'No overwrite/move/delete policies');
+select is((select count(*) from pg_policies where schemaname='storage' and policyname like 'menu_images_%' and cmd in ('ALL','UPDATE','DELETE')),0::bigint,'No catalog overwrite/move/delete policies');
+select results_eq($$select policyname,cmd,roles from pg_policies where schemaname='storage' and policyname like 'avatar_%' order by policyname$$,
+ $$values ('avatar_self_delete'::name,'DELETE'::text,array['authenticated']::name[]),
+ ('avatar_self_insert'::name,'INSERT'::text,array['authenticated']::name[]),
+ ('avatar_self_read'::name,'SELECT'::text,array['authenticated']::name[]),
+ ('avatar_self_update'::name,'UPDATE'::text,array['authenticated']::name[])$$,
+ 'Only authenticated avatar operations are installed');
 select is((select count(*) from pg_policies where schemaname='storage' and tablename='buckets'),0::bigint,'No app bucket administration');
 select is((select count(*) from pg_policies where schemaname='storage' and 'anon'=any(roles)),0::bigint,'No anon management policy needed for public download');
 

@@ -25,8 +25,8 @@ const mutation = (table, actor, method, body, id) => http(path(table, id), actor
 test('Task 2C genuine LOCAL Auth / REST authorization', { concurrency: false }, async t => {
   // Guard rejects real data, preexisting identities, foreign fixtures and hosted.
   assert.equal(localSql('select (select count(*) from auth.users)+(select count(*) from public.profiles)+(select count(*) from private.platform_admins)+(select count(*) from public.business_memberships)+(select count(*) from storage.objects);'), '0')
-  // 2G adds exactly one normal bucket, not fixture/user data. Reject other buckets.
-  assert.equal(localSql("select string_agg(id,',' order by id) from storage.buckets;"), 'menu-images')
+  // Only the two application-owned buckets, never unexpected fixture/user buckets.
+  assert.equal(localSql("select string_agg(id,',' order by id) from storage.buckets;"), 'menu-images,user-avatars')
   assert.equal(localSql(`select string_agg(id::text,',' order by id) from public.businesses;`), A)
   const original = JSON.parse(localSql(`select json_build_object('businesses',(select json_agg(t) from public.businesses t),'loyalty_settings',(select json_agg(t) from public.loyalty_settings t),'menu_categories',(select json_agg(t) from public.menu_categories t),'menu_items',(select json_agg(t) from public.menu_items t));`))
   const createdEmails = [], createdRows = { menu_items: [], menu_categories: [] }

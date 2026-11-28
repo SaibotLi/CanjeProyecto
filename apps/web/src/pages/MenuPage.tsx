@@ -28,16 +28,18 @@ export function MenuPage() {
   const menu = state.status === 'success' || state.status === 'empty' ? state.data : undefined
   const pointsEnabled=business.loyaltyEnabled&&menu?.pointsEnabled===true
   const categories = menu?.categories ?? noCategories
+  const orderedItems = categories.flatMap(category => menu?.items.filter(item => item.categoryId === category.id) ?? [])
+  const paletteItem = orderedItems.find(item => item.isFeatured) ?? orderedItems[0]
   const { activeSlug, navRef, selectCategory } = useActiveCategory(categories)
   return <div className="digital-menu">
-    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={menu?.items[0]} currencyPerPoint={menu?.previewCurrencyPerPoint??1000} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}}/>}
+    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??1000} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}}/>}
     {paletteSaved&&<p role="status">Paleta guardada en todas las tarjetas.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
     <MenuLoadState status={state.status} onRetry={retry} />
     {state.status === 'success' && <CategoryNavigation categories={categories} activeSlug={activeSlug} onSelect={selectCategory} navRef={navRef} />}
     {categories.map((category, index) => <Fragment key={category.id}>
-      {menu && <MenuSection category={category} items={menu.items.filter(item => item.categoryId === category.id)} currencyPerPoint={menu.previewCurrencyPerPoint} pointsEnabled={pointsEnabled} onEditPalette={canEdit?()=>{setPaletteSaved(false);setEditorOwner(auth.session!.user.id)}:undefined} />}
+      {menu && <MenuSection category={category} items={menu.items.filter(item => item.categoryId === category.id)} currencyPerPoint={menu.previewCurrencyPerPoint} pointsEnabled={pointsEnabled} paletteItemId={paletteItem?.id} onEditPalette={canEdit?()=>{setPaletteSaved(false);setEditorOwner(auth.session!.user.id)}:undefined} />}
       {index === 0 && menu&&pointsEnabled && <PointsOnboarding currencyPerPoint={menu.previewCurrencyPerPoint} businessName={business.name} pointsPath={businessPath(business.slug,'points')} />}
     </Fragment>)}
     {state.status === 'success' && <p className="menu-endnote">Precios en {business.currency}{pointsEnabled&&<> · Puntos estimados por producto, no un saldo.<br />La suma de estimaciones puede diferir de los puntos de un consumo total.</>}</p>}
