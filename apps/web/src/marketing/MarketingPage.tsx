@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import valhallaLogo from '../assets/brand/valhalla/valhalla-logo.png'
 import type { CommercialPath, Plan } from './config'
 import { marketing, money, contactLink } from './config'
 import { measureCommercial } from './measurement'
@@ -307,7 +306,7 @@ function Home() {
         {marketing.associated.map((b) => (
           <a key={b.path} href={b.path}>
             <span className="m-associated-identity">
-              {b.path === '/valhalla-space' && <img className="m-associated-logo" src={valhallaLogo} alt="" width="112" height="80" loading="lazy" decoding="async" />}
+              {b.path === '/valhalla-space' && <img className="m-associated-logo" src="/marketing/valhalla-logo.png" alt="" width="112" height="80" loading="lazy" decoding="async" />}
               <span><small>{b.label}</small><strong>{b.name}</strong></span>
             </span>
             <span>Ver carta real ↗</span>
