@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import {PointsBadge} from '../components/PointsBadge'
 import { PageHeading } from '../components/PageHeading'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
 import { useAuth } from '../features/auth/authContext'
@@ -22,7 +23,7 @@ function ArchivedPoints(){
   const auth=useAuth(),{business}=useBusiness(),result=useHistory(auth.store.getClient(),business.id,true,auth.revision)
   if(!result.data)return <section className="auth-panel"><AuthStatus error={result.error} message={result.error?'No pudimos consultar tu historial.':'Consultando tu actividad anterior…'}/>{result.error&&<button className="button-secondary" onClick={()=>{void result.refresh()}}>Reintentar</button>}</section>
   if(!result.entries.length)return <PointsUnavailable/>
-  return <div className="loyalty-workspace"><PageHeading eyebrow={business.name} title="Tu historial anterior" description="El servicio está deshabilitado. Tus movimientos se conservan para consulta."/><p>Saldo histórico: {formatPoints(result.data.balance!)} puntos</p><LoyaltyHistory entries={result.entries} more={result.more}/><Link className="text-link" to={businessPath(business.slug)}>Volver a la carta</Link></div>
+  return <div className="loyalty-workspace"><PageHeading eyebrow={business.name} title="Tu historial anterior" description="El servicio está deshabilitado. Tus movimientos se conservan para consulta."/><p>Saldo histórico: <PointsBadge>{formatPoints(result.data.balance!)} PTS</PointsBadge></p><LoyaltyHistory entries={result.entries} more={result.more}/><Link className="text-link" to={businessPath(business.slug)}>Volver a la carta</Link></div>
 }
 function OwnPoints({ userId }: { userId: string }) {
   const auth = useAuth(), client = auth.store.getClient()
@@ -39,7 +40,7 @@ function OwnPoints({ userId }: { userId: string }) {
 }
 function PointBalance({ businessId, businessName }: { businessId: string; businessName: string }) {
   const auth = useAuth(), {business} = useBusiness(), result = useHistory(auth.store.getClient(), businessId, true, auth.revision)
-  return <><section className="balance-card balance-rewards-card"><div><p className="eyebrow">SALDO REAL · {businessName}</p><p className="balance-number">{result.data ? formatPoints(result.data.balance!) : '—'}<span>puntos</span></p></div><button type="button" className="button-secondary" disabled={result.busy} onClick={() => { void result.refresh() }}>{result.busy ? 'Actualizando…' : 'Actualizar saldo'}</button><div className="balance-rewards-footer"><Link className="button-primary" to={businessPath(business.slug,'rewards')}>Usar mis puntos · ver recompensas</Link></div></section>
+  return <><section className="balance-card balance-rewards-card"><div><p className="eyebrow">SALDO REAL · {businessName}</p><p className="balance-number"><PointsBadge large>{result.data ? formatPoints(result.data.balance!) : "—"} PTS</PointsBadge></p></div><button type="button" className="button-secondary" disabled={result.busy} onClick={() => { void result.refresh() }}>{result.busy ? 'Actualizando…' : 'Actualizar saldo'}</button><div className="balance-rewards-footer"><Link className="button-primary" to={businessPath(business.slug,'rewards')}>Usar mis puntos · ver recompensas</Link></div></section>
     {result.error && <AuthStatus error message="No pudimos actualizar el saldo. La última lectura sigue visible; reintentá al recuperar la conexión." />}
     <div className="section-heading"><h2>Mis movimientos</h2></div>
     {result.busy && !result.data ? <AuthStatus message="Cargando movimientos…" /> : result.data && <LoyaltyHistory entries={result.entries} more={result.more} />}

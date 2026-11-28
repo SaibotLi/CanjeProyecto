@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import {PointsBadge} from '../../components/PointsBadge'
 import { formatPaid, formatPoints, readableCode, type Receipt } from './loyaltyData'
 import {useBusinessOptional} from '../business/businessContext'
 
@@ -16,7 +17,7 @@ export function LoyaltyHistory({ entries, operator = false, admin = false, disab
       <p>{formatPaid(row.paid_amount)} · <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short',timeZone:context?.business.timezone })}</time></p>
       {operator && <p>Código {readableCode(row.customer_code)}</p>}{row.reference && <p>Referencia: {row.reference}</p>}{row.reason && <p>Motivo: {row.reason}</p>}
       {admin && row.entry_type === 'credit' && !reversed.has(row.id) && <button className="button-secondary" type="button" disabled={disabled} onClick={() => reverse?.(row.id)} aria-label={`Revertir consumo ${readableCode(row.customer_code)} de ${formatPaid(row.paid_amount)}`}>Revertir consumo</button>}
-    </div><strong className={row.entry_type === 'credit' ? 'positive' : ''}>{row.entry_type === 'credit' ? '+' : ''}{formatPoints(row.points_delta)} <small>pts</small></strong></li>)}</ul>
+    </div><strong className={row.entry_type === 'credit' ? 'positive' : ''}><PointsBadge negative={row.entry_type!=='credit'}>{row.entry_type === 'credit' ? '+' : ''}{formatPoints(row.points_delta)} PTS</PointsBadge></strong></li>)}</ul>
     {more && <button type="button" className="button-secondary" disabled={loading} onClick={() => { void next() }}>{loading ? 'Cargando…' : 'Ver movimientos anteriores'}</button>}
     {error && <p role="alert">No pudimos cargar más movimientos. Volvé a intentar.</p>}
   </section>

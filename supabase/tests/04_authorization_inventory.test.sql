@@ -111,8 +111,8 @@ select functions_are('private',array['create_profile_for_auth_user','is_business
   'is_business_staff','new_customer_code','preserve_customer_code','prevent_economic_mutation','validate_economic_insert',
   'normalize_customer_code','parse_paid_amount','loyalty_operator','loyalty_receipt','lookup_loyalty_customer',
   'credit_points','reverse_credit','my_loyalty','loyalty_history','initialize_business_configuration','provision_business','require_loyalty_entitlement','achievement_profile','equip_achievement','save_achievement_settings',
- 'reward_balance','lock_reward_balance','reward_user','reward_receipt','my_rewards','claim_reward','lookup_reward_voucher','use_reward_voucher']);
-select functions_are('public',array['is_current_user_platform_admin','lookup_loyalty_customer','credit_points','reverse_credit','get_my_loyalty','get_loyalty_history','achievement_profile','equip_achievement','save_achievement_settings','get_my_rewards','claim_reward','lookup_reward_voucher','use_reward_voucher']);
+ 'reward_balance','lock_reward_balance','reward_user','reward_receipt','my_rewards','claim_reward','lookup_reward_voucher','use_reward_voucher','list_reward_vouchers']);
+select functions_are('public',array['is_current_user_platform_admin','lookup_loyalty_customer','credit_points','reverse_credit','get_my_loyalty','get_loyalty_history','achievement_profile','equip_achievement','save_achievement_settings','get_my_rewards','claim_reward','lookup_reward_voucher','use_reward_voucher','list_reward_vouchers']);
 create temporary view function_inventory as select e.*,p.oid,p.proowner,p.prosecdef,p.provolatile,p.proconfig,p.prosrc
  from expected_functions e join pg_proc p on p.oid=format('private.%I(%s)',e.n,e.args)::regprocedure;
 select is(pg_get_userbyid(proowner),'postgres','Function owner '||n) from function_inventory;

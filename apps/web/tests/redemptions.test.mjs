@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createClient} from '@supabase/supabase-js'
-import {claimReward,consumeVoucher,lookupVoucher,pendingClaim,readRewards,readVoucher,voucherCode} from '../src/features/loyalty/rewardData.ts'
+import {claimReward,consumeVoucher,lookupVoucher,pendingClaim,readRewardInbox,readRewards,readVoucher,voucherCode} from '../src/features/loyalty/rewardData.ts'
 const business='a11a0000-0000-4000-8000-000000000001',id='11111111-1111-4111-8111-111111111111',request='22222222-2222-4222-8222-222222222222'
 const voucher={id,business_id:business,points_cost:'40',discount_amount:'1000.00',created_at:'2026-11-28T00:00:00Z',status:'available',used_at:null,applied_discount:null}
 const json=data=>new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}})
@@ -34,4 +34,13 @@ test('a retry uses the persisted request id; storage failure blocks a new intent
 test('available balance and spent vouchers are read from server, not computed from client assumptions',async()=>{
  const h=harness(async()=>json({business_id:business,balance:'-2',offer:{enabled:true,points_cost:'40',discount_amount:'1000'},vouchers:[voucher]}))
  try{const account=await readRewards(h.auth,business);assert.equal(account.balance,'-2');assert.equal(account.offer.points_cost,'40');assert.equal(account.vouchers.length,1)}finally{await h.client.auth.dispose()}
+})
+
+// QR identifiers are input only: external links never navigate or authorize a discount.
+
+test('staff inbox requests business only and validates returned customer identifiers and scope',async()=>{
+ const calls=[],h=harness(async(url,options)=>{calls.push(JSON.parse(options.body));return json({business_id:business,has_more:false,vouchers:[{...voucher,display_name:'Cliente',customer_code:'FN982ZCP4W'}]})})
+ try{assert.equal((await readRewardInbox(h.auth,business)).vouchers[0].display_name,'Cliente');assert.deepEqual(calls[0],{business_id:business,page_size:20})}finally{await h.client.auth.dispose()}
+ const bad=harness(async()=>json({business_id:'other',has_more:false,vouchers:[]}))
+ try{await assert.rejects(readRewardInbox(bad.auth,business))}finally{await bad.client.auth.dispose()}
 })

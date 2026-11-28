@@ -35,3 +35,5 @@
   .balance-rewards-card { gap: 1rem; padding: 1.25rem; }
   .balance-rewards-card > .button-secondary { max-width: 8rem; }
 }
+
+.balance-number:has(.points-badge){display:block}.balance-number .points-badge>span{font-size:inherit;color:inherit;margin:0}.loyalty-movement>strong{align-self:flex-start;white-space:normal}.drink-points:has(.points-badge){padding:0;border:0;background:none;box-shadow:none}

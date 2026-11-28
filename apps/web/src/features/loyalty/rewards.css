@@ -36,3 +36,8 @@
 .reward-validator button { white-space: normal; }
 .reward-validation-result { border-left: 3px solid var(--color-primary); padding: 1rem; }
 .reward-confirmation { border-top: 1px solid var(--color-border); padding-top: 1rem; }
+
+.reward-qr{display:grid;justify-items:start;gap:.75rem}.reward-qr img{display:block;width:min(100%,240px);height:auto;border:8px solid white;border-radius:.8rem;background:white}.reward-qr p{font-size:.85rem;color:var(--color-text-muted)}
+.reward-inbox{border:1px solid var(--color-border);border-radius:1rem;padding:clamp(.8rem,3vw,1.25rem);min-width:0}.reward-inbox-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}.reward-inbox ul{list-style:none;padding:0;margin:1rem 0}.reward-inbox li{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--color-border)}.reward-inbox li>div{min-width:0;overflow-wrap:anywhere}.reward-inbox li p{margin:.3rem 0;font-size:.85rem}.reward-inbox small{color:var(--color-text-muted)}
+.reward-scanner{display:grid;gap:.75rem}.reward-scanner video{width:100%;max-height:320px;object-fit:cover;border-radius:1rem}.reward-scanner video[hidden]{display:none}.reward-ticket-preview{padding:1rem;border:1px solid var(--color-border);border-radius:.8rem;background:var(--color-bg)}.reward-ticket-preview p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}.reward-ticket-preview strong{color:var(--color-primary)}
+@media(max-width:480px){.reward-inbox li{align-items:stretch;flex-direction:column}.reward-inbox li button{width:100%}}

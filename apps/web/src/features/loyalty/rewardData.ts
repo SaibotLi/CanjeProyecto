@@ -3,6 +3,7 @@ import type {Database,Json} from '../../../../../supabase/types/database.types'
 import type {AuthStore} from '../auth/sessionStore'
 import type {AppClient} from '../auth/authData'
 type RewardDatabase=Database & {public:{Functions:{
+ list_reward_vouchers:{Args:{business_id:string;before_time?:string;before_id?:string;page_size?:number};Returns:Json}
  get_my_rewards:{Args:{business_id:string};Returns:Json}
  claim_reward:{Args:{business_id:string;request_id:string};Returns:Json}
  lookup_reward_voucher:{Args:{business_id:string;voucher_id:string};Returns:Json}
@@ -52,3 +53,11 @@ export async function consumeVoucher(auth:AuthStore,businessId:string,intent:Use
 }
 // Persist only non-secret idempotency intent before sending, never JWTs.
 export function pendingClaim(storage:Pick<Storage,'getItem'|'setItem'>,key:string){const existing=storage.getItem(key);if(existing)return voucherCode(existing);const id=crypto.randomUUID();storage.setItem(key,id);return id}
+
+export type InboxVoucher=Voucher & {display_name:string|null;customer_code:string}
+export async function readRewardInbox(auth:AuthStore,businessId:string,before?:Voucher):Promise<{vouchers:InboxVoucher[];has_more:boolean}>{
+ const s=session(auth),{data,error}=await api(auth.getClient()).rpc('list_reward_vouchers',{business_id:businessId,page_size:20,...(before?{before_time:before.created_at,before_id:before.id}:{})}).setHeader('Authorization',`Bearer ${s.access_token}`).abortSignal(AbortSignal.timeout(15000));check(error)
+ const a=object(data)
+ if(a.business_id!==businessId||typeof a.has_more!=='boolean'||!Array.isArray(a.vouchers)||a.vouchers.length>20)throw new RewardError('No pudimos verificar la bandeja.')
+ return {has_more:a.has_more,vouchers:a.vouchers.map(value=>{const v=readVoucher(value,businessId),p=object(value);if(v.status!=='available'||!(p.display_name===null||typeof p.display_name==='string')||typeof p.customer_code!=='string'||! /^[A-Z0-9]{10}$/.test(p.customer_code))throw new RewardError('Comprobante pendiente inválido.');return {...v,display_name:p.display_name as string|null,customer_code:p.customer_code}})}
+}
