@@ -22,7 +22,10 @@ select ok(not has_table_privilege('authenticated','public.achievement_settings',
 reset role;
 select set_config('request.jwt.claims','{"sub":"e3333333-3333-4333-8333-333333333333","role":"authenticated"}',true);
 set local role authenticated;
-select lives_ok($$select public.save_achievement_settings('ea111111-1111-4111-8111-111111111111','{"enabled":true,"first_goal":1,"regular_goal":3,"quiet_goal":3,"quiet_days":[1,2,3,4],"quiet_start":17,"quiet_end":20}')$$,'Own admin can configure');
+select is((public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'admin_preview')::boolean,true,'Current commerce admin has preview');
+select is(public.equip_achievement('ea111111-1111-4111-8111-111111111111','first','quiet')->>'frame','quiet','Admin may try all cosmetics while system is off');
+select is((public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'visits')::integer,0,'Preview creates no visits');
+select lives_ok($select public.save_achievement_settings('ea111111-1111-4111-8111-111111111111','{"enabled":true,"first_goal":1,"regular_goal":3,"quiet_goal":3,"quiet_days":[1,2,3,4],"quiet_start":17,"quiet_end":20}')$$,'Own admin can configure');
 select throws_ok($$select public.save_achievement_settings('eb111111-1111-4111-8111-111111111111','{}')$$,'PT403','business_admin_required','No cross-tenant configuration');
 reset role;
 -- Monday/Tuesday/Wednesday 18:00 local; Monday duplicate must not count twice.
@@ -54,6 +57,13 @@ reset role;
 select set_config('request.jwt.claims','{}',true);
 set local role anon;
 select ok(not has_function_privilege('anon','public.achievement_profile(uuid)','EXECUTE'),'Anonymous cannot read private aggregates');
+reset role;
+-- Revoking membership immediately removes cosmetic test eligibility.
+delete from public.business_memberships where business_id='ea111111-1111-4111-8111-111111111111' and user_id='e3333333-3333-4333-8333-333333333333';
+select set_config('request.jwt.claims','{"sub":"e3333333-3333-4333-8333-333333333333","role":"authenticated"}',true);
+set local role authenticated;
+select is((public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'admin_preview')::boolean,false,'Revoked admin loses preview');
+select is(public.achievement_profile('ea111111-1111-4111-8111-111111111111')->>'frame',null,'Revoked admin cannot retain unearned frame');
 reset role;
 select * from finish();
 rollback;

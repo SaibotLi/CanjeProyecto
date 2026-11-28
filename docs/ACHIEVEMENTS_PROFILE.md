@@ -35,3 +35,11 @@ TypeScript, ESLint y 30 pruebas de modelos/RPC/componentes SSR/auth/avatar/palet
 `supabase/tests/09_achievements.test.sql` incluye pgTAP transaccional para opt-in, autorización, aislamiento de usuarios/comercios, fechas locales, tickets duplicados, equipo persistente y reversión de créditos. Se actualizaron los inventarios exactos de tablas, funciones y permisos. No se pudo ejecutar pgTAP: Docker no tiene daemon disponible. Revisión visual real pendiente por falta de control del navegador. No presentar estas comprobaciones pendientes como aprobadas.
 
 Aceptación: revisar a 320/390/768/1440px; abrir/cerrar tarjeta con teclado; subir foto; activar reglas como admin; registrar consumos de prueba en entorno local; equipar título y marco; recargar y volver a iniciar sesión; probar otro comercio/usuario; anular crédito; apagar sistema; verificar reducción de movimiento. No usar productos ni consumos reales como fixtures.
+
+## Header correction and admin cosmetic testing
+
+The horizontal identity now replaces the account icon in the header, keeping the commerce brand on the left. Its avatar/name/title/frame are visible without opening the dialog. The duplicate identity in the body of Mi perfil is removed. The dialog and full profile still provide access to customization.
+
+Apply the additional migration supabase/migrations/20261128055907_achievement_admin_preview.sql after the achievement migration. Current admins of an active commerce may equip all three cosmetics in a clearly labeled admin test mode, even while achievements are turned off. This derives from the current business_memberships table on every request, never user metadata. It awards no customer achievements, creates no purchases and changes no goals. Customers and staff keep the normal rules; membership revocation hides unearned equipment. A separate migration is necessary because the user has already applied the original schema.
+
+TypeScript, lint and the updated unit/SSR suite pass. The new pgTAP preview/revocation checks remain pending along with the prior SQL suite (Docker unavailable). No hosted migration or membership change was performed from this session.
