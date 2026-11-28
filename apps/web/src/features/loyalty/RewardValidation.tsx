@@ -34,7 +34,7 @@ export function RewardValidation({disabled=false,onUsed}:{disabled?:boolean;onUs
  let preview:{discount:string;payable:string}|null=null;try{if(voucher)preview=discountPreview(total,voucher.discount_amount)}catch{/* Wait for a complete amount. */}
  return <section className="reward-validator admin-editor" aria-labelledby="reward-validation-title"><h2 id="reward-validation-title">Validar recompensa</h2><p className="muted">Consultá el comprobante del cliente. Aplicá el descuento únicamente después de que el servidor confirme su uso.</p>
   <RewardInbox disabled={disabled||busy||!!pending} revision={revision} onSelect={id=>{setTotal('');setReference('');void lookup(id)}}/>
-  <RewardScanner disabled={disabled||busy||!!pending} onRead={value=>{setTotal('');setReference('');void lookup(value)}}/>
+  <div className="reward-alternative"><p className="muted">¿El cliente te muestra su comprobante?</p><RewardScanner disabled={disabled||busy||!!pending} onRead={value=>{setTotal('');setReference('');void lookup(value)}}/></div>
   <label htmlFor="reward-code">Código o enlace del comprobante</label><input id="reward-code" value={code} maxLength={2048} autoComplete="off" spellCheck={false} disabled={disabled||busy||!!pending} onChange={e=>{setCode(e.target.value);setVoucher(null)}}/>
   <button type="button" className="button-secondary" disabled={disabled||busy||!!pending} onClick={()=>void lookup()}>Comprobar código</button>
   {voucher&&<div className="reward-validation-result" role="status"><strong>{voucher.status==='available'?'Comprobante disponible':'Comprobante utilizado'}</strong><p>Beneficio: hasta {formatPaid(voucher.discount_amount)} en cualquier producto de {business.name}.</p></div>}

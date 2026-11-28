@@ -24,8 +24,8 @@ export function RewardScanner({disabled,onRead}:{disabled:boolean;onRead:(value:
     if(generation.current===ticket)timer.current=setTimeout(()=>void scan(),250)
    }
    void scan()
-  }catch(cause){release();if(mounted.current)setMessage(cause instanceof Error&&cause.message==='unsupported'?'Este navegador no permite escanear dentro de la web. Usá la cámara del teléfono para abrir el QR, elegí al cliente en la bandeja o pegá el código.':'No pudimos abrir la cámara. Revisá el permiso de cámara o usá la bandeja de comprobantes.')}
+  }catch(cause){release();if(mounted.current)setMessage(cause instanceof Error&&cause.message==='unsupported'?'Este navegador no permite escanear dentro de la web. Usá la cámara del teléfono para abrir el QR, elegí al cliente en la bandeja o pegá el código.':'No pudimos abrir la cámara. Habilitá el permiso de cámara de este sitio en tu navegador y reintentá. También podés elegir al cliente en la bandeja o pegar el código.')}
   finally{if(mounted.current)setStarting(false)}
  }
- return <div className="reward-scanner"><button type="button" className="button-secondary" disabled={disabled||starting||active} onClick={()=>void start()}>{starting?'Abriendo cámara…':'Escanear QR'}</button><video ref={video} hidden={!active} playsInline muted aria-label="Cámara para escanear comprobante"/>{active&&<button type="button" className="button-secondary" onClick={()=>{release();setActive(false)}}>Cerrar cámara</button>}{message&&<p role="status">{message}</p>}</div>
+ return <div className="reward-scanner"><button type="button" className="button-secondary" disabled={disabled||starting||active} onClick={()=>void start()}>{starting?'Abriendo cámara…':'Escanear QR del cliente'}</button><video ref={video} hidden={!active} playsInline muted aria-label="Cámara para escanear comprobante"/>{active&&<button type="button" className="button-secondary" onClick={()=>{release();setActive(false)}}>Cerrar cámara</button>}{message&&<p role="status">{message}</p>}</div>
 }
