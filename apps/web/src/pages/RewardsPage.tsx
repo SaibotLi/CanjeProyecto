@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {Link} from 'react-router-dom'
 import {PointsBadge} from '../components/PointsBadge'
 import {VoucherQr} from '../features/loyalty/VoucherQr'
@@ -50,11 +50,12 @@ function RewardsWorkspace() {
   const account = useLoyaltyRead(load, auth.revision)
 
   const [filter, setFilter] = useState<FilterId>('all')
-  const [confirmOfferId, setConfirmOfferId] = useState<string | null>(null)
+  const [confirmOffer, setConfirmOffer] = useState<RewardOffer | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [issued, setIssued] = useState<Voucher | null>(null)
   const inFlight = useRef(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   const key = `canje.reward.claim.v2:${business.id}:${userId}`
   const [pending, setPending] = useState<PendingState | null>(() => {
@@ -67,6 +68,13 @@ function RewardsWorkspace() {
       return null
     }
   })
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (confirmOffer && !dialog.open) dialog.showModal()
+    if (!confirmOffer && dialog.open) dialog.close()
+  }, [confirmOffer])
 
   const current = () => auth.store.getSnapshot().session?.user.id === userId && !auth.store.getSnapshot().signingOut
 
@@ -87,24 +95,24 @@ function RewardsWorkspace() {
           window.sessionStorage.setItem(key, JSON.stringify({requestId, offerId: offer.id, title: offer.title}))
         }
       } catch {
-        throw new RewardError('No pudimos conservar el intento en este navegador. No se envió el canje.', true)
+        throw new RewardError('No pudimos guardar el intento en este navegador.', true)
       }
-      const nextPending = {requestId, offerId: offer.id, title: offer.title}
-      setPending(nextPending)
+      setPending({requestId, offerId: offer.id, title: offer.title})
       const voucher = await claimReward(auth.store, business.id, requestId, offer.id)
       if (!current()) return
       setIssued(voucher)
-      setConfirmOfferId(null)
-      setMessage('¡Canje confirmado! Ya aparece en la bandeja del personal. También podés mostrar tu QR abajo.')
+      setConfirmOffer(null)
+      setMessage('¡Listo! Mostrá tu ticket abajo o avisá en barra.')
       try {
         window.sessionStorage.removeItem(key)
         setPending(null)
       } catch {
-        setMessage('Canje confirmado. Conservá tu comprobante en Mis comprobantes.')
+        setMessage('¡Listo! Tu ticket ya está en Mis comprobantes.')
       }
       await account.refresh()
     } catch (cause) {
       if (current()) {
+        setConfirmOffer(null)
         setMessage(cause instanceof Error ? cause.message : 'No pudimos confirmar el canje.')
         if (cause instanceof RewardError && cause.definite && !retryRequestId) {
           try {
@@ -132,47 +140,46 @@ function RewardsWorkspace() {
 
   const loadedVouchers = account.data?.vouchers ?? []
   const vouchers = issued && !loadedVouchers.some(v => v.id === issued.id) ? [issued, ...loadedVouchers] : loadedVouchers
-  const hasMultipleGroups = offers.length > 3
 
   return (
     <div className="rewards-workspace">
       <PageHeading
         eyebrow={business.name}
-        title="Usar mis puntos"
-        description="Canjeá tus puntos por tragos, 50% OFF, 2x1, upgrades y experiencias."
+        title="Premios y promos"
+        description="Canjeá tus puntos directo en barra."
       />
 
       {account.error && (
         <div role="alert">
-          <p>No pudimos cargar tus recompensas. Reintentá en unos segundos.</p>
+          <p>No pudimos cargar los premios.</p>
           <button type="button" className="button-secondary" onClick={() => void account.refresh()}>
             Reintentar
           </button>
         </div>
       )}
-      {account.busy && !account.data && <p role="status">Consultando saldo y premios…</p>}
+      {account.busy && !account.data && <p role="status">Cargando premios…</p>}
 
       {account.data && (
         <div className="rewards-balance-strip">
           <p className="rewards-available">
-            Saldo disponible: <PointsBadge>{formatPoints(account.data.balance)} PTS</PointsBadge>
+            Tu saldo <PointsBadge large>{formatPoints(account.data.balance)} PTS</PointsBadge>
           </p>
-          <span className="muted">Sumás 1 punto cada {formatPaid(account.data.currency_per_point)}</span>
+          <span className="muted">1 PTS cada {formatPaid(account.data.currency_per_point)}</span>
         </div>
       )}
 
       {pending && (
         <section className="rewards-preview-notice">
           <div>
-            <strong>Hay un canje pendiente de confirmar ({pending.title})</strong>
-            <p>Recuperá el mismo intento. No se crearán comprobantes duplicados ni se cobrarán dos veces los puntos.</p>
+            <strong>Canje pendiente: {pending.title}</strong>
+            <p>Confirmá el mismo intento para evitar duplicados.</p>
             <button
               type="button"
               className="button-primary"
               disabled={busy}
               onClick={() => void claim({id: pending.offerId, title: pending.title}, pending.requestId)}
             >
-              {busy ? 'Verificando…' : 'Recuperar mismo canje'}
+              {busy ? 'Verificando…' : 'Recuperar canje'}
             </button>
           </div>
         </section>
@@ -180,8 +187,8 @@ function RewardsWorkspace() {
 
       {message && <p role="status" className="rewards-status-message">{message}</p>}
 
-      {hasMultipleGroups && (
-        <div className="rewards-filter-bar" role="tablist" aria-label="Filtrar recompensas">
+      {offers.length > 3 && (
+        <div className="rewards-filter-bar" role="tablist" aria-label="Filtrar premios">
           {filterGroups.map(g => (
             <button
               key={g.id}
@@ -204,29 +211,57 @@ function RewardsWorkspace() {
               key={offer.id}
               offer={offer}
               balance={balance}
-              confirming={confirmOfferId === offer.id}
               disabled={busy || !!pending || account.busy || account.error}
-              onStartConfirm={() => setConfirmOfferId(offer.id)}
-              onCancelConfirm={() => setConfirmOfferId(null)}
-              onConfirm={() => void claim(offer)}
+              onSelect={() => setConfirmOffer(offer)}
             />
           ))}
           {visibleOffers.length === 0 && (
-            <p className="muted">No hay premios en esta categoría por el momento.</p>
+            <p className="muted">Sin premios en esta categoría.</p>
           )}
         </div>
       ) : account.data && (
-        <p>Este comercio todavía no tiene recompensas configuradas.</p>
+        <p className="muted">Todavía no hay premios publicados.</p>
       )}
 
-      <section aria-labelledby="my-vouchers">
-        <h2 id="my-vouchers">Mis comprobantes</h2>
-        <p className="muted">
-          Al canjear, tu premio aparece automáticamente en la bandeja del personal de {business.name}. También podés mostrar tu QR.
-        </p>
+      <dialog
+        ref={dialogRef}
+        className="reward-confirm-dialog"
+        aria-labelledby="reward-confirm-title"
+        onCancel={e => { e.preventDefault(); if (!busy) setConfirmOffer(null) }}
+        onClick={e => { if (e.target === dialogRef.current && !busy) setConfirmOffer(null) }}
+      >
+        {confirmOffer && (
+          <div className="reward-confirm-body">
+            <span className={`reward-type-pill reward-type-${confirmOffer.reward_type}`}>
+              {rewardTypeLabels[confirmOffer.reward_type]}
+            </span>
+            <h2 id="reward-confirm-title">¿Estás seguro?</h2>
+            <p className="reward-confirm-name">{confirmOffer.title}</p>
+            <p className="reward-confirm-cost">
+              <PointsBadge large>{formatPoints(confirmOffer.points_cost)} PTS</PointsBadge>
+            </p>
+            <ul className="reward-confirm-rules">
+              <li>1 solo uso</li>
+              <li>Sin reembolso</li>
+              <li>Se descuentan automáticamente al confirmar</li>
+            </ul>
+            <div className="reward-confirm-actions">
+              <button type="button" className="button-secondary" disabled={busy} onClick={() => setConfirmOffer(null)}>
+                Cancelar
+              </button>
+              <button type="button" className="button-primary" disabled={busy} onClick={() => void claim(confirmOffer)}>
+                {busy ? 'Canjeando…' : 'OK · Canjear'}
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
+
+      <section aria-labelledby="my-vouchers" className="rewards-vouchers-section">
+        <h2 id="my-vouchers">Mis tickets</h2>
         <div className="reward-voucher-list">
           {vouchers.map(v => <VoucherCard key={v.id} voucher={v} />)}
-          {account.data && !vouchers.length && <p className="muted">Todavía no tenés comprobantes canjeados.</p>}
+          {account.data && !vouchers.length && <p className="muted">Todavía no tenés tickets canjeados.</p>}
         </div>
       </section>
 
@@ -240,19 +275,13 @@ function RewardsWorkspace() {
 function OfferCard({
   offer,
   balance,
-  confirming,
   disabled,
-  onStartConfirm,
-  onCancelConfirm,
-  onConfirm,
+  onSelect,
 }: {
   offer: RewardOffer
   balance: bigint
-  confirming: boolean
   disabled: boolean
-  onStartConfirm: () => void
-  onCancelConfirm: () => void
-  onConfirm: () => void
+  onSelect: () => void
 }) {
   const cost = BigInt(offer.points_cost)
   const affordable = balance >= cost
@@ -260,45 +289,30 @@ function OfferCard({
   const pct = cost > 0n ? Math.min(100, Number((balance > 0n ? balance : 0n) * 100n / cost)) : 0
 
   return (
-    <article className={`rewards-offer-card ${affordable ? 'is-affordable' : ''}`}>
-      <div className="rewards-offer-top">
-        <span className={`reward-type-pill reward-type-${offer.reward_type}`}>
-          {rewardTypeLabels[offer.reward_type]}
-        </span>
-        <span className="reward-points-cost">
-          <PointsBadge>{formatPoints(offer.points_cost)} PTS</PointsBadge>
-        </span>
-      </div>
-
+    <article className={`rewards-offer-card rewards-promo-card ${affordable ? 'is-affordable' : ''}`}>
+      <span className={`reward-type-pill reward-type-${offer.reward_type}`}>
+        {rewardTypeLabels[offer.reward_type]}
+      </span>
       <h3>
         {offer.reward_type === 'discount' && offer.discount_amount ? `${formatPaid(offer.discount_amount)} OFF · ` : ''}
         {offer.title}
       </h3>
       {offer.description && <p className="rewards-caption">{offer.description}</p>}
+      <div className="rewards-promo-cost">
+        <PointsBadge>{formatPoints(offer.points_cost)} PTS</PointsBadge>
+      </div>
 
       {!offer.enabled ? (
-        <p className="muted" role="status">Canjes pausados temporalmente.</p>
+        <p className="muted" role="status">Pausado</p>
       ) : !affordable ? (
         <div className="rewards-progress-wrap">
           <progress max={100} value={pct} aria-label={`Progreso para ${offer.title}`} />
-          <span className="muted">Te faltan {formatPoints(missing.toString())} PTS</span>
+          <span className="muted">Te faltan <strong>{formatPoints(missing.toString())} PTS</strong></span>
         </div>
-      ) : !confirming ? (
-        <button className="button-primary" type="button" disabled={disabled} onClick={onStartConfirm}>
-          Canjear por {formatPoints(offer.points_cost)} PTS
-        </button>
       ) : (
-        <div className="reward-confirmation">
-          <p>¿Confirmás canjear <strong>{offer.title}</strong> por {formatPoints(offer.points_cost)} puntos?</p>
-          <div className="operator-links">
-            <button type="button" className="button-secondary" disabled={disabled} onClick={onCancelConfirm}>
-              Volver
-            </button>
-            <button type="button" className="button-primary" disabled={disabled} onClick={onConfirm}>
-              Confirmar canje
-            </button>
-          </div>
-        </div>
+        <button className="button-primary" type="button" disabled={disabled} onClick={onSelect}>
+          Canjear
+        </button>
       )}
     </article>
   )
@@ -306,18 +320,15 @@ function OfferCard({
 
 function VoucherCard({voucher: v}: {voucher: Voucher}) {
   const [copied, setCopied] = useState(false)
-  const [error, setError] = useState(false)
   return (
-    <article className={`reward-voucher ${v.status === 'used' ? 'reward-voucher-used' : ''}`}>
-      <div className="rewards-offer-top">
-        <span className="eyebrow">{v.status === 'available' ? 'DISPONIBLE · UN SOLO USO' : 'ENTREGADO'}</span>
-        <span className={`reward-type-pill reward-type-${v.reward_type}`}>{rewardTypeLabels[v.reward_type]}</span>
-      </div>
+    <article className={`reward-voucher reward-voucher-promo ${v.status === 'used' ? 'reward-voucher-used' : ''}`}>
+      <span className={`reward-type-pill reward-type-${v.reward_type}`}>{rewardTypeLabels[v.reward_type]}</span>
+      <span className="eyebrow">{v.status === 'available' ? 'DISPONIBLE · 1 SOLO USO' : 'ENTREGADO ✓'}</span>
       <h3>
         {v.reward_type === 'discount' && v.discount_amount ? `${formatPaid(v.discount_amount)} OFF · ` : ''}
         {v.reward_title}
       </h3>
-      <p><PointsBadge>{formatPoints(v.points_cost)} PTS</PointsBadge> canjeados</p>
+      <PointsBadge>{formatPoints(v.points_cost)} PTS</PointsBadge>
       {v.status === 'available' && <VoucherQr id={v.id} />}
       <code className="reward-voucher-code">{v.id}</code>
       {v.status === 'available' && (
@@ -325,14 +336,13 @@ function VoucherCard({voucher: v}: {voucher: Voucher}) {
           type="button"
           className="button-secondary"
           onClick={() => {
-            void navigator.clipboard.writeText(v.id).then(() => { setCopied(true); setError(false) }).catch(() => setError(true))
+            void navigator.clipboard.writeText(v.id).then(() => setCopied(true)).catch(() => { /* ignore */ })
           }}
         >
-          {copied ? 'Código copiado' : 'Copiar código'}
+          {copied ? 'Código copiado ✓' : 'Copiar código'}
         </button>
       )}
-      {error && <p role="alert">No pudimos copiarlo. Seleccioná el código manualmente.</p>}
-      {v.status === 'used' && v.applied_discount && <p>Descuento aplicado: {formatPaid(v.applied_discount)}.</p>}
+      {v.status === 'used' && v.applied_discount && <p className="muted">Aplicado: {formatPaid(v.applied_discount)}</p>}
     </article>
   )
 }

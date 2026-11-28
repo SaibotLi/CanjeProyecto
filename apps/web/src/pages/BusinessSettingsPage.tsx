@@ -5,6 +5,7 @@ import {useAuth} from '../features/auth/authContext'
 import {useAuthority} from '../features/authority/authorityContext'
 import {useBusiness} from '../features/business/businessContext'
 import {savePresentation,type PresentationDraft} from '../features/business/businessSettings'
+import {themeAccents,themeFonts,themeTemplates,themeTextTones} from '../features/business/themeCatalog'
 import {AuthStatus} from '../features/auth/components/AuthStatus'
 import {AdminError,adminMessage,imageExtension,type UploadedAsset} from '../features/admin/adminData'
 
@@ -32,8 +33,10 @@ function SettingsForm(){
       <label htmlFor="business-instagram">Instagram (usuario)</label><input id="business-instagram" maxLength={31} placeholder="mi.comercio" value={draft.instagram_handle} onChange={e=>field('instagram_handle',e.target.value)}/>
       <label htmlFor="business-website">Sitio web (opcional)</label><input id="business-website" type="url" maxLength={2048} placeholder="https://" value={draft.website_url} onChange={e=>field('website_url',e.target.value)}/>
     </fieldset><fieldset disabled={disabled||busy}><legend>Apariencia</legend>
-      <label htmlFor="business-template">Estilo de carta</label><select id="business-template" value={draft.template} onChange={e=>field('template',e.target.value)}><option value="night">Noche · oscuro</option><option value="light">Claro · simple</option><option value="warm">Cálido · tierra</option></select>
-      <label htmlFor="business-accent">Color de acento</label><select id="business-accent" value={draft.accent} onChange={e=>field('accent',e.target.value)}><option value="amber">Ámbar</option><option value="teal">Verde</option><option value="rose">Rosa</option><option value="blue">Azul</option></select>
+      <label htmlFor="business-template">Fondo de la app</label><select id="business-template" value={draft.template} onChange={e=>field('template',e.target.value)}>{themeTemplates.map(t=><option key={t.id} value={t.id}>{t.name} · {t.description}</option>)}</select>
+      <label htmlFor="business-accent">Botones, hover e íconos</label><select id="business-accent" value={draft.accent} onChange={e=>field('accent',e.target.value)}>{themeAccents.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>
+      <label htmlFor="business-font">Tipografía</label><select id="business-font" value={draft.font_preset??'industrial'} onChange={e=>field('font_preset',e.target.value)}>{themeFonts.map(f=><option key={f.id} value={f.id}>{f.name} · {f.description}</option>)}</select>
+      <label htmlFor="business-text-tone">Tono de texto</label><select id="business-text-tone" value={draft.text_tone??'auto'} onChange={e=>field('text_tone',e.target.value)}>{themeTextTones.map(t=><option key={t.id} value={t.id}>{t.name} · {t.description}</option>)}</select>
       <label htmlFor="business-logo">Logo (opcional)</label><input id="business-logo" type="file" accept=".jpg,.jpeg,.png,.webp,.avif" onChange={e=>{setMessage('');setAsset(null);setFile(null);const chosen=e.target.files?.[0];if(chosen)try{imageExtension(chosen);setFile(chosen);setRemoveLogo(false)}catch(error){setFailed(true);setMessage(adminMessage(error))}}}/><small className="muted">Hasta 5 MiB. Usá una imagen pública. Se sube sólo al guardar y cada reemplazo crea un archivo nuevo.</small>
       {business.presentation.logo_path&&<label className="admin-check"><input type="checkbox" checked={removeLogo} onChange={e=>{setRemoveLogo(e.target.checked);setFile(null);setAsset(null)}}/>Quitar logo personalizado de la carta</label>}
       {asset&&<p role="status">Logo subido pendiente de confirmar. El reintento reutiliza ese archivo.</p>}

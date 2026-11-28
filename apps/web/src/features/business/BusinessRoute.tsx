@@ -6,6 +6,7 @@ import {readBusiness,type Business} from './businessData'
 import {BusinessContext} from './businessContext'
 import {isBusinessSlug} from './businessRoutes'
 import {cardPaletteStyle,type CardPalette} from './cardPalettes'
+import {isThemeFont,isThemeTextTone,type BusinessThemeValues} from './themeCatalog'
 import './business.css'
 
 export function BusinessRoute(){const {businessSlug=''}=useParams();return <BusinessBoundary key={businessSlug} slug={businessSlug}><Outlet/></BusinessBoundary>}
@@ -15,6 +16,7 @@ function BusinessBoundary({slug,children}:{slug:string;children:ReactNode}){
   const [version,setVersion]=useState(0)
   const reload=useCallback(()=>setVersion(v=>v+1),[])
   const confirmCardPalette=useCallback((palette:CardPalette)=>{setState(s=>({...s,business:s.business?{...s.business,presentation:{...s.business.presentation,card_palette:palette}}:null}));reload()},[reload])
+  const confirmTheme=useCallback((theme:BusinessThemeValues)=>{setState(s=>({...s,business:s.business?{...s.business,presentation:{...s.business.presentation,...theme}}:null}));reload()},[reload])
   useEffect(()=>{const refresh=()=>{if(document.visibilityState==='visible')reload()};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}},[reload])
   useEffect(()=>{
     if(auth.initializing)return
@@ -33,8 +35,10 @@ function BusinessBoundary({slug,children}:{slug:string;children:ReactNode}){
   const business=state.business
   const privateView=location.pathname.startsWith(`/${slug}/admin`)||location.pathname===`/${slug}/operar`||location.pathname===`/${slug}/points`
   if(!business.isActive&&!privateView)return <section className="auth-panel"><h1>Comercio no disponible</h1><p>La carta no está publicada en este momento.</p><Link to="/">Volver al inicio</Link></section>
-  return <BusinessContext.Provider value={{business,checking:state.checking,refreshError:state.status==='error',reload,confirmCardPalette}}>
-    <div className="business-theme" data-template={business.presentation.template} data-accent={business.presentation.accent} style={cardPaletteStyle(business.presentation.card_palette)}>
+  const fontPreset = isThemeFont(business.presentation.font_preset) ? business.presentation.font_preset : 'industrial'
+  const textTone = isThemeTextTone(business.presentation.text_tone) ? business.presentation.text_tone : 'auto'
+  return <BusinessContext.Provider value={{business,checking:state.checking,refreshError:state.status==='error',reload,confirmCardPalette,confirmTheme}}>
+    <div className="business-theme" data-template={business.presentation.template} data-accent={business.presentation.accent} data-font={fontPreset} data-text-tone={textTone} style={cardPaletteStyle(business.presentation.card_palette)}>
       {state.status==='error'&&<p className="business-warning" role="alert">No pudimos actualizar el comercio. Se muestra la última información confirmada. <button onClick={reload}>Reintentar</button></p>}
       {children}
     </div>

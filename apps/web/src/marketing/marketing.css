@@ -1323,3 +1323,9 @@ body:has(#root > .marketing) {
   .m-associated-logo { width: 84px; height: 64px; }
   .m-associated-identity strong { font-size: 1.5rem; }
 }
+
+.m-phone-link, .m-demo-link { display: block; position: relative; cursor: pointer; text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease; }
+.m-phone-link:hover, .m-demo-link:hover { transform: translateY(-4px); }
+.m-phone-link:focus-visible, .m-demo-link:focus-visible { outline: 3px solid #f4c900; outline-offset: 6px; }
+.m-demo-pill { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: rgba(9, 13, 18, 0.92); color: #f4c900; border: 1px solid rgba(244, 201, 0, 0.55); padding: .42rem .9rem; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); transition: background-color 150ms, color 150ms; }
+.m-phone-link:hover .m-demo-pill, .m-demo-link:hover .m-demo-pill { background: #f4c900; color: #171910; }

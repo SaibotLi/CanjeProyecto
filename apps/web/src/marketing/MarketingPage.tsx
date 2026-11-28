@@ -51,7 +51,7 @@ const faq = [
   ],
   [
     '¿Los puntos ya se pueden canjear por premios?',
-    'Todavía no. Hoy están disponibles la acreditación por consumos, el saldo, el historial y las reversas administrativas. Los premios y canjes son una etapa futura, sin fecha comprometida.',
+    'Sí. Cada comercio configura su catálogo de premios y los clientes canjean puntos con comprobante QR verificable en barra. Otras funciones futuras del roadmap se anuncian sin fecha comprometida.',
   ],
   [
     '¿Cómo se contrata? ¿Hay prueba gratis?',
@@ -191,16 +191,20 @@ function ProductDemo() {
         </div>
       </div>
       <figure>
-        <div className="m-demo-frame">
+        <a
+          className="m-demo-frame m-demo-link"
+          href="/valhalla-space"
+          aria-label="Abrir carta digital de ejemplo de Valhalla Space"
+        >
         <img
           src="/marketing/valhalla-bebidas.webp"
           width="390"
           height="728"
           loading="lazy"
           decoding="async"
-          alt="Captura de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos."
-        />
-        </div>
+          alt="Captura de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos." />
+        <span className="m-demo-pill" aria-hidden="true">Abrir carta en vivo ↗</span>
+        </a>
         <figcaption>Valhalla Space · Captura de su carta digital.</figcaption>
       </figure>
     </section>
@@ -234,16 +238,20 @@ function Home() {
           aria-label="Carta digital de Valhalla Space"
         >
           <span className="m-art-caption">TU CARTA. TU IDENTIDAD.</span>
-          <div className="m-phone">
+          <a
+            className="m-phone m-phone-link"
+            href="/valhalla-space"
+            aria-label="Abrir carta digital de ejemplo de Valhalla Space"
+          >
             <span className="m-phone-speaker" />
             <img
               src="/marketing/valhalla-portada.webp"
               width="360"
               height="728"
               fetchPriority="high"
-              alt="Captura de la carta de Valhalla Space con su marca, cervezas, precios y puntos."
-            />
-          </div>
+              alt="Captura de la carta de Valhalla Space con su marca, cervezas, precios y puntos." />
+            <span className="m-demo-pill" aria-hidden="true">Ver carta en vivo ↗</span>
+          </a>
           <div className="m-paper">
             <span aria-hidden="true">↗</span>
             <strong>

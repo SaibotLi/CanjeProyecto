@@ -4,7 +4,8 @@ import React from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {createClient} from '@supabase/supabase-js'
 import {cardPalettes,cardPaletteStyle,isCardPalette} from '../src/features/business/cardPalettes.ts'
-import {canEditCardPalette,saveCardPalette} from '../src/features/business/cardPaletteData.ts'
+import {canEditCardPalette,saveBusinessTheme,saveCardPalette} from '../src/features/business/cardPaletteData.ts'
+import {isThemeAccent,isThemeFont,isThemeTemplate,isThemeTextTone,themeAccents,themeFonts,themePresets,themeTemplates,themeTextTones} from '../src/features/business/themeCatalog.ts'
 import {mapAuthority} from '../src/features/authority/authorityData.ts'
 import {MenuItemCard} from '../src/features/menu/components/MenuItemCard.tsx'
 
@@ -74,4 +75,32 @@ test('No row, mismatched data, denied request and network errors never report a 
 test('Invalid palettes are rejected before permission reads or network access',async()=>{
   const h=harness(async()=>{throw Error('Unexpected write')})
   try{await assert.rejects(()=>saveCardPalette(h.auth,{reload(){throw Error('Unexpected read')}},businessId,'custom-css'),/paletas disponibles/)}finally{await h.client.auth.dispose()}
+})
+
+test('Theme catalog allowlists templates, accents, fonts, text tones and presets without arbitrary CSS',async()=>{
+  assert.equal(themeTemplates.length,7)
+  assert.equal(themeAccents.length,6)
+  assert.equal(themeFonts.length,4)
+  assert.equal(themeTextTones.length,3)
+  assert.equal(themePresets.length,4)
+  for(const preset of themePresets){
+    assert.ok(isThemeTemplate(preset.values.template))
+    assert.ok(isThemeAccent(preset.values.accent))
+    assert.ok(isCardPalette(preset.values.card_palette))
+    assert.ok(isThemeFont(preset.values.font_preset))
+    assert.ok(isThemeTextTone(preset.values.text_tone))
+  }
+  assert.equal(isThemeTemplate('url(evil)'),false)
+  assert.equal(isThemeAccent('#ff00ff'),false)
+  assert.equal(isThemeFont('Comic Sans'),false)
+  assert.equal(isThemeTextTone('neon'),false)
+  let seen
+  const h=harness(async(url,options)=>{seen={url:new URL(url),options};return response({business_id:businessId})})
+  try{
+    const next={template:'obsidian',accent:'lime',card_palette:'night',font_preset:'bold',text_tone:'crisp'}
+    assert.deepEqual(await saveBusinessTheme(h.auth,h.store,businessId,next),next)
+    assert.equal(seen.url.pathname,'/rest/v1/business_presentation')
+    assert.deepEqual(JSON.parse(seen.options.body),next)
+    await assert.rejects(()=>saveBusinessTheme(h.auth,{reload(){throw Error('Unexpected read')}},businessId,{...next,font_preset:'evil'}),/apariencia válida/)
+  }finally{await h.client.auth.dispose()}
 })

@@ -14,6 +14,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/bebidas-aperitivo.webp"
   },
   {
+    "id": "bebidas-aperol-spritz",
+    "label": "Aperol Spritz",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-aperol-spritz.webp"
+  },
+  {
     "id": "bebidas-brahma-botella",
     "label": "Brahma en botella",
     "group": "Bebidas",
@@ -26,22 +32,58 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/bebidas-brahma-lata.webp"
   },
   {
-    "id": "bebidas-cafe-con-leche",
-    "label": "Café con leche",
-    "group": "Bebidas",
-    "url": "/menu-library/bebidas-cafe-con-leche.webp"
-  },
-  {
     "id": "bebidas-cafe",
     "label": "Café",
     "group": "Bebidas",
     "url": "/menu-library/bebidas-cafe.webp"
   },
   {
+    "id": "bebidas-cafe-con-leche",
+    "label": "Café con leche",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-cafe-con-leche.webp"
+  },
+  {
+    "id": "bebidas-cafe-helado",
+    "label": "Café helado",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-cafe-helado.webp"
+  },
+  {
+    "id": "bebidas-campari",
+    "label": "Campari con naranja",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-campari.webp"
+  },
+  {
+    "id": "bebidas-cerveza-artesanal",
+    "label": "Cerveza artesanal / IPA",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-cerveza-artesanal.webp"
+  },
+  {
+    "id": "bebidas-cerveza-botella",
+    "label": "Cerveza en botella",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-cerveza-botella.webp"
+  },
+  {
     "id": "bebidas-cerveza-tirada",
     "label": "Cerveza tirada",
     "group": "Bebidas",
     "url": "/menu-library/bebidas-cerveza-tirada.webp"
+  },
+  {
+    "id": "bebidas-energizante",
+    "label": "Bebida energizante",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-energizante.webp"
+  },
+  {
+    "id": "bebidas-espumante",
+    "label": "Espumante / Champagne",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-espumante.webp"
   },
   {
     "id": "bebidas-fernet-branca",
@@ -80,6 +122,18 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/bebidas-limonada.webp"
   },
   {
+    "id": "bebidas-mojito",
+    "label": "Mojito",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-mojito.webp"
+  },
+  {
+    "id": "bebidas-shot",
+    "label": "Shot / Chupito",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-shot.webp"
+  },
+  {
     "id": "bebidas-soda",
     "label": "Soda",
     "group": "Bebidas",
@@ -90,6 +144,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Té",
     "group": "Bebidas",
     "url": "/menu-library/bebidas-te.webp"
+  },
+  {
+    "id": "bebidas-trago-autor",
+    "label": "Trago de autor",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-trago-autor.webp"
   },
   {
     "id": "bebidas-vino-blanco",
@@ -116,16 +176,16 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/comidas-choripan.webp"
   },
   {
-    "id": "comidas-empanadas-carne-picante",
-    "label": "Empanadas · Carne Picante",
-    "group": "Comidas",
-    "url": "/menu-library/comidas-empanadas-carne-picante.webp"
-  },
-  {
     "id": "comidas-empanadas-carne",
     "label": "Empanadas · Carne",
     "group": "Comidas",
     "url": "/menu-library/comidas-empanadas-carne.webp"
+  },
+  {
+    "id": "comidas-empanadas-carne-picante",
+    "label": "Empanadas · Carne Picante",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-empanadas-carne-picante.webp"
   },
   {
     "id": "comidas-empanadas-espinaca-queso",

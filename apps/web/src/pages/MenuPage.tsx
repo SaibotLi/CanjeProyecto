@@ -19,7 +19,7 @@ import {CardPaletteEditor} from '../features/business/CardPaletteEditor'
 const noCategories: MenuCategory[] = []
 
 export function MenuPage() {
-  const {business,confirmCardPalette}=useBusiness()
+  const {business,confirmCardPalette,confirmTheme}=useBusiness()
   const auth=useAuth(),authority=useAuthority()
   const [editorOwner,setEditorOwner]=useState<string|null>(null)
   const [paletteSaved,setPaletteSaved]=useState(false)
@@ -32,8 +32,8 @@ export function MenuPage() {
   const paletteItem = orderedItems.find(item => item.isFeatured) ?? orderedItems[0]
   const { activeSlug, navRef, selectCategory } = useActiveCategory(categories)
   return <div className="digital-menu">
-    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}}/>}
-    {paletteSaved&&<p role="status">Paleta guardada en todas las tarjetas.</p>}
+    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}} onSavedTheme={theme=>{confirmTheme?.(theme);setPaletteSaved(true)}}/>}
+    {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
     <MenuLoadState status={state.status} onRetry={retry} />
