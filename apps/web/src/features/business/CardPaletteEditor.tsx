@@ -20,6 +20,13 @@ import {
   type BusinessThemeValues,
 } from './themeCatalog'
 
+const isPresetSelected = (a: BusinessThemeValues, b: BusinessThemeValues) =>
+  a.template === b.template
+  && a.accent === b.accent
+  && a.card_palette === b.card_palette
+  && a.font_preset === b.font_preset
+  && a.text_tone === b.text_tone
+
 export function CardPaletteEditor({
   business,
   item,
@@ -45,6 +52,7 @@ export function CardPaletteEditor({
     font_preset: isThemeFont(business.presentation.font_preset) ? business.presentation.font_preset : 'industrial',
     text_tone: isThemeTextTone(business.presentation.text_tone) ? business.presentation.text_tone : 'auto',
   }))
+  const [previewExpanded, setPreviewExpanded] = useState(true)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const saving = useRef(false), mounted = useRef(false)
 
@@ -82,135 +90,191 @@ export function CardPaletteEditor({
       onCancel={event => { event.preventDefault(); if (!saving.current) onClose() }}
     >
       <form onSubmit={event => { event.preventDefault(); void save() }}>
-        <h2 id="card-palette-title">Apariencia de {business.name}</h2>
-        <p id="card-palette-help">
-          Elegí una combinación lista o ajustá fondo, tarjetas, botones, texto y tipografía con contraste validado.
-        </p>
-
-        <div className="theme-preset-strip" role="group" aria-label="Combinaciones recomendadas">
-          {themePresets.map(preset => (
-            <button
-              key={preset.id}
-              type="button"
-              className="theme-preset-btn"
-              disabled={busy}
-              onClick={() => setTheme(preset.values)}
-            >
-              <strong>{preset.name}</strong>
-              <small>{preset.subtitle}</small>
-            </button>
-          ))}
+        <div className="theme-editor-header">
+          <div>
+            <h2 id="card-palette-title">Apariencia de {business.name}</h2>
+            <p id="card-palette-help">
+              Tocá una combinación para probarla arriba en vivo sin bajar, o ajustá cada detalle abajo.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="theme-preview-toggle"
+            onClick={() => setPreviewExpanded(v => !v)}
+          >
+            {previewExpanded ? 'Ocultar vista previa' : 'Ver vista previa'}
+          </button>
         </div>
 
-        <fieldset disabled={busy} className="card-palette-options">
-          <legend>Fondo de la app</legend>
-          {themeTemplates.map(tpl => (
-            <label className="card-palette-option" key={tpl.id}>
-              <input
-                type="radio"
-                name="theme-template"
-                value={tpl.id}
-                checked={theme.template === tpl.id}
-                onChange={() => setTheme(t => ({...t, template: tpl.id}))}
-              />
-              <span className="theme-dot" style={{background: tpl.bg, borderColor: tpl.surface}} aria-hidden="true" />
-              <span><strong>{tpl.name}</strong><small>{tpl.description}</small></span>
-            </label>
-          ))}
-        </fieldset>
+        <div className="theme-editor-layout">
+          {previewExpanded && (
+            <aside className="theme-preview-pane" aria-label="Vista previa en vivo">
+              <div
+                className="business-theme card-palette-preview theme-live-preview"
+                data-template={theme.template}
+                data-accent={theme.accent}
+                data-font={theme.font_preset}
+                data-text-tone={theme.text_tone}
+                style={cardPaletteStyle(theme.card_palette) as CSSProperties}
+              >
+                <p className="theme-preview-eyebrow">Vista previa en vivo · sin guardar todavía</p>
+                <h3 className="theme-preview-heading">{business.name}</h3>
+                <MenuItemCard
+                  item={item ?? {
+                    businessId: business.id, displayOrder: 0, id: 'palette-preview', categoryId: 'preview',
+                    name: 'Producto de tu carta', description: 'Así se ven fondo, tarjeta, tipografía y botones.',
+                    price: 8500, isAvailable: true, isFeatured: false, imagePresentation: 'cutout',
+                  }}
+                  currencyPerPoint={currencyPerPoint}
+                  pointsEnabled={pointsEnabled}
+                />
+                <div className="theme-preview-buttons">
+                  <span className="button-primary">Botón principal</span>
+                  <span className="button-secondary">Secundario</span>
+                </div>
+              </div>
+            </aside>
+          )}
 
-        <fieldset disabled={busy} className="card-palette-options">
-          <legend>Botones, hover e íconos</legend>
-          {themeAccents.map(acc => (
-            <label className="card-palette-option" key={acc.id}>
-              <input
-                type="radio"
-                name="theme-accent"
-                value={acc.id}
-                checked={theme.accent === acc.id}
-                onChange={() => setTheme(t => ({...t, accent: acc.id}))}
-              />
-              <span
-                className="theme-dot"
-                style={{background: theme.template === 'light' ? acc.light : acc.dark}}
-                aria-hidden="true"
-              />
-              <span><strong>{acc.name}</strong></span>
-            </label>
-          ))}
-        </fieldset>
+          <div className="theme-controls-pane">
+            <div className="theme-preset-strip" role="group" aria-label="Combinaciones recomendadas">
+              {themePresets.map(preset => {
+                const active = isPresetSelected(theme, preset.values)
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`business-theme theme-preset-btn${active ? ' theme-preset-active' : ''}`}
+                    data-template={preset.values.template}
+                    data-accent={preset.values.accent}
+                    data-font={preset.values.font_preset}
+                    data-text-tone={preset.values.text_tone}
+                    style={cardPaletteStyle(preset.values.card_palette) as CSSProperties}
+                    aria-pressed={active}
+                    disabled={busy}
+                    onClick={() => setTheme(preset.values)}
+                  >
+                    <span className="theme-preset-top">
+                      <strong>{preset.name}</strong>
+                      <span className="theme-preset-pill" aria-hidden="true">Botón</span>
+                    </span>
+                    <small>{preset.subtitle}</small>
+                  </button>
+                )
+              })}
+            </div>
 
-        <fieldset disabled={busy} className="card-palette-options">
-          <legend>Tarjetas de productos</legend>
-          {cardPalettes.map(palette => (
-            <label className="card-palette-option" key={palette.id}>
-              <input
-                type="radio"
-                name="card-palette"
-                value={palette.id}
-                checked={theme.card_palette === palette.id}
-                onChange={() => setTheme(t => ({...t, card_palette: palette.id}))}
-              />
-              <span className="card-palette-swatch" style={cardPaletteStyle(palette.id)} aria-hidden="true"><span /><span /></span>
-              <span><strong>{palette.name}</strong><small>{palette.description}</small></span>
-            </label>
-          ))}
-        </fieldset>
+            <fieldset disabled={busy} className="card-palette-options">
+              <legend>Fondo de la app</legend>
+              {themeTemplates.map(tpl => (
+                <label
+                  className="card-palette-option theme-template-option"
+                  key={tpl.id}
+                  style={{
+                    '--opt-bg': tpl.bg,
+                    '--opt-surface': tpl.surface,
+                    '--opt-ink': tpl.id === 'light' ? '#14171c' : '#f4f6f9',
+                    '--opt-muted': tpl.id === 'light' ? '#525b68' : '#b8c3d0',
+                  } as CSSProperties}
+                >
+                  <input
+                    type="radio"
+                    name="theme-template"
+                    value={tpl.id}
+                    checked={theme.template === tpl.id}
+                    onChange={() => setTheme(t => ({...t, template: tpl.id}))}
+                  />
+                  <span className="theme-dot" style={{background: tpl.bg, borderColor: tpl.surface}} aria-hidden="true" />
+                  <span><strong>{tpl.name}</strong><small>{tpl.description}</small></span>
+                </label>
+              ))}
+            </fieldset>
 
-        <fieldset disabled={busy} className="card-palette-options">
-          <legend>Tipografía</legend>
-          {themeFonts.map(font => (
-            <label className="card-palette-option" key={font.id}>
-              <input
-                type="radio"
-                name="theme-font"
-                value={font.id}
-                checked={theme.font_preset === font.id}
-                onChange={() => setTheme(t => ({...t, font_preset: font.id}))}
-              />
-              <span><strong>{font.name}</strong><small>{font.description}</small></span>
-            </label>
-          ))}
-        </fieldset>
+            <fieldset disabled={busy} className="card-palette-options">
+              <legend>Botones, hover e íconos</legend>
+              {themeAccents.map(acc => {
+                const hex = theme.template === 'light' ? acc.light : acc.dark
+                return (
+                  <label className="card-palette-option" key={acc.id}>
+                    <input
+                      type="radio"
+                      name="theme-accent"
+                      value={acc.id}
+                      checked={theme.accent === acc.id}
+                      onChange={() => setTheme(t => ({...t, accent: acc.id}))}
+                    />
+                    <span
+                      className="theme-dot"
+                      style={{background: hex, borderColor: hex}}
+                      aria-hidden="true"
+                    />
+                    <span><strong>{acc.name}</strong></span>
+                    <span
+                      className="theme-accent-chip"
+                      style={{background: hex, color: theme.template === 'light' ? '#ffffff' : '#0b0f14'}}
+                      aria-hidden="true"
+                    >
+                      Ver
+                    </span>
+                  </label>
+                )
+              })}
+            </fieldset>
 
-        <fieldset disabled={busy} className="card-palette-options theme-tones-grid">
-          <legend>Tono de texto</legend>
-          {themeTextTones.map(tone => (
-            <label className="card-palette-option" key={tone.id}>
-              <input
-                type="radio"
-                name="theme-text-tone"
-                value={tone.id}
-                checked={theme.text_tone === tone.id}
-                onChange={() => setTheme(t => ({...t, text_tone: tone.id}))}
-              />
-              <span><strong>{tone.name}</strong><small>{tone.description}</small></span>
-            </label>
-          ))}
-        </fieldset>
+            <fieldset disabled={busy} className="card-palette-options">
+              <legend>Tarjetas de productos</legend>
+              {cardPalettes.map(palette => (
+                <label className="card-palette-option" key={palette.id}>
+                  <input
+                    type="radio"
+                    name="card-palette"
+                    value={palette.id}
+                    checked={theme.card_palette === palette.id}
+                    onChange={() => setTheme(t => ({...t, card_palette: palette.id}))}
+                  />
+                  <span className="card-palette-swatch" style={cardPaletteStyle(palette.id)} aria-hidden="true"><span /><span /></span>
+                  <span><strong>{palette.name}</strong><small>{palette.description}</small></span>
+                </label>
+              ))}
+            </fieldset>
 
-        <div
-          className="business-theme card-palette-preview theme-live-preview"
-          data-template={theme.template}
-          data-accent={theme.accent}
-          data-font={theme.font_preset}
-          data-text-tone={theme.text_tone}
-          style={cardPaletteStyle(theme.card_palette) as CSSProperties}
-        >
-          <p className="theme-preview-eyebrow">Vista previa en vivo · sin cambios hasta guardar</p>
-          <h3 className="theme-preview-heading">{business.name}</h3>
-          <MenuItemCard
-            item={item ?? {
-              businessId: business.id, displayOrder: 0, id: 'palette-preview', categoryId: 'preview',
-              name: 'Producto de tu carta', description: 'Así se ven fondo, tarjeta, tipografía y botones.',
-              price: 8500, isAvailable: true, isFeatured: false, imagePresentation: 'cutout',
-            }}
-            currencyPerPoint={currencyPerPoint}
-            pointsEnabled={pointsEnabled}
-          />
-          <div className="theme-preview-buttons">
-            <span className="button-primary">Botón principal</span>
-            <span className="button-secondary">Botón secundario</span>
+            <fieldset disabled={busy} className="card-palette-options">
+              <legend>Tipografía</legend>
+              {themeFonts.map(font => (
+                <label className="card-palette-option" key={font.id}>
+                  <input
+                    type="radio"
+                    name="theme-font"
+                    value={font.id}
+                    checked={theme.font_preset === font.id}
+                    onChange={() => setTheme(t => ({...t, font_preset: font.id}))}
+                  />
+                  <span>
+                    <strong className="theme-font-sample" style={{fontFamily: font.displayFamily}}>{font.name} · Aa Bb</strong>
+                    <small>{font.description}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <fieldset disabled={busy} className="card-palette-options theme-tones-grid">
+              <legend>Tono de texto</legend>
+              {themeTextTones.map(tone => (
+                <label className="card-palette-option" key={tone.id}>
+                  <input
+                    type="radio"
+                    name="theme-text-tone"
+                    value={tone.id}
+                    checked={theme.text_tone === tone.id}
+                    onChange={() => setTheme(t => ({...t, text_tone: tone.id}))}
+                  />
+                  <span>
+                    <strong className={`theme-tone-sample theme-tone-${tone.id}`}>{tone.name}</strong>
+                    <small>{tone.description}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
           </div>
         </div>
 

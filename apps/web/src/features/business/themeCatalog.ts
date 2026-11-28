@@ -32,10 +32,10 @@ export type ThemeTextTone = typeof themeTextTones[number]['id']
 export const isThemeTextTone = (v: unknown): v is ThemeTextTone => themeTextTones.some(t => t.id === v)
 
 export const themeFonts = [
-  {id: 'industrial', name: 'Industrial', description: 'Oswald + Inter · nocturna y con fuerza'},
-  {id: 'modern', name: 'Moderna', description: 'Plus Jakarta Sans + Inter · limpia y actual'},
-  {id: 'editorial', name: 'Editorial / Resto', description: 'Playfair Display + Inter · serif elegante'},
-  {id: 'bold', name: 'Urbana / Street', description: 'Space Grotesk + Inter · cervecerías y burgers'},
+  {id: 'industrial', name: 'Industrial', description: 'Oswald + Inter · nocturna y con fuerza', displayFamily: "'Oswald Variable', 'Oswald', system-ui, sans-serif"},
+  {id: 'modern', name: 'Moderna', description: 'Plus Jakarta Sans + Inter · limpia y actual', displayFamily: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif"},
+  {id: 'editorial', name: 'Editorial / Resto', description: 'Playfair Display + Inter · serif elegante', displayFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"},
+  {id: 'bold', name: 'Urbana / Street', description: 'Space Grotesk + Inter · cervecerías y burgers', displayFamily: "'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif"},
 ] as const
 export type ThemeFont = typeof themeFonts[number]['id']
 export const isThemeFont = (v: unknown): v is ThemeFont => themeFonts.some(f => f.id === v)

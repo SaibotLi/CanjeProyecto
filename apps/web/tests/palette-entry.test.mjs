@@ -14,6 +14,6 @@ test('palette entry appears once across sections, including multiple featured pr
     category:{id,slug:id,name:id}, items:items.filter(item=>item.categoryId===id), currencyPerPoint:1000,
     paletteItemId:'first', onEditPalette,
   }))).join('')
-  assert.equal((render(()=>{}).match(/Editar paleta/g)??[]).length,1)
-  assert.equal((render(undefined).match(/Editar paleta/g)??[]).length,0)
+  assert.equal((render(()=>{}).match(/Editar apariencia/g)??[]).length,1)
+  assert.equal((render(undefined).match(/Editar apariencia/g)??[]).length,0)
 })

@@ -41,7 +41,7 @@ test('Menu cards only render editor when explicitly enabled; points and image ge
   const props={item:{name:'Bebida',price:3500,isAvailable:true,isFeatured:false,imageUrl:'https://assets.example/image.webp',imagePresentation:'cutout'},currencyPerPoint:1000}
   const render=p=>renderToStaticMarkup(React.createElement(MenuItemCard,p))
   const publicCard=render(props),adminCard=render({...props,onEditPalette(){}})
-  assert.doesNotMatch(publicCard,/Editar paleta/);assert.match(adminCard,/Editar paleta/)
+  assert.doesNotMatch(publicCard,/Editar apariencia|Editar paleta/);assert.match(adminCard,/Editar apariencia/)
   for(const html of [publicCard,adminCard]){assert.match(html,/\+3 PTS/);assert.match(html,/drink-media drink-media-cutout/)}
 })
 test('Save patches only one business-wide column and confirms returned business and palette',async()=>{
