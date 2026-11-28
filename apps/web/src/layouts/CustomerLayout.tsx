@@ -6,6 +6,7 @@ import {useBusinessOptional} from '../features/business/businessContext'
 import {BusinessBrand} from '../features/business/BusinessBrand'
 import {businessPath} from '../features/business/businessRoutes'
 import {platformBrand} from '../config/platform'
+import {UserAvatarLink} from '../features/auth/UserAvatar'
 
 export function CustomerLayout(){
   const authority=useAuthority(),context=useBusinessOptional(),business=context?.business
@@ -15,7 +16,7 @@ export function CustomerLayout(){
   useEffect(()=>{document.title=business?`${business.name} · Carta`:platformBrand.name},[business?.name,business])
   return <div className={isMenu?'app-shell menu-app':'app-shell'}>
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
-    <header className="site-header"><div className="header-inner"><BusinessBrand/>{business&&<span className="location-label">{[p?.city,p?.region].filter(Boolean).join(' · ')}</span>}</div></header>
+    <header className="site-header"><div className="header-inner"><BusinessBrand/>{business&&<span className="location-label">{[p?.city,p?.region].filter(Boolean).join(' · ')}</span>}<UserAvatarLink/></div></header>
     <Navigation/>
     <main id="main-content" className={isMenu?'main-container menu-main':'main-container'}><Outlet/></main>
     <footer className="site-footer business-footer">

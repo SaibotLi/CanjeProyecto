@@ -21,3 +21,14 @@
 .auth-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .auth-actions p { flex-basis: 100%; }
 .auth-logout { margin-top: 0.5rem; }
+
+.profile-panel { width: min(100%, 44rem); gap: 1.25rem; }
+.profile-panel > *, .profile-businesses > *, .profile-business > * { min-width: 0; }
+.profile-businesses { display: grid; gap: 1rem; }
+.profile-business-list { display: grid; gap: 1rem; }
+.profile-business { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.profile-business strong { overflow-wrap: anywhere; }
+.profile-business-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.profile-business-actions a { width: 100%; text-align: center; white-space: normal; }
+.profile-panel .auth-logout button { max-width: 100%; white-space: normal; }
+@media (max-width: 380px) { .profile-business-actions { grid-template-columns: 1fr; } }

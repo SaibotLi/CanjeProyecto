@@ -35,8 +35,8 @@ async function holdObjectLock(path) {
 
 test('Orphan-delete gate diagnostic: NOT EXISTS fails concurrent publication (real REST/JWT)',async t=>{
   assert.equal(localSql('select (select count(*) from auth.users)+(select count(*) from storage.objects);'),'0')
-  assert.equal(localSql("select string_agg(id,',' order by id) from storage.buckets;"),bucket)
-  assert.equal(localSql("select count(*) from pg_policies where schemaname='storage';"),'3')
+  assert.equal(localSql("select string_agg(id,',' order by id) from storage.buckets;"),'menu-images,user-avatars')
+  assert.equal(localSql("select count(*) from pg_policies where schemaname='storage';"),'7')
   assert.equal(localSql(`select count(*) from pg_policies where policyname='${policy}';`),'0')
   assert.equal(localSql(`select coalesce(image_path,'') from public.menu_items where id='${item}';`),'')
   const path=`${A}/${randomUUID()}.png`, fixture=storageFixtures()

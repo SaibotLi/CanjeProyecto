@@ -1,0 +1,20 @@
+.user-avatar-link { margin-left: auto; flex: 0 0 auto; display: inline-flex; border-radius: 50%; padding: 2px; }
+.user-avatar { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-primary); flex-shrink: 0; }
+.user-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar-editor { display: grid; justify-items: start; gap: 0.75rem; padding-block: 1.5rem; border-block: 1px solid var(--color-border); margin-block: 1.5rem; }
+.avatar-editor .user-avatar { width: 88px; height: 88px; }
+.avatar-editor .user-avatar svg { width: 40px; height: 40px; }
+.avatar-editor input[type='file'] { width: 100%; min-width: 0; max-width: 100%; }
+.avatar-file-label { font-weight: 600; }
+
+/* Keep a visible, recognisable account control at the far edge of the header. */
+.user-avatar-link { border: 2px solid var(--color-primary); background: var(--color-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.user-avatar-link .user-avatar { width: 48px; height: 48px; border: 0; }
+.user-avatar-link:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-primary) 24%, transparent); }
+.avatar-editor { padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); margin-block: .5rem; }
+.avatar-editor .user-avatar { width: 112px; height: 112px; border: 3px solid var(--color-primary); }
+.avatar-file-input { position: absolute; width: 1px !important; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.avatar-file-button { max-width: 100%; white-space: normal; }
+.header-inner .brand-lockup { flex: 1 1 auto; }
+.header-inner .brand-name { overflow-wrap: anywhere; }
+@media (max-width: 400px) { .user-avatar-link .user-avatar { width: 42px; height: 42px; } }
