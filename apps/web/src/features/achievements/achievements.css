@@ -24,6 +24,15 @@
 .profile-panel .auth-form, .profile-panel .auth-security { max-width: 42rem; width: 100%; }
 .achievement-collection { display: grid; gap: 1.5rem; padding-block: 1.25rem; }
 .achievement-collection h2 { margin-block: .6rem; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.profile-section-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; padding: .35rem; border: 1px solid var(--color-border); border-radius: .85rem; background: var(--color-surface); }
+.profile-section-tabs button { background: transparent; border: 0; color: var(--color-text-muted); min-height: 44px; padding: .35rem .2rem; border-radius: .6rem; font-weight: 650; font-size: .85rem; }
+.profile-section-tabs button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); }
+.profile-view { display: grid; gap: 1rem; min-width: 0; }
+.profile-view[hidden] { display: none; }
+.profile-view > .button-primary,.profile-view > .button-secondary { justify-self: start; }
+.achievement-filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+.achievement-filters button[aria-pressed='true'] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+.achievement-filter-empty { grid-column: 1 / -1; text-align: center; padding: 1.25rem; border: 1px dashed var(--color-border); border-radius: .8rem; }
 .achievement-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .achievement-card { display: flex; flex-direction: column; min-width: 0; gap: .7rem; padding: clamp(1rem, 3vw, 1.4rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.2rem; }
 .achievement-card h3 { font-family: var(--font-display); font-size: 1.5rem; }
@@ -87,8 +96,102 @@
 .reward-frame-rank_platinum { --reward-color: #b5b5ef; }
 .reward-frame-rank_emerald { --reward-color: #43c697; }
 .reward-frame-rank_diamond { --reward-color: #7ed9f8; }
-:is(.reward-frame-ten_visits,.reward-frame-rank_gold,.reward-frame-rank_platinum,.reward-frame-rank_emerald,.reward-frame-rank_diamond) { border-color: var(--reward-color); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--reward-color) 15%, transparent), 0 6px 26px color-mix(in srgb, var(--reward-color) 12%, transparent); }
-.reward-frame-rank_diamond { box-shadow: 0 0 0 3px color-mix(in srgb, var(--reward-color) 25%, transparent), 0 0 28px color-mix(in srgb, var(--reward-color) 24%, transparent); }
+:is(.reward-frame-ten_visits,.reward-frame-rank_gold,.reward-frame-rank_platinum,.reward-frame-rank_emerald,.reward-frame-rank_diamond) {
+  position: relative;
+  border-color: var(--reward-color);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--reward-color) 15%, transparent), 0 6px 26px color-mix(in srgb, var(--reward-color) 12%, transparent);
+}
+.reward-frame-quiet {
+  background-image:
+    radial-gradient(circle at 82% 24%, #b99aff28 0%, transparent 42%),
+    radial-gradient(1.5px 1.5px at 22% 28%, #ffffff70 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 68% 68%, #71dfd088 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 46%, #ffffff60 50%, transparent 100%),
+    linear-gradient(135deg, #161830d8 0%, #1d1536d8 100%);
+}
+.business-theme[data-template='light'] .reward-frame-quiet {
+  --reward-color: #37518c;
+  background-image: radial-gradient(circle at 82% 24%, #b99aff40 0%, transparent 42%), radial-gradient(1.5px 1.5px at 22% 28%, #6461a8aa 50%, transparent 100%), linear-gradient(135deg,#edf5f8 0%,#f3edf9 100%);
+}
+.reward-frame-regular {
+  background-image:
+    radial-gradient(circle at 85% 20%, #c78c5522 0%, transparent 45%),
+    linear-gradient(135deg, color-mix(in srgb, #c78c55 12%, transparent) 0%, transparent 65%);
+}
+.reward-frame-ten_visits {
+  background-image:
+    linear-gradient(125deg, #a5b8cf1c 0%, transparent 48%, #a5b8cf14 100%),
+    radial-gradient(1.5px 1.5px at 78% 30%, #ffffff66 50%, transparent 100%);
+}
+.reward-frame-rank_gold {
+  background-image:
+    radial-gradient(circle at 80% 25%, #e9bc422b 0%, transparent 48%),
+    radial-gradient(1.5px 1.5px at 30% 25%, #ffe69a88 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 72% 72%, #e9bc4288 50%, transparent 100%),
+    linear-gradient(135deg, color-mix(in srgb, #e9bc42 14%, transparent) 0%, transparent 70%);
+}
+.reward-frame-rank_platinum {
+  background-image:
+    radial-gradient(circle at 82% 22%, #b5b5ef2e 0%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 65% 28%, #ffffff80 50%, transparent 100%),
+    linear-gradient(135deg, color-mix(in srgb, #b5b5ef 15%, transparent) 0%, transparent 70%);
+}
+.reward-frame-rank_emerald {
+  background-image:
+    radial-gradient(circle at 82% 24%, #43c69733 0%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 26% 74%, #9effdb88 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 75% 30%, #43c69799 50%, transparent 100%),
+    linear-gradient(135deg, color-mix(in srgb, #43c697 18%, transparent) 0%, transparent 72%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 24%, transparent), 0 0 24px color-mix(in srgb, var(--reward-color) 22%, transparent);
+}
+.reward-frame-rank_diamond {
+  background-image:
+    radial-gradient(circle at 80% 22%, #7ed9f838 0%, transparent 52%),
+    radial-gradient(2px 2px at 25% 26%, #ffffff99 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 70% 70%, #7ed9f8aa 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 40%, #ffffff88 50%, transparent 100%),
+    linear-gradient(135deg, color-mix(in srgb, #7ed9f8 20%, transparent) 0%, transparent 72%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--reward-color) 25%, transparent), 0 0 28px color-mix(in srgb, var(--reward-color) 24%, transparent);
+}
+.achievement-identity:is(.reward-frame-rank_emerald,.reward-frame-rank_diamond)::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -6px 12px auto 12px;
+  height: 7px;
+  background: linear-gradient(135deg, transparent 35%, var(--reward-color) 50%, transparent 65%) 0 0 / 16px 7px repeat-x;
+  filter: drop-shadow(0 0 6px var(--reward-color));
+  opacity: .85;
+}
+.reward-frame-event_new_year {
+  --reward-color: #f5c95c;
+  border-color: var(--reward-color);
+  background-image:
+    radial-gradient(circle at 82% 24%, #f5c95c30 0%, transparent 48%),
+    radial-gradient(1.5px 1.5px at 28% 28%, #fff1b899 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 74% 70%, #f5c95c99 50%, transparent 100%),
+    linear-gradient(135deg, #211a0cd8 0%, #120f0ad8 100%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 25%, transparent), 0 0 24px color-mix(in srgb, var(--reward-color) 20%, transparent);
+}
+.reward-frame-event_christmas {
+  --reward-color: #4ade80;
+  border-color: var(--reward-color);
+  background-image:
+    radial-gradient(circle at 84% 22%, #ef444428 0%, transparent 45%),
+    radial-gradient(2px 2px at 24% 30%, #ffffff99 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 70% 72%, #ffffff80 50%, transparent 100%),
+    linear-gradient(135deg, #0d2419d8 0%, #241014d8 100%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 22%, transparent), 0 0 22px color-mix(in srgb, #ef4444 18%, transparent);
+}
+.reward-frame-event_neon_night {
+  --reward-color: #e879f9;
+  border-color: var(--reward-color);
+  background-image:
+    radial-gradient(circle at 80% 22%, #e879f933 0%, transparent 48%),
+    radial-gradient(1.5px 1.5px at 30% 72%, #f472b699 50%, transparent 100%),
+    linear-gradient(125deg, #280f3ad8 0%, #1a0b2ed8 100%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 28%, transparent), 0 0 26px color-mix(in srgb, var(--reward-color) 24%, transparent);
+}
 .business-theme[data-template='light'] .reward-frame-regular { --reward-color: #93532b; }
 .business-theme[data-template='light'] .reward-frame-ten_visits { --reward-color: #536881; }
 .business-theme[data-template='light'] .reward-frame-rank_gold { --reward-color: #795600; }

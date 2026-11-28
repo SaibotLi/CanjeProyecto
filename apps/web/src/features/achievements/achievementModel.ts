@@ -6,7 +6,7 @@ export const achievements = [
   {id: 'regular', name: 'De la casa', title: 'Parte del salón', icon: '⬡', description: 'Volver convierte un lugar en tu lugar.', metric: 'visits', target: 5, points: 100, recommended: true, frame: 'Bronce'},
   {id: 'ten_visits', name: 'Ya tenés tu mesa', title: 'De la casa', icon: '◇', description: 'Tu presencia ya es parte de la identidad del lugar.', metric: 'visits', target: 10, points: 150, recommended: true, frame: 'Plata'},
   {id: 'streak_4_weeks', name: 'Asistencia perfecta', title: 'Presente, profe', icon: '▦', description: 'Cuatro semanas seguidas haciendo espacio para encontrarnos.', metric: 'weeks', target: 4, points: 180, recommended: true, frame: null},
-  {id: 'quiet', name: 'Aliado de la calma', title: 'Guardián del encuentro', icon: '☾', description: 'Elegís los momentos en los que hay tiempo para compartir.', metric: 'quiet', target: 3, points: 80, recommended: true, frame: null},
+  {id: 'quiet', name: 'Aliado de la calma', title: 'Guardián del encuentro', icon: '☾', description: 'Elegís los momentos en los que hay tiempo para compartir.', metric: 'quiet', target: 3, points: 80, recommended: true, frame: 'Lunático'},
   {id: 'first_redemption', name: 'La primera invita la casa… de puntos', title: 'Estrenando beneficios', icon: '✶', description: 'Disfrutá tu primer premio entregado en el comercio.', metric: 'redemptions', target: 1, points: 40, recommended: false, frame: null},
   {id: 'follow_ig', name: 'Ahora nos seguimos', title: 'En la misma sintonía', icon: '◎', description: 'Mostrá al equipo que seguís la red oficial del local.', metric: 'manual', target: 1, points: 40, recommended: false, frame: null},
   {id: 'story_mention', name: 'Salimos en tu historia', title: 'Cronista del salón', icon: '✺', description: 'Mostrá al equipo una historia original en la que etiquetaste al local.', metric: 'manual', target: 1, points: 100, recommended: false, frame: null},
@@ -14,6 +14,9 @@ export const achievements = [
   {id: 'rank_platinum', name: 'Rango Platino', title: 'Referente del salón', icon: '✵', description: 'Tu constancia habla por vos.', metric: 'visits', target: 35, points: 220, recommended: true, frame: 'Platino'},
   {id: 'rank_emerald', name: 'Rango Esmeralda', title: 'Guardián de la casa', icon: '⬢', description: 'Una historia que dejó su marca.', metric: 'visits', target: 50, points: 350, recommended: true, frame: 'Esmeralda'},
   {id: 'rank_diamond', name: 'Rango Diamante', title: 'Leyenda de la casa', icon: '✷', description: 'El máximo reconocimiento a tu fidelidad.', metric: 'visits', target: 75, points: 500, recommended: true, frame: 'Diamante'},
+  {id: 'event_new_year', name: 'Brindis de Año Nuevo', title: 'Gala Dorada', icon: '✦', description: 'Celebraste la llegada del nuevo año en el local.', metric: 'manual', target: 1, points: 100, recommended: false, frame: 'Año Nuevo'},
+  {id: 'event_christmas', name: 'Espíritu Navideño', title: 'Invierno Festivo', icon: '❄', description: 'Compartiste las fiestas en la barra.', metric: 'manual', target: 1, points: 100, recommended: false, frame: 'Navidad'},
+  {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Neón', icon: '⚡', description: 'Fuiste parte de una noche especial de la comunidad.', metric: 'manual', target: 1, points: 100, recommended: false, frame: 'Noche Neón'},
 ] as const
 export type AchievementId = typeof achievements[number]['id']
 export const achievementIds = achievements.map(a => a.id)
