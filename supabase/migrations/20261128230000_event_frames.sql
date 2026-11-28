@@ -21,9 +21,9 @@ language sql immutable security invoker set search_path = '' as $$
     ('rank_platinum', 'visits', 35, 220, true, true),
     ('rank_emerald', 'visits', 50, 350, true, true),
     ('rank_diamond', 'visits', 75, 500, true, true),
-    ('event_new_year', 'manual', 1, 100, true, false),
-    ('event_christmas', 'manual', 1, 100, true, false),
-    ('event_neon_night', 'manual', 1, 100, true, false);
+    ('event_new_year', 'manual', 1, 100, true, true),
+    ('event_christmas', 'manual', 1, 100, true, true),
+    ('event_neon_night', 'manual', 1, 100, true, true);
 $$;
 revoke all on function private.achievement_catalog() from public, anon, authenticated, service_role;
 

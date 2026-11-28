@@ -102,13 +102,18 @@
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--reward-color) 15%, transparent), 0 6px 26px color-mix(in srgb, var(--reward-color) 12%, transparent);
 }
 .reward-frame-quiet {
+  color: #f4f2ff;
+  border-color: #8b7cf6 !important;
+  background-color: #15142b;
   background-image:
-    radial-gradient(circle at 82% 24%, #b99aff28 0%, transparent 42%),
-    radial-gradient(1.5px 1.5px at 22% 28%, #ffffff70 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 68% 68%, #71dfd088 50%, transparent 100%),
-    radial-gradient(1px 1px at 88% 46%, #ffffff60 50%, transparent 100%),
-    linear-gradient(135deg, #161830d8 0%, #1d1536d8 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M95 14a9 9 0 1 0 8 13 7 7 0 1 1-8-13z' fill='%23d8b4fe' fill-opacity='0.28'/%3E%3Ccircle cx='24' cy='16' r='1.2' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='58' cy='42' r='1' fill='%2371dfd0' fill-opacity='0.65'/%3E%3Ccircle cx='106' cy='46' r='1.4' fill='%23ffffff' fill-opacity='0.45'/%3E%3Cpath d='M42 12l1.2 3.2L46.5 16l-3.3 1.2L42 20.5l-1.2-3.3L37.5 16l3.3-.8z' fill='%23fde68a' fill-opacity='0.5'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, #161830ee 0%, #231942ee 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 120px 60px, cover;
+  box-shadow: inset 0 0 0 1px #a78bfa44, 0 0 22px #7c3aed33;
 }
+.reward-frame-quiet .achievement-user-name,
+.reward-frame-quiet .achievement-equipped-title { color: #f8fafc; }
 .business-theme[data-template='light'] .reward-frame-quiet {
   --reward-color: #37518c;
   background-image: radial-gradient(circle at 82% 24%, #b99aff40 0%, transparent 42%), radial-gradient(1.5px 1.5px at 22% 28%, #6461a8aa 50%, transparent 100%), linear-gradient(135deg,#edf5f8 0%,#f3edf9 100%);
@@ -157,11 +162,22 @@
   content: '';
   pointer-events: none;
   position: absolute;
-  inset: -6px 12px auto 12px;
-  height: 7px;
-  background: linear-gradient(135deg, transparent 35%, var(--reward-color) 50%, transparent 65%) 0 0 / 16px 7px repeat-x;
+  inset: -11px 10px auto 10px;
+  height: 12px;
+  background-repeat: repeat-x;
+  background-size: 44px 12px;
   filter: drop-shadow(0 0 6px var(--reward-color));
-  opacity: .85;
+}
+.achievement-identity.reward-frame-rank_diamond::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12'%3E%3Cpolygon points='2,12 8,1 14,12' fill='%237ed9f8' stroke='%23e0f7ff' stroke-width='0.8'/%3E%3Cpolygon points='16,12 22,3 28,12' fill='%2338bdf8' stroke='%23bae6fd' stroke-width='0.8'/%3E%3Cpolygon points='30,12 36,0 42,12' fill='%237ed9f8' stroke='%23e0f7ff' stroke-width='0.8'/%3E%3C/svg%3E");
+}
+.achievement-identity.reward-frame-rank_emerald::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12'%3E%3Cpolygon points='2,12 8,1 14,12' fill='%2343c697' stroke='%23a7f3d0' stroke-width='0.8'/%3E%3Cpolygon points='16,12 22,3 28,12' fill='%2310b981' stroke='%236ee7b7' stroke-width='0.8'/%3E%3Cpolygon points='30,12 36,0 42,12' fill='%2343c697' stroke='%23a7f3d0' stroke-width='0.8'/%3E%3C/svg%3E");
+}
+.achievement-identity:is(.reward-frame-rank_emerald,.reward-frame-rank_diamond) .user-avatar,
+.achievement-identity:is(.reward-frame-rank_emerald,.reward-frame-rank_diamond) img {
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  border-radius: 0 !important;
 }
 .reward-frame-event_new_year {
   --reward-color: #f5c95c;

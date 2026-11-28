@@ -14,9 +14,9 @@ export const achievements = [
   {id: 'rank_platinum', name: 'Rango Platino', title: 'Referente del salón', icon: '✵', description: 'Tu constancia habla por vos.', metric: 'visits', target: 35, points: 220, recommended: true, frame: 'Platino'},
   {id: 'rank_emerald', name: 'Rango Esmeralda', title: 'Guardián de la casa', icon: '⬢', description: 'Una historia que dejó su marca.', metric: 'visits', target: 50, points: 350, recommended: true, frame: 'Esmeralda'},
   {id: 'rank_diamond', name: 'Rango Diamante', title: 'Leyenda de la casa', icon: '✷', description: 'El máximo reconocimiento a tu fidelidad.', metric: 'visits', target: 75, points: 500, recommended: true, frame: 'Diamante'},
-  {id: 'event_new_year', name: 'Brindis de Año Nuevo', title: 'Gala Dorada', icon: '✦', description: 'Celebraste la llegada del nuevo año en el local.', metric: 'manual', target: 1, points: 100, recommended: false, frame: 'Año Nuevo'},
-  {id: 'event_christmas', name: 'Espíritu Navideño', title: 'Invierno Festivo', icon: '❄', description: 'Compartiste las fiestas en la barra.', metric: 'manual', target: 1, points: 100, recommended: false, frame: 'Navidad'},
-  {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Neón', icon: '⚡', description: 'Fuiste parte de una noche especial de la comunidad.', metric: 'manual', target: 1, points: 100, recommended: false, frame: 'Noche Neón'},
+  {id: 'event_new_year', name: 'Brindis de Año Nuevo', title: 'Gala Dorada', icon: '✦', description: 'Celebraste la llegada del nuevo año en el local.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Año Nuevo'},
+  {id: 'event_christmas', name: 'Espíritu Navideño', title: 'Invierno Festivo', icon: '❄', description: 'Compartiste las fiestas en la barra.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Navidad'},
+  {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Neón', icon: '⚡', description: 'Fuiste parte de una noche especial de la comunidad.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Noche Neón'},
 ] as const
 export type AchievementId = typeof achievements[number]['id']
 export const achievementIds = achievements.map(a => a.id)
