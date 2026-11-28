@@ -1258,10 +1258,30 @@ body:has(#root > .marketing) {
     font-size: 0.68rem !important;
   }
   .marketing-home .m-hero-art {
-    height: 420px;
+    height: 490px;
+    padding-block: 3rem 1rem;
+  }
+  .marketing-home .m-art-caption {
+    top: 0.75rem;
+    right: 1rem;
+  }
+  .marketing-home .m-phone {
+    width: clamp(170px, 46vw, 195px);
+    transform: translate(32px, -8px) rotate(6deg);
   }
   .marketing-home .m-paper {
-    left: calc(50% - 155px);
+    left: max(16px, calc(50% - 170px));
+    bottom: 23px;
+    width: 112px;
+    padding: 0.75rem;
+  }
+  .marketing-home .m-paper strong {
+    font-size: 1.05rem;
+  }
+  .marketing-home .m-paper > span {
+    font-size: 1.5rem;
+    right: 0.7rem;
+    top: 0.35rem;
   }
   .marketing-home .m-process li {
     padding: 1.25rem;
