@@ -1,3 +1,4 @@
+import {AchievementSettingsPanel} from '../features/achievements/AchievementSettingsPanel'
 import {useRef,useState,type FormEvent} from 'react'
 import {useAuth} from '../features/auth/authContext'
 import {useAuthority} from '../features/authority/authorityContext'
@@ -36,5 +37,5 @@ function SettingsForm(){
       {business.presentation.logo_path&&<label className="admin-check"><input type="checkbox" checked={removeLogo} onChange={e=>{setRemoveLogo(e.target.checked);setFile(null);setAsset(null)}}/>Quitar logo personalizado de la carta</label>}
       {asset&&<p role="status">Logo subido pendiente de confirmar. El reintento reutiliza ese archivo.</p>}
     </fieldset>{message&&<AuthStatus error={failed} message={message}/>}<button className="button-primary" type="submit" disabled={disabled||busy}>{busy?'Guardando…':'Guardar cambios'}</button></form>
-  </section>
+  <AchievementSettingsPanel key={business.id}/></section>
 }

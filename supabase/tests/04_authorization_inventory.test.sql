@@ -41,7 +41,10 @@ insert into expected_policies select 'public',t,'member_read','SELECT',array['au
 insert into expected_policies values ('public','business_presentation','business_admin_update','UPDATE',array['authenticated']::name[],
   '(private.is_business_admin(business_id) AND (EXISTS ( SELECT 1 FROM businesses b WHERE ((b.id = business_presentation.business_id) AND b.is_active))))',
   '(private.is_business_admin(business_id) AND (EXISTS ( SELECT 1 FROM businesses b WHERE ((b.id = business_presentation.business_id) AND b.is_active))))');
-select is((select count(*) from pg_policies where schemaname in ('public','private')),32::bigint,'Exactly 32 policies including seven scoped SaaS configuration policies');
+insert into expected_policies values
+ ('public','achievement_settings','achievement_settings_admin_read','SELECT',array['authenticated']::name[],'private.is_business_admin(business_id)',null),
+ ('public','achievement_equipment','achievement_equipment_self_read','SELECT',array['authenticated']::name[],'(user_id = ( SELECT auth.uid() AS uid))',null);
+select is((select count(*) from pg_policies where schemaname in ('public','private')),34::bigint,'Exactly 34 policies including two scoped achievement reads');
 select results_eq($$select jsonb_build_array(schemaname,tablename,policyname,cmd,roles,permissive,
   regexp_replace(qual,'\s','','g'),regexp_replace(with_check,'\s','','g'))
   from pg_policies where schemaname in ('public','private') order by schemaname,tablename,policyname$$,
@@ -65,6 +68,9 @@ insert into expected_acl values
  ('public','menu_items',true,true,array['business_id','category_id','name','description','price_amount','image_path','image_alt','image_presentation','is_available','is_featured','is_active','display_order'],array['category_id','name','description','price_amount','image_path','image_alt','image_presentation','is_available','is_featured','is_active','display_order']),
  ('public','business_entitlements',true,true,array[]::text[],array[]::text[]),
  ('public','business_presentation',true,true,array[]::text[],array['tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path','card_palette']);
+insert into expected_acl values
+ ('public','achievement_settings',false,true,array[]::text[],array[]::text[]),
+ ('public','achievement_equipment',false,true,array[]::text[],array[]::text[]);
 select is(has_table_privilege(r,format('%I.%I',s,t),p),case when p='SELECT' and r='anon' then anon_read when p='SELECT' and r='authenticated' then auth_read else false end,
   r||' '||s||'.'||t||' table '||p)
  from expected_acl cross join unnest(array['anon','authenticated','service_role']) r
@@ -100,8 +106,8 @@ insert into expected_functions values
 select functions_are('private',array['create_profile_for_auth_user','is_business_admin','is_platform_admin','set_updated_at',
   'is_business_staff','new_customer_code','preserve_customer_code','prevent_economic_mutation','validate_economic_insert',
   'normalize_customer_code','parse_paid_amount','loyalty_operator','loyalty_receipt','lookup_loyalty_customer',
-  'credit_points','reverse_credit','my_loyalty','loyalty_history','initialize_business_configuration','provision_business','require_loyalty_entitlement']);
-select functions_are('public',array['is_current_user_platform_admin','lookup_loyalty_customer','credit_points','reverse_credit','get_my_loyalty','get_loyalty_history']);
+  'credit_points','reverse_credit','my_loyalty','loyalty_history','initialize_business_configuration','provision_business','require_loyalty_entitlement','achievement_profile','equip_achievement','save_achievement_settings']);
+select functions_are('public',array['is_current_user_platform_admin','lookup_loyalty_customer','credit_points','reverse_credit','get_my_loyalty','get_loyalty_history','achievement_profile','equip_achievement','save_achievement_settings']);
 create temporary view function_inventory as select e.*,p.oid,p.proowner,p.prosecdef,p.provolatile,p.proconfig,p.prosrc
  from expected_functions e join pg_proc p on p.oid=format('private.%I(%s)',e.n,e.args)::regprocedure;
 select is(pg_get_userbyid(proowner),'postgres','Function owner '||n) from function_inventory;
