@@ -15,7 +15,7 @@ insert into expected_tables values
   ('public','business_entitlements',array['business_id','loyalty_enabled','created_at','updated_at'],array['business_id']),
   ('public','business_presentation',array['business_id','tagline','description','city','region','country_code','address','contact_phone','instagram_handle','website_url','template','accent','logo_path','created_at','card_palette','updated_at'],array['business_id']);
 select has_schema('private', 'Private schema exists');
-select tables_are('public', array['businesses','profiles','business_memberships','loyalty_settings','menu_categories','menu_items','point_transactions','business_entitlements','business_presentation']);
+select tables_are('public', array['businesses','profiles','business_memberships','loyalty_settings','menu_categories','menu_items','point_transactions','business_entitlements','business_presentation','achievement_settings','achievement_equipment']);
 select tables_are('private', array['platform_admins']);
 select has_table(schema_name, table_name, schema_name || '.' || table_name || ' exists') from expected_tables;
 select columns_are(schema_name, table_name, columns, table_name || ' exact fields') from expected_tables;
