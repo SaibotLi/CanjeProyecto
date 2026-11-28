@@ -6,7 +6,7 @@ import { useAuth } from '../features/auth/authContext'
 import { useAuthority } from '../features/authority/authorityContext'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
 import { PageHeading } from '../components/PageHeading'
-import { createLoyaltyActions, estimate, formatPaid, formatPoints, readableCode, readRule } from '../features/loyalty/loyaltyData'
+import { createLoyaltyActions, estimate, formatPaid, formatPoints, readableCode, readRule, readOwnCode } from '../features/loyalty/loyaltyData'
 import { createOperationStore, operationKey, type OperationStore } from '../features/loyalty/operationStore'
 import { useLoyaltyRead } from '../features/loyalty/useLoyaltyRead'
 import { useHistory } from '../features/loyalty/useHistory'
@@ -49,6 +49,9 @@ function OperatorWorkspace({ userId, businessId }: { userId: string; businessId:
   const enabled = allowed && context.business.loyaltyEnabled && business?.isActive && !!rule.data?.enabled && !rule.error && !state.storageError
   let preview: string | null = null
   try { if (rule.data) preview = estimate(state.draft.amount, rule.data.divisor) } catch { /* incomplete input */ }
+  const loadOwnCode = useCallback(() => readOwnCode(client, userId), [client, userId])
+  const ownCode = useLoyaltyRead(loadOwnCode, auth.revision)
+  const selfCredit = !!ownCode.data && !ownCode.error && state.pending?.kind === 'credit' && state.pending.code === ownCode.data
   const selected = history.entries.find(row => row.id === state.reversal?.originalId)
   return <div className="loyalty-workspace"><PageHeading eyebrow={`OPERACIONES · ${business?.name ?? context.business.name}`} title={context.business.loyaltyEnabled?'Acreditar consumo':'Historial operativo'} description={context.business.loyaltyEnabled?'Identificá al cliente y registrá el importe efectivamente pagado.':'Fidelización no está contratada. No se permiten nuevas operaciones; el historial y los recibos confirmados se conservan.'} />
     <nav className="operator-links" aria-label="Operaciones"><a href="#operational-history">Historial operativo</a>{admin && <Link to={path('admin')}>Administrar Carta</Link>}<Link to={path('profile')}>Mi cuenta</Link></nav>
@@ -57,10 +60,12 @@ function OperatorWorkspace({ userId, businessId }: { userId: string; businessId:
     {state.storageError && <div role="alert" className="loyalty-notice">{state.message}<button type="button" className="button-secondary" onClick={store.retryStorage}>Comprobar almacenamiento</button></div>}
     {state.pending && <section className="pending-operation" aria-label="Intento pendiente"><h2>{state.pending.kind === 'credit' ? 'Acreditación pendiente' : 'Reversa pendiente'}</h2>
       {state.pending.kind === 'credit' && <p>Código {readableCode(state.pending.code)} · {formatPaid(state.pending.amount)}</p>}
-      <p>No inicies otro consumo para reemplazar éste. Recuperar consulta o completa la misma operación.</p>
-      <button className="button-primary" type="button" disabled={busy || !allowed || state.storageError || (state.pending.kind === 'reversal' && !admin)} onClick={() => { void store.recover() }}>{busy ? 'Confirmando…' : 'Recuperar mismo intento'}</button>
+      <p>{selfCredit ? 'Este código es el de tu propia cuenta. La base de datos no permite autoacreditaciones; podés descartar este intento y elegir otro cliente.' : 'No inicies otro consumo para reemplazar éste. Recuperar consulta o completa la misma operación.'}</p>
+      {selfCredit ? <button className="button-secondary" type="button" disabled={busy || state.storageError} onClick={() => { if (ownCode.data) store.discardSelfCredit(ownCode.data) }}>Descartar autoacreditación y cambiar cliente</button> : <button className="button-primary" type="button" disabled={busy || !allowed || state.storageError || (state.pending.kind === 'reversal' && !admin)} onClick={() => { void store.recover() }}>{busy ? 'Confirmando…' : 'Recuperar mismo intento'}</button>}
+      {admin && state.parked.length < 20 && <button className="button-secondary" type="button" disabled={busy || state.storageError} onClick={store.leavePending}>Salir de esta operación y revisar después</button>}
       {state.status === 'rejected' && <button className="button-secondary" type="button" onClick={store.editRejected}>Corregir intento rechazado</button>}
     </section>}
+    {state.parked.length > 0 && <section className="admin-editor" aria-label="Operaciones por revisar"><h2>Operaciones por revisar</h2><p className="muted">Salir del formulario no anula una operación en el servidor. Retomá el mismo intento para comprobar su resultado.</p><ul>{state.parked.map(intent => <li key={intent.requestId}><p>{intent.kind === 'credit' ? `Acreditación · ${readableCode(intent.code)} · ${formatPaid(intent.amount)}` : 'Reversa pendiente'}</p><button className="button-secondary" type="button" disabled={busy || !!state.pending || state.storageError} onClick={() => { store.resumePending(intent.requestId) }}>Retomar mismo intento</button></li>)}</ul></section>}
     {state.message && !state.storageError && <AuthStatus error={['uncertain', 'rejected'].includes(state.status)} message={state.message} />}
     {state.last && <section className="operation-receipt" role="status"><h2>{state.last.entry_type === 'credit' ? 'Consumo confirmado' : 'Reversa confirmada'}</h2><p>{readableCode(state.last.customer_code)} · {formatPaid(state.last.paid_amount)}</p><strong>{state.last.entry_type === 'credit' ? '+' : ''}{formatPoints(state.last.points_delta)} puntos</strong><p className="muted">Resultado confirmado por {context.business.name}.</p></section>}
     {context.business.loyaltyEnabled&&<form className="auth-form credit-form" onSubmit={event => { event.preventDefault(); void store.credit() }} aria-busy={busy}>
