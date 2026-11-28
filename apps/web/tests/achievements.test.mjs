@@ -44,3 +44,17 @@ test('guest account card is accessible, with login and register and default iden
   assert.match(html,/reward-frame-default/)
   assert.doesNotMatch(markup(React.createElement(ProfileIdentity)),/DESBLOQUEADO/)
 })
+
+test('header trigger contains the horizontal identity, not only an avatar icon',()=>{
+  const html=markup(React.createElement(ProfilePopover)), trigger=html.slice(0,html.indexOf('</button>'))
+  assert.match(trigger,/header-profile-card/)
+  assert.match(trigger,/achievement-identity-compact/)
+  assert.match(trigger,/achievement-user-name/)
+  assert.doesNotMatch(trigger,/<h2/)
+})
+test('admin preview keeps cosmetic equipment available without inventing customer progress',()=>{
+  const preview=readAchievementProfile({...snapshot,enabled:false,admin_preview:true,visits:0,quiet_visits:0,unlocked:['first','regular','quiet'],frame:'quiet'})
+  assert.equal(preview.frame,'quiet');assert.equal(preview.visits,0)
+  assert.equal(readAchievementProfile({...preview,admin_preview:false}).frame,null)
+  assert.throws(()=>readAchievementProfile({...snapshot,admin_preview:'true'}))
+})

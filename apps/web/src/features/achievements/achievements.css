@@ -3,7 +3,7 @@
 .achievement-identity .user-avatar { width: clamp(68px, 16vw, 100px); height: clamp(68px, 16vw, 100px); border: 2px solid var(--reward-color); background: var(--color-bg); box-shadow: 0 0 0 5px color-mix(in srgb, var(--reward-color) 8%, transparent); }
 .achievement-identity .user-avatar svg { width: 35px; height: 35px; }
 .achievement-identity-copy { min-width: 0; display: grid; gap: .35rem; }
-.achievement-identity-copy h2 { font-size: clamp(1.5rem, 6vw, 2.2rem); overflow-wrap: anywhere; }
+.achievement-user-name { font-family: var(--font-display); line-height: 1.15; font-size: clamp(1.5rem, 6vw, 2.2rem); overflow-wrap: anywhere; }
 .achievement-identity-copy .eyebrow { font-size: .6rem; letter-spacing: .14em; }
 .achievement-equipped-title { font-size: .9rem; font-weight: 600; color: var(--reward-color); }
 .achievement-equipped-badge { font-size: .65rem; color: var(--color-text-muted); letter-spacing: .08em; text-transform: uppercase; }
@@ -50,3 +50,25 @@
 @media (max-width: 760px) { .achievement-cards { grid-template-columns: 1fr; } .achievement-equip-actions { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 360px) { .achievement-identity { gap: .8rem; padding: 1rem; } .achievement-identity .user-avatar { width: 60px; height: 60px; } .achievement-equipped-title { font-size: .8rem; } .profile-popover-actions, .achievement-equip-actions { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .achievement-identity::after { animation: none !important; } }
+
+/* The actual reward card is the header account control, not a duplicate in the page. */
+.header-profile-card { margin-left: auto; padding: 0; border: 0; border-radius: 1rem; background: transparent; color: inherit; cursor: pointer; text-align: left; flex: 0 1 19rem; min-width: 0; }
+.header-profile-card .achievement-identity-compact { padding: .6rem .9rem; gap: .8rem; border-radius: 1rem; }
+.achievement-identity-compact .user-avatar { width: 48px; height: 48px; }
+.achievement-identity-compact .achievement-user-name { font-size: 1.1rem; }
+.achievement-identity-compact .achievement-equipped-title { font-size: .72rem; }
+.achievement-identity-compact .achievement-identity-copy { gap: .2rem; }
+.header-inner .location-label { display: none; }
+@media (max-width: 600px) {
+  .header-inner { gap: .7rem; padding-inline: 1rem; }
+  .header-inner .brand-logo { width: 30px; height: 30px; }
+  .header-inner .brand-lockup { gap: .4rem; flex: 1 1 42%; }
+  .header-inner .brand-copy strong { font-size: 1rem; letter-spacing: .02em; }
+  .header-inner .brand-copy small { font-size: .5rem; }
+  .header-profile-card { flex: 0 1 54%; }
+  .header-profile-card .achievement-identity-compact { gap: .5rem; padding: .5rem; }
+  .achievement-identity-compact .user-avatar { width: 36px; height: 36px; }
+  .achievement-identity-compact .achievement-user-name { font-size: .95rem; }
+  .achievement-identity-compact .achievement-equipped-title { font-size: .6rem; overflow-wrap: anywhere; }
+  .admin-header-actions .header-profile-card { flex-basis: 16rem; }
+}

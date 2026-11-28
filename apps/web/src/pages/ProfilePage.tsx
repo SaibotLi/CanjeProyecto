@@ -7,7 +7,7 @@ import { AuthStatus } from '../features/auth/components/AuthStatus'
 import { useAuthority } from '../features/authority/authorityContext'
 import {useBusinessOptional} from '../features/business/businessContext'
 import {businessPath} from '../features/business/businessRoutes'
-import { ProfileIdentity, AchievementCollection } from '../features/achievements/ProfileRewards'
+import { AchievementCollection } from '../features/achievements/ProfileRewards'
 import { AvatarEditor } from '../features/auth/AvatarEditor'
 
 export function ProfilePage() {
@@ -16,7 +16,6 @@ export function ProfilePage() {
   const context=useBusinessOptional(),business=context?.business
   if (!auth.session) return null
   return <section className="auth-panel profile-panel"><span className="eyebrow">{business?`TU CUENTA · ${business.name}`:'TU CUENTA'}</span><h1>Mi perfil</h1>
-    <ProfileIdentity/>
     <p className="auth-email">{auth.session.user.email}</p>
     <AvatarEditor key={auth.session.user.id} />
     <AchievementCollection key={`${business?.id}:${auth.session.user.id}`}/>
