@@ -1,0 +1,93 @@
+/* Each collectible is a self-contained material, independent of the business theme.
+   Color tokens also power the small preview swatch on the neutral achievement cards. */
+.reward-frame-first { --frame-accent:#e0a279; --frame-highlight:#ffedcc; --frame-metal-hi:#fbd7b6; --frame-metal-low:#67371d; --frame-base:#251912; --frame-deep:#120f10; --frame-tint:rgba(135,72,40,.34); --frame-glow:rgba(225,144,87,.22); --frame-light-ink:#875024; }
+.reward-frame-regular { --frame-accent:#d89a5f; --frame-highlight:#ffe2ad; --frame-metal-hi:#e6bc85; --frame-metal-low:#69401d; --frame-base:#332318; --frame-deep:#181414; --frame-tint:rgba(150,83,42,.36); --frame-glow:rgba(215,139,76,.24); --frame-light-ink:#875024; }
+.reward-frame-ten_visits { --frame-accent:#bfd1e2; --frame-highlight:#f2faff; --frame-metal-hi:#e2f2fc; --frame-metal-low:#536a81; --frame-base:#253847; --frame-deep:#141d2a; --frame-tint:rgba(140,172,200,.24); --frame-glow:rgba(167,207,238,.23); --frame-light-ink:#395369; }
+.reward-frame-rank_gold { --frame-accent:#f0c76b; --frame-highlight:#fff3be; --frame-metal-hi:#ffe7a0; --frame-metal-low:#8c5b24; --frame-base:#382a18; --frame-deep:#1a1715; --frame-tint:rgba(193,140,46,.28); --frame-glow:rgba(250,195,76,.28); --frame-light-ink:#805819; }
+.reward-frame-rank_platinum { --frame-accent:#c6c5f5; --frame-highlight:#f9faff; --frame-metal-hi:#e8e9ff; --frame-metal-low:#676b9a; --frame-base:#2c3048; --frame-deep:#191c2a; --frame-tint:rgba(153,160,225,.26); --frame-glow:rgba(183,190,255,.25); --frame-light-ink:#51538b; }
+.reward-frame-rank_emerald { --frame-accent:#6decc1; --frame-highlight:#d5fff2; --frame-metal-hi:#a6ffe0; --frame-metal-low:#116c60; --frame-base:#123e38; --frame-deep:#071c20; --frame-tint:rgba(31,154,125,.33); --frame-glow:rgba(57,238,178,.36); --frame-light-ink:#136e56; }
+.reward-frame-rank_diamond { --frame-accent:#9be6ff; --frame-highlight:#f2fcff; --frame-metal-hi:#c3f1ff; --frame-metal-low:#236a91; --frame-base:#183d57; --frame-deep:#0b1d31; --frame-tint:rgba(69,161,218,.34); --frame-glow:rgba(98,208,255,.38); --frame-light-ink:#165b86; }
+.reward-frame-quiet { --frame-accent:#c7b5ff; --frame-highlight:#f9edcf; --frame-metal-hi:#ddd0ff; --frame-metal-low:#665397; --frame-base:#29274c; --frame-deep:#17152e; --frame-tint:rgba(118,82,190,.3); --frame-glow:rgba(145,106,246,.3); --frame-light-ink:#62509b; }
+.reward-frame-event_new_year { --frame-accent:#f4cf7e; --frame-highlight:#fff2c8; --frame-metal-hi:#fff0b0; --frame-metal-low:#856128; --frame-base:#372b19; --frame-deep:#1e1712; --frame-tint:rgba(166,117,43,.34); --frame-glow:rgba(251,203,100,.28); --frame-light-ink:#80591c; }
+.reward-frame-event_christmas { --frame-accent:#b2e9cd; --frame-highlight:#ffdc9d; --frame-metal-hi:#d4f2df; --frame-metal-low:#32634e; --frame-base:#203e39; --frame-deep:#122124; --frame-tint:rgba(80,151,125,.23); --frame-glow:rgba(117,206,168,.24); --frame-light-ink:#287053; }
+.reward-frame-event_neon_night { --frame-accent:#f6a1ec; --frame-highlight:#ffd1fa; --frame-metal-hi:#f9c5f8; --frame-metal-low:#7437bd; --frame-base:#34214c; --frame-deep:#1b1230; --frame-tint:rgba(169,62,206,.3); --frame-glow:rgba(226,83,245,.36); --frame-light-ink:#922d9c; }
+
+/* Intentionally neutral achievement tile: the material appears in its preview,
+   not behind buttons, progress instructions or the redeemable points. */
+.achievement-card { --reward-color:var(--frame-accent,var(--color-primary)); }
+.business-theme[data-template='light'] .achievement-card { --reward-color:var(--frame-light-ink,var(--color-primary)); }
+.achievement-frame-swatch { background:linear-gradient(145deg,var(--frame-tint,transparent),var(--frame-deep,var(--color-surface))); }
+
+.achievement-identity .frame-avatar { position:relative; display:grid; place-items:center; flex-shrink:0; }
+.achievement-identity.achievement-identity-framed {
+  --reward-color:var(--frame-accent);
+  --ornament-size:clamp(36px,7vw,56px);
+  --ornament-offset:4px;
+  position:relative; isolation:isolate; overflow:visible;
+  border:1px solid transparent; border-radius:1.25rem;
+  background:linear-gradient(125deg,var(--frame-base),var(--frame-deep)) padding-box,
+    linear-gradient(132deg,var(--frame-metal-hi) 0%,var(--frame-metal-low) 27%,var(--frame-accent) 44%,var(--frame-metal-low) 67%,var(--frame-highlight) 100%) border-box;
+  box-shadow:0 5px 18px #0003,0 0 12px var(--frame-glow),inset 0 0 0 2px rgba(255,255,255,.07);
+  color:#fff;
+}
+.achievement-identity-framed .frame-field { position:absolute; inset:2px; overflow:hidden; border-radius:inherit; z-index:-1; pointer-events:none; color:var(--frame-accent); background:radial-gradient(ellipse at 88% 13%,var(--frame-tint),transparent 64%),linear-gradient(125deg,var(--frame-tint),transparent 30%,var(--frame-tint) 100%); }
+.achievement-identity-framed .frame-field::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent 0%,rgba(5,10,20,.2) 34%,rgba(5,10,20,.33) 69%,transparent 100%); }
+.frame-texture { width:100%;height:100%;display:block; }
+.frame-facets { fill:var(--frame-accent); fill-opacity:.09; stroke:var(--frame-accent); stroke-opacity:.21; stroke-width:.65; }
+.frame-facet-lines { fill:none; stroke:var(--frame-highlight); stroke-opacity:.27; }
+.frame-ornaments { position:absolute; inset:0; pointer-events:none; color:var(--frame-accent); z-index:2; }
+.frame-corner { width:var(--ornament-size); height:var(--ornament-size); position:absolute; overflow:visible; opacity:.9; }
+.frame-corner-tl { top:var(--ornament-offset);left:var(--ornament-offset); }
+.frame-corner-tr { top:var(--ornament-offset);right:var(--ornament-offset);transform:scaleX(-1); }
+.frame-corner-bl { bottom:var(--ornament-offset);left:var(--ornament-offset);transform:scaleY(-1); }
+.frame-corner-br { bottom:var(--ornament-offset);right:var(--ornament-offset);transform:scale(-1); }
+.achievement-identity-framed > .frame-avatar,.achievement-identity-framed > .achievement-identity-copy { position:relative; z-index:3; }
+.achievement-identity-framed .achievement-identity-copy { text-shadow:0 1px 3px rgba(0,0,0,.65); }
+.achievement-identity-framed .achievement-user-name { color:#fff; }
+.achievement-identity-framed .achievement-equipped-title { color:var(--frame-highlight); }
+.achievement-identity-framed .achievement-identity-copy .eyebrow,.achievement-identity-framed .achievement-equipped-badge { color:#e0e5ed; }
+.achievement-identity-framed .frame-avatar .user-avatar { border-color:var(--frame-highlight); background:#17212d; color:#f5f8ff; box-shadow:0 0 0 3px var(--frame-glow); }
+
+/* Celestial metal, frosted jewels, and seasonal motifs. The body remains dark
+   even in light commerce templates so the identity text is always legible. */
+.achievement-identity.reward-frame-quiet .achievement-equipped-title { color:#fff; }
+.achievement-identity.reward-frame-quiet .frame-field { background:radial-gradient(ellipse at 80% 0%,rgba(123,90,196,.36),transparent 68%),linear-gradient(115deg,rgba(27,29,74,.24),rgba(80,45,121,.32)); }
+.achievement-identity.reward-frame-quiet .frame-ornaments { color:var(--frame-highlight); }
+.achievement-identity-crystal.achievement-identity-framed { --ornament-size:clamp(46px,8vw,64px); --ornament-offset:-9px; border-radius:1rem; box-shadow:0 6px 18px #0004,0 0 16px var(--frame-glow),inset 0 0 0 1px var(--frame-glow); }
+.frame-ornaments-crystal .frame-corner { filter:drop-shadow(0 0 4px var(--frame-glow)) drop-shadow(0 0 8px var(--frame-glow)); opacity:1; }
+.frame-crystal-shadow { fill:var(--frame-metal-low);stroke:var(--frame-accent); }
+.frame-crystal-mid { fill:var(--frame-accent);fill-opacity:.68;stroke:var(--frame-highlight); }
+.frame-crystal-light { fill:var(--frame-metal-hi);stroke:var(--frame-highlight); }
+.achievement-identity-crystal .frame-avatar { padding:3px; background:linear-gradient(135deg,var(--frame-highlight),var(--frame-metal-low) 45%,var(--frame-accent) 75%,var(--frame-highlight)); clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%); }
+.achievement-identity-crystal .frame-avatar .user-avatar { clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%); border:0; border-radius:0; box-shadow:none; }
+.achievement-identity-crystal .frame-avatar .user-avatar img { border-radius:0; }
+.achievement-identity-crystal > .frame-avatar { filter:drop-shadow(0 0 5px var(--frame-glow)); }
+.achievement-identity.reward-frame-event_new_year .frame-field { background:radial-gradient(circle at 78% 19%,#eec36638 0 10px,transparent 12px),radial-gradient(circle at 92% 62%,#eec36626 0 18px,transparent 20px),radial-gradient(circle at 12% 83%,#f7e0b02b 0 8px,transparent 11px),radial-gradient(circle at 61% 9%,#f7e0b022 0 5px,transparent 8px),linear-gradient(140deg,#97703c36,transparent 60%); }
+.achievement-identity.reward-frame-event_christmas .frame-field { background:radial-gradient(circle at 87% 14%,#f8bf6440 0 4px,transparent 8px),radial-gradient(circle at 95% 29%,#f5b57738 0 3px,transparent 7px),radial-gradient(circle at 78% 85%,#dcefff1d 0 15px,transparent 18px),linear-gradient(135deg,#487d6536,#16362c20 55%,#803b4a25); }
+.achievement-identity.reward-frame-event_neon_night .frame-field { background:linear-gradient(125deg,transparent 17%,#c95afd22 17.5%,transparent 19%,transparent 71%,#f17bdc30 72%,transparent 75%),radial-gradient(ellipse at 11% 90%,#635bff38,transparent 56%),radial-gradient(ellipse at 88% 9%,#f65ce13d,transparent 55%); }
+.frame-ornaments-neon .frame-corner { filter:drop-shadow(0 0 3px var(--frame-accent)); }
+.achievement-identity.reward-frame-rank_gold .frame-field { background:linear-gradient(132deg,transparent 8%,#f2c87926 18%,transparent 27%,transparent 64%,#eebb5e25 86%,transparent 94%); }
+.achievement-identity.reward-frame-ten_visits .frame-field { background:linear-gradient(145deg,#c8e4ff24,transparent 32%,#c8e4ff18 52%,transparent 58%,#d4e8fa26 94%); }
+.achievement-identity.reward-frame-rank_platinum .frame-field { background:linear-gradient(125deg,transparent 64%,#d4e4ff25 64.5%,transparent 65.5%,transparent 78%,#b1b8ff25 78.5%,transparent 79.5%),linear-gradient(120deg,#e8e9ff21,transparent 30%,#9aaff525 62%,#a89de82a); }
+
+/* Compact identity deliberately keeps ornaments small and clear of labels. */
+.achievement-identity-compact.achievement-identity-framed { --ornament-size:22px; --ornament-offset:1px; border-radius:.85rem; }
+.achievement-identity-compact.achievement-identity-crystal { --ornament-size:27px; --ornament-offset:-4px; }
+.achievement-identity-compact .frame-corner { opacity:.82; }
+.achievement-identity-compact.achievement-identity-crystal .frame-avatar { padding:2px; }
+.achievement-identity-compact .frame-field { inset:1px; }
+.achievement-identity-compact .achievement-identity-copy { gap:.15rem; }
+.achievement-identity-compact .achievement-equipped-title { line-height:1.25; overflow-wrap:anywhere; }
+.achievement-identity-compact .frame-ornaments .frame-corner-br,.achievement-identity-compact .frame-ornaments .frame-corner-bl { opacity:.55; }
+@media (max-width:540px) {
+  .admin-shell .header-profile-card .achievement-identity-framed { --ornament-size:14px; --ornament-offset:0px; }
+  .admin-shell .header-profile-card .achievement-identity-crystal { --ornament-size:18px; --ornament-offset:-3px; }
+  .admin-shell .header-profile-card .achievement-identity-crystal .user-avatar { width:30px; height:30px; }
+}
+@media (prefers-reduced-motion:reduce) { .frame-ornaments,.frame-field { animation:none; transition:none; } }
+@media (forced-colors:active) {
+  .achievement-identity.achievement-identity-framed { background:Canvas; border-color:CanvasText; box-shadow:none; color:CanvasText; }
+  .achievement-identity-framed :is(.achievement-user-name,.achievement-equipped-title,.eyebrow,.achievement-equipped-badge) { color:CanvasText; text-shadow:none; }
+  .frame-ornaments,.frame-field { display:none; }
+  .achievement-identity-crystal .frame-avatar { background:CanvasText; }
+}

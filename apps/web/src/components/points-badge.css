@@ -1,8 +1,12 @@
-.points-badge{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle;max-width:100%;padding:.2em .45em;border:1px solid #82733c55;border-radius:.4rem;background:#b49b3210;color:#d9c36d;font-family:var(--font-body);font-weight:650;font-size:.8rem;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.points-badge-bolt{flex-shrink:0;font-size:.85em;opacity:.75}
+/* Opaque ink/background pairs retain contrast independent of the underlying theme. */
+:root{--points-dark-bg:#302713;--points-dark-ink:#f7dc83;--points-dark-border:#8d7437;--points-light-bg:#f7e7b6;--points-light-ink:#4e3500;--points-light-border:#9e7830;--points-bg:var(--points-dark-bg);--points-ink:var(--points-dark-ink);--points-border:var(--points-dark-border);--points-negative-bg:#38241e;--points-negative-ink:#ffd3c8;--points-negative-border:#9c6655}
+.business-theme[data-template='light']{--points-bg:var(--points-light-bg);--points-ink:var(--points-light-ink);--points-border:var(--points-light-border);--points-negative-bg:#f9e3dc;--points-negative-ink:#792d1f;--points-negative-border:#b16955}
+.drink-item{--badge-bg:var(--card-points-bg,var(--points-bg));--badge-ink:var(--card-points-ink,var(--points-ink));--badge-border:var(--card-points-border,var(--points-border))}
+.points-badge{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle;max-width:100%;padding:.2em .5em;border:1px solid var(--badge-border,var(--points-border));border-radius:.45rem;background:var(--badge-bg,var(--points-bg));color:var(--badge-ink,var(--points-ink));font-family:var(--font-body);font-weight:700;font-size:.8rem;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.points-badge-bolt{flex-shrink:0;font-size:.85em;color:inherit}
 .points-badge-large{font-size:clamp(1.1rem,3vw,1.4rem);padding:.25em .5em}
-.points-badge-negative{border-color:#a56b6038;background:#a56b600d;color:#d1ada2}
+.points-badge-negative{border-color:var(--points-negative-border);background:var(--points-negative-bg);color:var(--points-negative-ink)}
 .drink-points:has(.points-badge){padding:0;border:0;background:none;box-shadow:none}
-.balance-number>.points-badge{font-family:var(--font-body);font-size:clamp(1.5rem,4vw,2rem);margin-left:0;color:#d9c36d}
+.balance-number>.points-badge{font-family:var(--font-body);font-size:clamp(1.5rem,4vw,2rem);margin-left:0}
 .points-estimate .points-badge{font-size:1rem}
 @media(forced-colors:active){.points-badge{border:1px solid CanvasText;color:CanvasText;background:Canvas}}

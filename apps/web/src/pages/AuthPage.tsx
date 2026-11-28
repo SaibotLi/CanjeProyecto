@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext'
-import { authMessage, readProfile, requestRecovery, signUp } from '../features/auth/authData'
+import { authMessage, readProfile, requestRecovery, resendSignupConfirmation, signUp } from '../features/auth/authData'
 import { mfaLoginDestination, normalLoginDestination, rememberSignupDestination } from '../features/auth/authNavigation'
 import { needsMfa } from '../features/auth/sessionStore'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
@@ -17,13 +17,17 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [confirmation, setConfirmation] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle')
   const [error, setError] = useState('')
+  const [needsConfirmation, setNeedsConfirmation] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
+  const [resendError, setResendError] = useState(false)
   const busy = useRef(false)
   const title = mode === 'login' ? 'Ingresá a tu cuenta' : mode === 'register' ? 'Creá tu cuenta' : 'Recuperá tu cuenta'
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy.current || auth.logoutError || auth.signingOut) return
     if (mode === 'register' && password !== confirmation) { setError('Las contraseñas no coinciden.'); return }
-    busy.current = true; setStatus('submitting'); setError('')
+    busy.current = true; setStatus('submitting'); setError(''); setNeedsConfirmation(false); setResendMessage('')
     try {
       const client = auth.store.getClient()
       if (mode === 'register') {
@@ -53,7 +57,19 @@ export function AuthPage({ mode }: { mode: Mode }) {
       }
     } catch (failure) {
       setError(authMessage(failure)); setStatus('idle')
+      setNeedsConfirmation(mode === 'login' && !!failure && typeof failure === 'object' && 'code' in failure && failure.code === 'email_not_confirmed')
     } finally { busy.current = false }
+  }
+  async function resendConfirmation() {
+    if (!email.trim() || busy.current || auth.signingOut || auth.logoutError || auth.session) return
+    busy.current = true; setResending(true); setResendMessage(''); setResendError(false)
+    try {
+      const result = await resendSignupConfirmation(auth.store.getClient(), email)
+      if (result.error) throw result.error
+      setResendMessage('Si corresponde, recibirás un nuevo enlace. Revisá también el correo no deseado.')
+    } catch (failure) {
+      setResendError(true); setResendMessage(authMessage(failure))
+    } finally { busy.current = false; setResending(false) }
   }
   if (auth.initializing) return <AuthStatus message="Preparando tu sesión…" />
   return <section className="auth-panel" aria-labelledby="auth-title">
@@ -69,7 +85,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
         {error && <AuthStatus error message={error} />}
         <button className="button-primary" type="submit" disabled={status === 'submitting' || auth.logoutError || auth.signingOut}>{status === 'submitting' ? 'Un momento…' : mode === 'login' ? 'Ingresar' : mode === 'register' ? 'Crear cuenta' : 'Enviar enlace'}</button>
       </form>}
+    {!auth.session && !auth.unavailable && (needsConfirmation || (mode === 'register' && status === 'success')) && <>
+      <button type="button" className="button-secondary" disabled={resending || status === 'submitting' || !email.trim()} onClick={() => { void resendConfirmation() }}>{resending ? 'Enviando…' : 'Reenviar correo de confirmación'}</button>
+      {resendMessage && <AuthStatus error={resendError} message={resendMessage} />}
+    </>}
     <div className="auth-links">{mode === 'login' ? <><Link to="/auth/forgot-password">Olvidé mi contraseña</Link><Link to="/register" state={location.state}>Crear una cuenta</Link></> : <Link to="/login" state={location.state}>Ya tengo cuenta · Ingresar</Link>}<Link to="/">Ver comercios</Link></div>
-    <p className="context-note">Una sola cuenta para tus comercios. Revisá tu bandeja para confirmar tu email.</p>
+    <p className="context-note">Una sola cuenta para tus comercios. Revisá tu bandeja para confirmar tu email. <Link className="text-link" to="/terms">Cómo usamos tus datos y cómo funcionan los puntos.</Link></p>
   </section>
 }

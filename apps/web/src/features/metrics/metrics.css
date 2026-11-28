@@ -92,3 +92,27 @@
 .metrics-methodology strong { color: var(--color-text); }
 @media (max-width: 760px) { .metrics-chart-grid { grid-template-columns: minmax(0,1fr); } .metrics-hero { align-items: stretch; } .metrics-period { width: 100%; } .metrics-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 420px) { .metrics-kpi { padding: .8rem; } .metrics-kpi > strong { font-size: 1.4rem; } .metrics-donut-wrap { grid-template-columns: minmax(0,1fr); } .metrics-donut { width: 8rem; justify-self: center; } .metrics-heat-row { grid-template-columns: 1.8rem repeat(8,minmax(0,1fr)); } .metrics-heat-cell { min-height: 1.7rem; } .metrics-qr-grid,.metrics-catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+@media (max-width: 760px) {
+ .metrics-workspace { padding-top: .25rem; gap: .85rem; }
+ .metrics-hero { padding: .9rem; gap: .75rem; }
+ .metrics-hero h1 { font-size: 1.95rem; margin-block: .25rem; }
+ .metrics-hero p { font-size: .82rem; }
+ .metrics-period { grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .4rem; }
+ .metrics-period > span { grid-column: 1/-1; }
+ .metrics-period > .button-secondary { font-size: .72rem; padding-inline: .65rem; min-height:44px; }
+ .metrics-segments { min-width:0; }
+ .metrics-segments button { min-height:44px; padding-inline:.45rem; font-size:.76rem; }
+ .metrics-meta { align-items: center; }
+ .metrics-kpis { gap: .55rem; }
+ .metrics-kpi { min-height: auto; gap: .4rem; }
+}
+@media (max-width: 375px) {
+ .metrics-period { grid-template-columns: minmax(0,1fr); }
+ .metrics-period > .button-secondary { justify-self: end; }
+ .metrics-segments { width:100%; }
+}
+@media (max-width: 350px) {
+ .metrics-kpis { grid-template-columns:minmax(0,1fr); }
+ .metrics-kpi > strong { font-size:1.65rem; }
+}

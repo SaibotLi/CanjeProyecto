@@ -19,6 +19,7 @@
     "lint": "pnpm --filter @canjeproyect/web lint",
     "typecheck": "pnpm --filter @canjeproyect/web typecheck",
     "build": "pnpm --filter @canjeproyect/web build",
+    "verify": "pnpm lint && pnpm typecheck && pnpm build && pnpm --filter @canjeproyect/web test:unit && pnpm supabase:audit:secrets",
     "preview": "pnpm --filter @canjeproyect/web preview",
     "test:menu": "pnpm --filter @canjeproyect/web test:menu",
     "test:menu:local": "pnpm --filter @canjeproyect/web test:menu:local",
@@ -39,7 +40,8 @@
     "supabase:test:storage": "node --test supabase/tests/storage-rest.test.mjs",
     "supabase:test:storage:orphan-probe": "node --test supabase/tests/orphan-delete-probe.test.mjs",
     "supabase:types": "node supabase/scripts/database-types.mjs --write",
-    "supabase:types:check": "node supabase/scripts/database-types.mjs --check"
+    "supabase:types:check": "node supabase/scripts/database-types.mjs --check",
+    "release:smoke": "node apps/web/scripts/release-smoke.mjs"
   },
   "devDependencies": {
     "supabase": "2.119.0"

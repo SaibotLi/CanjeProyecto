@@ -1,4 +1,5 @@
 import type {Business} from './businessData'
+import {platformBrand} from '../../config/platform'
 import {isThemeAccent, isThemeTemplate, themeAccents, themeTemplates} from './themeCatalog'
 
 export type PosterInkMode = 'brand' | 'print'
@@ -188,7 +189,7 @@ export async function renderTablePosterDataUrl(params: {
   // Subtle footer
   ctx.fillStyle = colors.muted
   ctx.font = '500 22px Inter, system-ui, sans-serif'
-  ctx.fillText('Carta Digital QR · Connected', W / 2, 1434)
+  ctx.fillText(`Carta Digital QR · ${platformBrand.name}`, W / 2, 1434)
 
   return canvas.toDataURL('image/png')
 }

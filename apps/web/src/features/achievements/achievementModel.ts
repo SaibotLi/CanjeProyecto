@@ -21,7 +21,9 @@ export const achievements = [
 export type AchievementId = typeof achievements[number]['id']
 export const achievementIds = achievements.map(a => a.id)
 export const rankIds: AchievementId[] = ['regular', 'ten_visits', 'rank_gold', 'rank_platinum', 'rank_emerald', 'rank_diamond']
-export const manualIds = ['follow_ig', 'story_mention'] as const
+export const eventIds = ['event_new_year', 'event_christmas', 'event_neon_night'] as const
+export type SeasonalAchievementId = typeof eventIds[number]
+export const manualIds = ['follow_ig', 'story_mention', ...eventIds] as const
 export type ManualAchievementId = typeof manualIds[number]
 export type AchievementSettings = {
   enabled: boolean
@@ -71,6 +73,9 @@ export function isAchievementId(value: unknown): value is AchievementId {
 export function isManualAchievementId(value: unknown): value is ManualAchievementId {
   return manualIds.includes(value as ManualAchievementId)
 }
+export function isSeasonalAchievementId(value: unknown): value is SeasonalAchievementId {
+  return eventIds.some(id => id === value)
+}
 const validBonus = (n: number | undefined) => n === undefined || (Number.isInteger(n) && n >= 0 && n <= 500)
 const validIds = (v: unknown): v is AchievementId[] => Array.isArray(v) && v.every(isAchievementId) && new Set(v).size === v.length
 const natural = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
@@ -88,6 +93,11 @@ export function validSettings(s: AchievementSettings) {
 }
 export function activeIds(settings: AchievementSettings): AchievementId[] {
   return settings.active_ids ?? defaultSettings.active_ids!
+}
+/** Add the new catalog selections without enabling the program, changing
+ * bonus rules, or reactivating any other achievement the merchant disabled. */
+export function enableSeasonalAchievements(settings: AchievementSettings): AchievementSettings {
+  return {...settings, active_ids: [...new Set([...activeIds(settings), ...eventIds])]}
 }
 export function readAchievementProfile(value: unknown): AchievementProfile {
   if (!value || typeof value !== 'object') throw Error('Respuesta de logros inválida.')
@@ -108,7 +118,7 @@ export function readAchievementProfile(value: unknown): AchievementProfile {
   const unlocked = (p.enabled || p.admin_preview === true) ? p.unlocked : []
   // Old servers exposed three cosmetic frames; a Phase 1 server authorizes them independently.
   const frames = (p.frame_unlocked ?? p.unlocked.filter(id => id === 'regular' || (['first', 'quiet'].includes(id) && p.frame === id)))
-    .filter(id => unlocked.includes(id) && (rankIds.includes(id) || ['first', 'quiet'].includes(id)))
+    .filter(id => unlocked.includes(id) && (id === 'first' || achievements.some(a => a.id === id && a.frame !== null)))
   return {
     ...p,
     unlocked,

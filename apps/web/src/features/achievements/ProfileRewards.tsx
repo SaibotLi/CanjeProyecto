@@ -9,22 +9,16 @@ import {businessPath} from '../business/businessRoutes'
 import {achievements, bonusOf, conditionText, goalOf, progressOf, progressUnit, frameName, visibleAchievements, type AchievementId} from './achievementModel'
 import {useAchievements, notifyAchievements} from './useAchievements'
 import {claimAchievementBonus, equipAchievement} from './achievementData'
+import {ProfileFrameCard} from './ProfileFrameCard'
 import './achievements.css'
 
 export function ProfileIdentity({compact = false}: {compact?: boolean}) {
   const auth = useAuth(), avatar = useAvatar(), business = useBusinessOptional()?.business, {data} = useAchievements(business?.id)
   const title = achievements.find(a => a.id === data?.title)
-  return (
-    <span className={`achievement-identity ${compact ? 'achievement-identity-compact' : ''} reward-frame-${data?.frame ?? 'default'}`}>
-      <AvatarImage {...avatar} />
-      <span className="achievement-identity-copy">
-        {!compact && <span className="eyebrow">{business?.name ?? 'TU CUENTA'}</span>}
-        <strong className="achievement-user-name">{auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Ingresar')}</strong>
-        <span className="achievement-equipped-title">{title?.title ?? (compact ? 'Ver mi perfil' : 'Tu historia empieza acá')}</span>
-        {title && !compact && <span className="achievement-equipped-badge">{title.icon} {title.name}</span>}
-      </span>
-    </span>
-  )
+  return <ProfileFrameCard frame={data?.frame ?? null} compact={compact} avatar={<AvatarImage {...avatar}/>}
+    name={auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Ingresar')}
+    title={title?.title ?? (compact ? (auth.session ? 'Ver mi perfil' : 'Creá tu cuenta') : 'Tu historia empieza acá')}
+    business={business?.name} badge={title ? `${title.icon} ${title.name}` : undefined}/>
 }
 
 export function ProfilePopover() {
@@ -55,9 +49,10 @@ export function ProfilePopover() {
   </>
 }
 
-export function AchievementCollection() {
+export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equipment' | 'catalog'}) {
   const auth = useAuth(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [status, setStatus] = useState(''), inFlight = useRef(false)
+  const [filter, setFilter] = useState<'all' | 'claimable' | 'completed'>('all')
   if (!business) return <p className="muted">Abrí el perfil desde la carta de un comercio para ver sus logros.</p>
   if (state.loading) return <p role="status">Cargando tu colección…</p>
   if (state.error) return <div role="status"><p>{state.error}</p><button type="button" className="button-secondary" onClick={state.reload}>Reintentar logros</button></div>
@@ -94,24 +89,33 @@ export function AchievementCollection() {
 
   const realUnlocked = data.real_unlocked ?? []
   const claimed = data.claimed_bonuses ?? []
+  const claimableIds = data.enabled && (data.claims_enabled ?? true) ? realUnlocked.filter(id => !claimed.includes(id) && bonusOf(id, data.settings) > 0) : []
+  const completedIds = new Set([...realUnlocked, ...claimed])
+  const catalog = visibleAchievements(data).filter(a => filter === 'all' || (filter === 'claimable' ? claimableIds.includes(a.id) : completedIds.has(a.id)))
 
   return (
     <section className="achievement-collection" aria-labelledby="collection-title" aria-busy={busy}>
       <div>
         <span className="eyebrow">TU HISTORIA EN {business.name}</span>
-        <h2 id="collection-title">Pequeñas visitas. Grandes historias.</h2>
-        <p className="muted">Títulos, marcos exclusivos y puntos bonus por tus visitas confirmadas.</p>
+        <h2 id="collection-title">{section === 'equipment' ? 'Equipá tu tarjeta' : 'Tus logros'}</h2>
+        <p className="muted">{section === 'equipment' ? 'Elegí el título y el marco que querés mostrar en este comercio.' : 'Títulos, marcos exclusivos y puntos bonus por tus visitas confirmadas.'}</p>
         <button type="button" className="button-secondary achievement-refresh" disabled={busy} onClick={state.reload}>Actualizar logros</button>
       </div>
       {data.admin_preview && (
-        <p className="achievement-notice">Modo de prueba de administrador: podés equipar títulos y marcos. Los puntos bonus solo se acreditan con compras reales confirmadas.</p>
+        <p className="achievement-notice">Vista previa de personalización para administradores: podés previsualizar títulos y marcos de tu comercio. Los puntos bonus solo se acreditan con compras reales confirmadas.</p>
       )}
       {!data.enabled && !data.admin_preview && (
         <p className="achievement-notice">El comercio todavía no activó sus logros. Podés conocer los diseños; las recompensas están bloqueadas.</p>
       )}
       {status && <p role="status" className="rewards-status-message">{status}</p>}
+      {section !== 'equipment' && <>
+      <div className="achievement-filters" role="group" aria-label="Filtrar logros">
+        <button type="button" className="button-secondary" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Todos</button>
+        <button type="button" className="button-secondary" aria-pressed={filter === 'claimable'} onClick={() => setFilter('claimable')}>Reclamables ({claimableIds.length})</button>
+        <button type="button" className="button-secondary" aria-pressed={filter === 'completed'} onClick={() => setFilter('completed')}>Obtenidos</button>
+      </div>
       <div className="achievement-cards">
-        {visibleAchievements(data).map(achievement => {
+        {catalog.map(achievement => {
           const unlocked = (data.enabled || data.admin_preview) && data.unlocked.includes(achievement.id)
           const genuinelyUnlocked = data.enabled && realUnlocked.includes(achievement.id)
           const claimable = genuinelyUnlocked && (data.claims_enabled ?? true)
@@ -126,7 +130,7 @@ export function AchievementCollection() {
               <div className="achievement-card-top">
                 <span className="achievement-sigil" aria-hidden="true">{achievement.icon}</span>
                 <span className="achievement-state">
-                  {alreadyClaimed ? 'COMPLETADO' : data.admin_preview && !genuinelyUnlocked ? 'PRUEBA ADMIN' : claimable && bonus > 0 ? 'RECLAMABLE' : unlocked ? 'COMPLETADO' : 'BLOQUEADO'}
+                  {alreadyClaimed ? 'COMPLETADO' : data.admin_preview && !genuinelyUnlocked ? 'VISTA PREVIA' : claimable && bonus > 0 ? 'RECLAMABLE' : unlocked ? 'COMPLETADO' : 'BLOQUEADO'}
                 </span>
               </div>
               <h3>{achievement.name}</h3>
@@ -163,8 +167,10 @@ export function AchievementCollection() {
             </article>
           )
         })}
+        {catalog.length === 0 && <p className="achievement-filter-empty muted">{filter === 'claimable' ? 'No tenés bonos pendientes de reclamo.' : 'Todavía no hay logros en esta sección.'}</p>}
       </div>
-      <fieldset className="achievement-equipment-picker" disabled={busy}>
+      </>}
+      {section !== 'catalog' && <><fieldset className="achievement-equipment-picker" disabled={busy}>
         <legend>Personalizá tu tarjeta</legend>
         <label>Título
           <select value={data.title ?? ''} onChange={e => void equip('title', (e.target.value || null) as AchievementId | null)}>
@@ -183,6 +189,7 @@ export function AchievementCollection() {
         <button type="button" className="button-secondary" disabled={busy || !data.title} onClick={() => void equip('title', null)}>Sin título</button>
         <button type="button" className="button-secondary" disabled={busy || !data.frame} onClick={() => void equip('frame', null)}>Marco clásico</button>
       </div>
+      </>}
       {error && <p role="alert">{error}</p>}
       <p className="muted">Cuenta como máximo una visita por día local con un consumo registrado y no anulado. El comercio confirma tus consumos.</p>
     </section>

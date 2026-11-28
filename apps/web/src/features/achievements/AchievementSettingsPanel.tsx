@@ -1,17 +1,22 @@
 import {useEffect, useRef, useState, type FormEvent} from 'react'
 import {useAuth} from '../auth/authContext'
 import {useBusiness} from '../business/businessContext'
-import {defaultSettings, weekdayLabels, achievements, conditionText, activeIds, bonusOf, type AchievementSettings} from './achievementModel'
+import {useAuthority} from '../authority/authorityContext'
+import {defaultSettings, weekdayLabels, achievements, conditionText, activeIds, bonusOf, enableSeasonalAchievements, isSeasonalAchievementId, eventIds, type AchievementId, type AchievementSettings} from './achievementModel'
 import {readAchievements, saveAchievementSettings} from './achievementData'
 import {notifyAchievements} from './useAchievements'
+import {SeasonalAchievementSettings} from './SeasonalAchievementSettings'
 import './achievements.css'
 
 export function AchievementSettingsPanel() {
-  const auth = useAuth(), {business} = useBusiness()
+  const auth = useAuth(), context = useBusiness(), {business} = context, authority = useAuthority()
   const [settings, setSettings] = useState<AchievementSettings>(defaultSettings)
+  const [saved, setSaved] = useState<AchievementSettings | null>(null)
   const [loaded, setLoaded] = useState(false), [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(''), [error, setError] = useState(false)
   const [revision, setRevision] = useState(0), inFlight = useRef(false)
+  const allowed = !!auth.session && !auth.signingOut && !auth.logoutError && authority.status === 'ready' && !authority.checking && !context.checking && !context.refreshError && business.isActive && authority.data?.tenant?.id === business.id && authority.data.tenant.isActive
+  const disabled = !loaded || busy || !allowed
 
   useEffect(() => {
     let active = true
@@ -19,6 +24,7 @@ export function AchievementSettingsPanel() {
       .then(data => {
         if (active) {
           setSettings({...defaultSettings, ...data.settings})
+          setSaved(data.settings)
           setLoaded(true)
           setMessage('')
           setError(false)
@@ -33,20 +39,30 @@ export function AchievementSettingsPanel() {
     return () => { active = false }
   }, [auth.store, business.id, revision])
 
-  async function save(e: FormEvent) {
-    e.preventDefault()
-    if (inFlight.current || !loaded) return
+  async function persist(next: AchievementSettings, seasonal = false) {
+    if (inFlight.current || disabled) return
+    const owner = auth.session?.user.id
     inFlight.current = true; setBusy(true); setMessage('')
     try {
-      const result = await saveAchievementSettings(auth.store.getClient(), business.id, settings)
+      const result = await saveAchievementSettings(auth.store.getClient(), business.id, next)
+      if (auth.store.getSnapshot().session?.user.id !== owner) return
       setSettings({...defaultSettings, ...result.settings})
+      setSaved(result.settings)
+      if (seasonal && !eventIds.every(id => activeIds(result.settings).includes(id))) throw Error('No pudimos confirmar los tres eventos. Revisá la selección guardada y reintentá.')
       setError(false)
-      setMessage('Configuración de logros guardada.')
+      setMessage(seasonal ? 'Los tres eventos están guardados. El equipo puede validarlos cuando el programa esté activo.' : 'Configuración de logros guardada.')
       notifyAchievements()
     } catch (cause) {
       setError(true)
       setMessage(cause instanceof Error ? cause.message : 'No pudimos guardar los logros.')
     } finally { inFlight.current = false; setBusy(false) }
+  }
+  function save(e: FormEvent) {
+    e.preventDefault()
+    void persist(settings)
+  }
+  function toggle(id: AchievementId, checked: boolean) {
+    setSettings(s => ({...s, active_ids: checked ? [...new Set([...activeIds(s), id])] : activeIds(s).filter(value => value !== id)}))
   }
 
   return (
@@ -59,7 +75,7 @@ export function AchievementSettingsPanel() {
         <p className="achievement-notice">Para registrar progreso necesitás el servicio de fidelización activo. Podés preparar las condiciones y mantener los logros apagados.</p>
       )}
       <form className="admin-form" onSubmit={e => void save(e)}>
-        <fieldset disabled={!loaded || busy || !business.isActive}>
+        <fieldset disabled={disabled}>
           <legend>Reglas de este comercio</legend>
           <label className="admin-check">
             <input
@@ -70,12 +86,11 @@ export function AchievementSettingsPanel() {
             />
             Activar logros en este comercio
           </label>
+          <SeasonalAchievementSettings settings={settings} saved={saved} disabled={disabled || !business.loyaltyEnabled} onToggle={toggle} onActivateAll={() => void persist(enableSeasonalAchievements(settings),true)}/>
           <p className="muted">Ocho logros esenciales y rangos de fidelidad recomendados. Activá los sociales solo si tu equipo puede verificarlos en barra.</p>
           <div className="achievement-toggle-grid">
-            {achievements.map(a => <label key={a.id} className="achievement-toggle">
-              <input type="checkbox" checked={activeIds(settings).includes(a.id)} onChange={e => setSettings(s => ({
-                ...s, active_ids: e.target.checked ? [...activeIds(s), a.id] : activeIds(s).filter(id => id !== a.id),
-              }))}/>
+            {achievements.filter(a => !isSeasonalAchievementId(a.id)).map(a => <label key={a.id} className="achievement-toggle">
+              <input type="checkbox" checked={activeIds(settings).includes(a.id)} onChange={e => toggle(a.id,e.target.checked)}/>
               <span><strong>{a.name}</strong><small>{a.frame ? `Marco ${a.frame} · ` : ''}{a.metric === 'manual' ? 'Validación manual · ' : ''}+{bonusOf(a.id, settings)} PTS</small></span>
             </label>)}
           </div>
@@ -133,11 +148,16 @@ export function AchievementSettingsPanel() {
         {!loaded ? (
           <button type="button" className="button-secondary" onClick={() => setRevision(r => r + 1)}>Reintentar configuración</button>
         ) : (
-          <button type="submit" className="button-primary" disabled={busy || !business.isActive}>
+          <button type="submit" className="button-primary" disabled={disabled}>
             {busy ? 'Guardando…' : 'Guardar logros'}
           </button>
         )}
       </form>
     </section>
   )
+}
+
+export function AchievementSettingsPage() {
+  const auth = useAuth(), {business} = useBusiness()
+  return <section className="admin-workspace"><p className="eyebrow">{business.name} · FIDELIZACIÓN</p><h1>Logros</h1><p className="muted">Elegí qué reconocimientos y marcos estarán disponibles en tu comercio.</p><AchievementSettingsPanel key={`${business.id}:${auth.session?.user.id}`}/></section>
 }

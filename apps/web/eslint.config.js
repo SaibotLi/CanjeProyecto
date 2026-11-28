@@ -17,5 +17,5 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
     },
   },
-  { files: ['*.{js,ts}', 'tests/**/*.mjs'], languageOptions: { globals: globals.node } },
+  { files: ['*.{js,ts}', 'tests/**/*.mjs', 'scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
 )

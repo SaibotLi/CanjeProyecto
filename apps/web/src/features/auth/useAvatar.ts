@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from './authContext'
 import { avatarBucket, avatarPath } from './avatarData'
+import { createInflightReads } from '../../lib/inflightReads'
 
 const changedEvent = 'canje-avatar-changed'
-export function notifyAvatarChanged(userId: string) { window.dispatchEvent(new CustomEvent(changedEvent, { detail: userId })) }
+const sharedDownload = createInflightReads<{data: Blob | null}>()
+let changeEpoch = 0
+export function notifyAvatarChanged(userId: string) { changeEpoch++; window.dispatchEvent(new CustomEvent(changedEvent, { detail: userId })) }
 
 export function useAvatar() {
   const auth = useAuth(), userId = auth.session?.user.id
@@ -18,7 +21,8 @@ export function useAvatar() {
   useEffect(() => {
     if (!userId || auth.signingOut) return
     let active = true, objectUrl: string | undefined
-    void auth.store.getClient().storage.from(avatarBucket).download(avatarPath(userId)).then(({ data }) => {
+    const client = auth.store.getClient(), key = JSON.stringify([userId, auth.revision, changeEpoch])
+    void sharedDownload(client,key,()=>client.storage.from(avatarBucket).download(avatarPath(userId))).then(({ data }) => {
       if (!active) return
       if (data) { objectUrl = URL.createObjectURL(data); setImage({ owner: userId, url: objectUrl }) }
       else setImage(null)

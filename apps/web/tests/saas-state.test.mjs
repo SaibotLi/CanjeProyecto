@@ -65,7 +65,7 @@ test('Menu-only customer navigation has no signup, points, rewards or Staff entr
   const anonymous={...own,tenant:null,adminBusinesses:[],operatorBusinesses:[],operatorTenant:null}
   const publicMarkup=render(React.createElement(CustomerLayout),B,anonymous)
   assert.doesNotMatch(publicMarkup,/Valhalla|Puntos|Premios|registr|Fidelizaci|\/operar|\/points/i)
-  assert.match(publicMarkup,/Café Demo/);assert.match(publicMarkup,/\/cafe-demo\/admin/)
+  assert.match(publicMarkup,/Café Demo/);assert.doesNotMatch(publicMarkup,/\/cafe-demo\/admin/)
   const admin=render(React.createElement(Navigation));assert.match(admin,/Administrar/);assert.doesNotMatch(admin,/Puntos|Acreditar/)
   const loyalty=render(React.createElement(Navigation),{...B,loyaltyEnabled:true});assert.match(loyalty,/\/cafe-demo\/points/);assert.match(loyalty,/\/cafe-demo\/operar/)
 })

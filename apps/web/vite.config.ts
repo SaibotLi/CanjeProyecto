@@ -13,7 +13,7 @@ export default defineConfig({
     commercialHtml(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['icons/app.svg'],
+      includeAssets: ['icons/app.svg', 'icons/apple-touch.png'],
       manifest: {
         name: `${platformBrand.name} — Cartas digitales`,
         short_name: platformBrand.name,
@@ -25,6 +25,9 @@ export default defineConfig({
         background_color: '#090d12',
         theme_color: '#090d12',
         icons: [
+          { src: '/icons/app-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/app-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           {
             src: '/icons/app.svg',
             sizes: 'any',
@@ -40,8 +43,15 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: false,
         globPatterns: ['**/*.{js,css,html,svg,woff2,webp,png,jpg}'],
-        // Admin illustrations are loaded on demand, not downloaded by every visitor.
-        globIgnores: ['**/menu-library/**'],
+        // The commercial website is deliberately outside the SPA fallback.
+        // Its screenshots, logo and documents must not be downloaded by QR visits.
+        globIgnores: [
+          '**/menu-library/**', '**/marketing/**', 'index.html', 'planes/**', 'contacto/**', 'privacidad/**',
+          // These chunks are lazy routes or their feature-only dependencies.
+          // A first QR scan must not install the admin/camera/reward UI. Offline
+          // access to an unvisited private route fails explicitly at RouteErrorPage.
+          'assets/{AdminLayout,AdminPage,AdminCatalogPage,BusinessSettingsPage,AchievementSettingsPanel,BusinessSharePage,BusinessMetricsPage,PlatformPage,MfaPage,AccountInformationPage,PointsPage,RewardsPage,RankingPage,ProfilePage,OperatorPage,CardPaletteEditor,admin,loyalty,rewards,useLoyaltyRead,useAdminCatalog,rankingData,rewardData,browser,index}-*.{js,css}',
+        ],
         navigateFallback: 'app.html',
         // /auth/* are SPA pages, not Auth API responses. API/private responses
         // are never runtime-cached; only the static application shell is cached.

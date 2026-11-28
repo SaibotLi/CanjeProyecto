@@ -1,5 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database, Json } from '../../../../../supabase/types/database.types'
 import type { AppClient } from '../auth/authData'
 import {
   rankingNickMaxLength,
@@ -10,37 +8,13 @@ import {
   type RankingSettings,
 } from './rankingModel'
 
-type RankingDatabase = Database & {
-  public: {
-    Functions: {
-      get_business_ranking: { Args: { business_id: string; period_kind: string }; Returns: Json }
-      save_ranking_settings: { Args: { business_id: string; settings: Json }; Returns: Json }
-      award_ranking_winners: { Args: { business_id: string; period_kind: string }; Returns: Json }
-    }
-    Tables: Database['public']['Tables'] & {
-      profiles: {
-        Row: Database['public']['Tables']['profiles']['Row'] & {
-          ranking_nick?: string | null
-          ranking_hidden?: boolean
-        }
-        Update: Database['public']['Tables']['profiles']['Update'] & {
-          ranking_nick?: string | null
-          ranking_hidden?: boolean
-        }
-      }
-    }
-  }
-}
-
-const api = (client: AppClient) => client as unknown as SupabaseClient<RankingDatabase>
-
 export type RankingPrivacy = {
   rankingNick: string
   rankingHidden: boolean
 }
 
 export async function readRankingPrivacy(client: AppClient, userId: string): Promise<RankingPrivacy> {
-  const { data, error } = await api(client)
+  const { data, error } = await client
     .from('profiles')
     .select('id,ranking_nick,ranking_hidden')
     .eq('id', userId)
@@ -61,7 +35,7 @@ export async function saveRankingPrivacy(
   if (nick.length > rankingNickMaxLength) {
     throw new Error(`Usá hasta ${rankingNickMaxLength} caracteres para tu nickname de ranking.`)
   }
-  const { data, error } = await api(client)
+  const { data, error } = await client
     .from('profiles')
     .update({ ranking_nick: nick || null, ranking_hidden: privacy.rankingHidden })
     .eq('id', userId)
@@ -79,11 +53,11 @@ export async function readBusinessRanking(
   businessId: string,
   periodKind: RankingPeriodKind,
 ): Promise<BusinessRankingPayload> {
-  const { data, error } = await api(client)
+  const { data, error } = await client
     .rpc('get_business_ranking', { business_id: businessId, period_kind: periodKind })
     .abortSignal(AbortSignal.timeout(15000))
   if (error) throw new Error('No pudimos cargar el ranking del comercio.')
-  return parseBusinessRanking(data, businessId)
+  return parseBusinessRanking(data, businessId, periodKind)
 }
 
 export async function saveRankingSettings(
@@ -94,21 +68,27 @@ export async function saveRankingSettings(
   if (!validRankingSettings(settings)) {
     throw new Error('Revisá los valores configurados para el ranking y sus premios.')
   }
-  const { data, error } = await api(client)
+  const { data, error } = await client
     .rpc('save_ranking_settings', { business_id: businessId, settings: { ...settings } })
     .abortSignal(AbortSignal.timeout(15000))
   if (error) throw new Error('No pudimos guardar la configuración del ranking.')
-  return parseBusinessRanking(data, businessId)
+  return parseBusinessRanking(data, businessId, 'monthly')
 }
 
-export async function awardRankingWinners(
+export async function closeRankingPeriod(
   client: AppClient,
   businessId: string,
   periodKind: RankingPeriodKind,
+  expectedPeriodKey: string,
 ): Promise<BusinessRankingPayload> {
-  const { data, error } = await api(client)
-    .rpc('award_ranking_winners', { business_id: businessId, period_kind: periodKind })
+  const { data, error } = await client
+    .rpc('close_ranking_period', { business_id: businessId, period_kind: periodKind, expected_period_key: expectedPeriodKey })
     .abortSignal(AbortSignal.timeout(15000))
-  if (error) throw new Error('No pudimos acreditar los premios del cierre.')
-  return parseBusinessRanking(data, businessId)
+  if (error?.code === 'PT409') throw new Error('El período cambió. Actualizá el ranking antes de confirmar otro cierre.')
+  if (error) throw new Error('No pudimos confirmar el cierre. Actualizá el ranking antes de reintentar.')
+  const result = parseBusinessRanking(data, businessId, periodKind)
+  if (!result.is_admin || result.previous_closed !== true || result.previous?.period_key !== expectedPeriodKey || result.newly_awarded === undefined) {
+    throw new Error('No pudimos verificar el cierre. Actualizá el ranking antes de reintentar.')
+  }
+  return result
 }

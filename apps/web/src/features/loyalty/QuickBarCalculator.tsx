@@ -22,19 +22,21 @@ export function QuickBarCalculator({businessSlug, amount, disabled, onAmountChan
   }, [state])
 
   const visibleItems = showAllItems ? allAvailable : allAvailable.slice(0, 6)
+  const visibleCounts = amount ? counts : {}
   const sign = mode === 'add' ? 1 : -1
 
   function tapProduct(id: string, price: number) {
     if (disabled) return
     onAmountChange(applyAmountDelta(amount, sign * price))
     setCounts(prev => {
-      const nextCount = Math.max(0, (prev[id] ?? 0) + sign)
+      const base = amount ? prev : {}
+      const nextCount = Math.max(0, (base[id] ?? 0) + sign)
       if (nextCount === 0) {
-        const rest = {...prev}
+        const rest = {...base}
         delete rest[id]
         return rest
       }
-      return {...prev, [id]: nextCount}
+      return {...base, [id]: nextCount}
     })
   }
 
@@ -51,6 +53,24 @@ export function QuickBarCalculator({businessSlug, amount, disabled, onAmountChan
 
   return (
     <div className="quick-bar-calc" aria-label="Calculadora rápida de consumo">
+      <div className="quick-bar-input-group">
+        <label htmlFor="paid-amount">Total pagado · ARS</label>
+        <input
+          id="paid-amount"
+          name="paid-amount"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="12500"
+          maxLength={15}
+          value={amount}
+          disabled={disabled}
+          onChange={e => {
+            setCounts({})
+            onAmountChange(e.target.value)
+          }}
+        />
+        <p className="muted">Escribí el importe exacto o tocá los productos y montos rápidos.</p>
+      </div>
       {visibleItems.length > 0 && (
         <div className="quick-bar-section">
           <div className="quick-bar-header">
@@ -68,7 +88,7 @@ export function QuickBarCalculator({businessSlug, amount, disabled, onAmountChan
           </div>
           <div className="quick-bar-products">
             {visibleItems.map(item => {
-              const qty = counts[item.id] ?? 0
+              const qty = visibleCounts[item.id] ?? 0
               return (
                 <button
                   key={item.id}
@@ -139,24 +159,6 @@ export function QuickBarCalculator({businessSlug, amount, disabled, onAmountChan
         </div>
       </div>
 
-      <div className="quick-bar-input-group">
-        <label htmlFor="paid-amount">Importe total efectivamente pagado · ARS</label>
-        <input
-          id="paid-amount"
-          name="paid-amount"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="12500"
-          maxLength={15}
-          value={amount}
-          disabled={disabled}
-          onChange={e => {
-            setCounts({})
-            onAmountChange(e.target.value)
-          }}
-        />
-        <p className="muted">Tocá productos o montos rápidos, o escribí el importe exacto sin separadores de miles.</p>
-      </div>
     </div>
   )
 }

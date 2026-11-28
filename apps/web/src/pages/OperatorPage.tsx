@@ -4,6 +4,8 @@ import {QuickBarCalculator} from '../features/loyalty/QuickBarCalculator'
 import {PurchaseClaimQr} from '../features/loyalty/PurchaseClaimQr'
 import {createPurchaseClaimQr, type PurchaseToken} from '../features/loyalty/purchaseQr'
 import '../features/loyalty/rewards.css'
+import '../features/loyalty/loyalty.css'
+import '../features/admin/admin.css'
 import {useCallback, useEffect, useState, useSyncExternalStore} from 'react'
 import {Link, useSearchParams} from 'react-router-dom'
 import {RewardScanner} from '../features/loyalty/RewardScanner'
@@ -14,15 +16,16 @@ import {AuthStatus} from '../features/auth/components/AuthStatus'
 import {PageHeading} from '../components/PageHeading'
 import {PointsBadge} from '../components/PointsBadge'
 import {createLoyaltyActions, estimate, formatPaid, formatPoints, readableCode, readRule, readOwnCode} from '../features/loyalty/loyaltyData'
-import {createOperationStore, operationKey, type OperationStore} from '../features/loyalty/operationStore'
+import {createOperationStore, operationKey} from '../features/loyalty/operationStore'
+import {createOperationRegistry} from '../features/loyalty/operationRegistry'
 import {useLoyaltyRead} from '../features/loyalty/useLoyaltyRead'
 import {useHistory} from '../features/loyalty/useHistory'
 import {LoyaltyHistory} from '../features/loyalty/LoyaltyHistory'
 import {readSupabaseEnvironment} from '../lib/env'
 import {useBusiness} from '../features/business/businessContext'
-import {businessPath} from '../features/business/businessRoutes'
+import {Icon} from '../components/Icon'
 
-const stores = new Map<string, OperationStore>()
+const stores = createOperationRegistry()
 const unavailableStorage = {
   getItem: () => { throw new Error('Storage unavailable') },
   setItem: () => { throw new Error('Storage unavailable') },
@@ -57,19 +60,14 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
   const authority = useAuthority()
   const client = auth.store.getClient()
   const context = useBusiness()
-  const path = (section: string) => businessPath(context.business.slug, section)
 
-  const [store] = useState(() => {
-    const key = operationKey(readSupabaseEnvironment().url, userId, businessId)
-    let current = stores.get(key)
-    if (!current) {
+  const key = operationKey(readSupabaseEnvironment().url, userId, businessId)
+  const [store] = useState(() => stores.get(key, () => {
       let storage: Pick<Storage, 'getItem' | 'setItem'>
       try { storage = window.sessionStorage } catch { storage = unavailableStorage }
-      current = createOperationStore(storage, key, userId, businessId, createLoyaltyActions(auth.store, authority.store))
-      stores.set(key, current)
-    }
-    return current
-  })
+      return createOperationStore(storage, key, userId, businessId, createLoyaltyActions(auth.store, authority.store))
+  }))
+  useEffect(() => stores.retain(key,store),[key,store])
 
   const [params] = useSearchParams()
   const personalCode = params.get('cliente')
@@ -112,6 +110,11 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
   const selected = history.entries.find(row => row.id === state.reversal?.originalId)
 
   const showDirectMode = creditMode === 'direct' || !!state.customer || !!state.draft.code
+  const onPurchaseClaimed = useCallback(() => {
+    store.edit('amount', '')
+    store.edit('reference', '')
+    void refreshHistory()
+  }, [store, refreshHistory])
 
   async function generatePurchaseQr() {
     if (!enabled || locked || preview === null) return
@@ -135,22 +138,22 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
   }
 
   return (
-    <div className="loyalty-workspace">
+    <div className="loyalty-workspace operator-workspace">
       <PageHeading
         eyebrow={`OPERACIONES · ${business?.name ?? context.business.name}`}
-        title={context.business.loyaltyEnabled ? 'Acreditar consumo' : 'Historial operativo'}
+        title={context.business.loyaltyEnabled ? 'Operar en barra' : 'Historial operativo'}
         description={
           context.business.loyaltyEnabled
-            ? 'Armá el importe en un toque y elegí cómo acreditar: mostrando un QR rápido al cliente o escaneando al cliente.'
+            ? 'Acreditá consumos, entregá premios y consultá los movimientos confirmados.'
             : 'Fidelización no está contratada. No se permiten nuevas operaciones; el historial y los recibos confirmados se conservan.'
         }
       />
-      <nav className="operator-links" aria-label="Operaciones">
-        <a href="#reward-validation-title">Entregar premios</a>
-        <a href="#operational-history">Historial operativo</a>
-        {admin && <Link to={path('admin')}>Administrar Carta</Link>}
-        <Link to={path('profile')}>Mi cuenta</Link>
+      <nav className="operator-section-nav" aria-label="Operaciones">
+        {context.business.loyaltyEnabled && <a href="#operator-credit"><Icon name="points"/> Acreditar</a>}
+        <a href="#reward-validation-title"><Icon name="gift"/> Entregar</a>
+        <a href="#operational-history"><Icon name="history"/> Historial</a>
       </nav>
+      <div id="operator-credit" className="operator-section-anchor"/>
 
       {!allowed && (
         <div role="alert" className="loyalty-notice">
@@ -253,13 +256,10 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
 
       {context.business.loyaltyEnabled && activePurchaseQr ? (
         <PurchaseClaimQr
+          key={activePurchaseQr.id}
           token={activePurchaseQr}
           onUpdate={setActivePurchaseQr}
-          onClaimed={() => {
-            store.edit('amount', '')
-            store.edit('reference', '')
-            void refreshHistory()
-          }}
+          onClaimed={onPurchaseClaimed}
           onClose={() => {
             if (activePurchaseQr.status === 'claimed') {
               store.edit('amount', '')

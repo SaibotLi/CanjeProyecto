@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#111311"/><g fill="none" stroke="#efbd78" stroke-width="10" stroke-linecap="round"><rect x="48" y="36" width="96" height="120" rx="12"/><path d="M72 72h48M72 96h48M72 120h28"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Cards</title>
+  <rect width="64" height="64" rx="15" fill="#153d33"/>
+  <!-- The offset card and open C join digital menus and loyalty in one mark. -->
+  <path fill="#7cc69e" d="M23 14 41 10Q47 8.7 48.5 15L53 33Q54.5 39 48.5 41L44 42 42.4 35 46 34 42 17 25 21Z"/>
+  <path fill="#e2f6b5" d="M41 20H22Q13 20 13 29V41Q13 50 22 50H41V42H23Q21 42 21 40V30Q21 28 23 28H41Z"/>
+  <circle cx="35" cy="35" r="3.6" fill="#f8fcf6"/>
+</svg>

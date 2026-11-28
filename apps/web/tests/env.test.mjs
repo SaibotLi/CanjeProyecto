@@ -46,7 +46,7 @@ test('example has only empty public Supabase variables', async () => {
 
 test('real Vite config resolves envDir to apps/web, not workspace root', async () => {
   const webDirectory = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, '')
-  const config = await resolveConfig({ root: webDirectory, configFile: `${webDirectory}/vite.config.ts` }, 'serve')
+  const config = await resolveConfig({ root: webDirectory, configFile: `${webDirectory}/vite.config.ts`, configLoader: 'runner' }, 'serve')
   assert.equal(config.envDir.replaceAll('\\', '/'), webDirectory.replaceAll('\\', '/'))
   assert.equal(config.envPrefix ?? 'VITE_', 'VITE_') // No custom exposure.
   const env = loadEnv('development', config.envDir, 'VITE_')

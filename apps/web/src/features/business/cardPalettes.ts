@@ -13,5 +13,6 @@ export function isCardPalette(value:unknown):value is CardPalette{return cardPal
 export function cardPaletteStyle(value:unknown):CSSProperties{
   const palette=cardPalettes.find(p=>p.id===value)
   if(!palette||!('surface' in palette))return {'--card-surface':'var(--color-surface)','--card-media':'var(--color-surface-elevated)','--card-text':'var(--color-text)','--card-muted':'var(--color-text-muted)','--card-border':'var(--color-border)'} as CSSProperties
-  return {'--card-surface':palette.surface,'--card-media':palette.media,'--card-text':palette.text,'--card-muted':palette.muted,'--card-border':palette.border} as CSSProperties
+  const pointsTone=palette.id==='sand'?'light':'dark'
+  return {'--card-surface':palette.surface,'--card-media':palette.media,'--card-text':palette.text,'--card-muted':palette.muted,'--card-border':palette.border,'--card-points-bg':`var(--points-${pointsTone}-bg)`,'--card-points-ink':`var(--points-${pointsTone}-ink)`,'--card-points-border':`var(--points-${pointsTone}-border)`} as CSSProperties
 }

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '../../../../../supabase/types/database.types'
+import type { AppDatabase } from '../../lib/databaseContract'
 
-export type AppClient = SupabaseClient<Database>
+export type AppClient = SupabaseClient<AppDatabase>
 // Product limit for the visible nickname. The DB retains its existing 80-char
 // compatibility ceiling; this UI change does not truncate stored names.
 export const displayNameMaxLength = 20
@@ -45,6 +46,9 @@ export function authRedirect(path: '/auth/callback' | '/auth/recovery', origin =
 export function signUp(client: AppClient, email: string, password: string, origin?: string) {
   // No user_metadata. Identity and profile are separate; DB creates the minimal row.
   return client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: authRedirect('/auth/callback', origin) } })
+}
+export function resendSignupConfirmation(client: AppClient, email: string, origin?: string) {
+  return client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: authRedirect('/auth/callback', origin) } })
 }
 export function requestRecovery(client: AppClient, email: string, origin?: string) {
   return client.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect('/auth/recovery', origin) })

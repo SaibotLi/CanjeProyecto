@@ -183,7 +183,7 @@ function MetricsContent({businessId}: {businessId: string}) {
   }
   return <section className="metrics-workspace">
     <header className="metrics-hero">
-      <div><span className="eyebrow">{business.name} · INTELIGENCIA COMERCIAL</span><h1>Entendé el pulso de tu negocio.</h1><p>Decisiones más claras, a partir de lo que realmente sucede en tu comercio.</p></div>
+      <div><span className="eyebrow">{business.name} · INTELIGENCIA COMERCIAL</span><h1>Métricas</h1><p>Actividad registrada y evolución de tu comercio.</p></div>
       <div className="metrics-period"><span>Período de análisis</span><div role="group" aria-label="Período de análisis" className="metrics-segments">
         {metricPeriods.map(n => <button key={n} type="button" aria-pressed={n === days} onClick={() => {setDays(n); setCopyResult('')}}>{n} días</button>)}
       </div><button className="button-secondary" type="button" onClick={() => {setRetry(r => r + 1); setCopyResult('')}}>Actualizar datos</button></div>

@@ -2,7 +2,8 @@
 // Run AFTER build. Live DB/Auth/Storage journeys remain in the LOCAL suites.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
@@ -50,14 +51,31 @@ test('2H emitted PWA contains only static precache, no API runtime cache; Auth r
   const urls = [...sw.matchAll(/url:"([^"]+)"/g)].map(m => m[1])
   assert.ok(urls.length > 0)
   for (const url of urls) {
-    assert.match(url, /^(?:assets\/[^/?]+\.(?:js|css|woff2|webp|png|svg)|icons\/[^/?]+\.svg|marketing\/(?:menu-real-local\.jpg|social\.png)|(?:planes\/(?:carta-digital|fidelizacion)|contacto|privacidad)\/index\.html|(?:index|app)\.html|registerSW\.js|manifest\.webmanifest)$/)
+    assert.match(url, /^(?:assets\/[^/?]+\.(?:js|css|woff2|webp|png|svg)|icons\/[^/?]+\.(?:svg|png)|marketing\/(?:valhalla-(?:portada|bebidas)\.webp|valhalla-logo\.png|social\.png)|(?:planes\/(?:carta-digital|fidelizacion)|contacto|privacidad)\/index\.html|(?:index|app)\.html|registerSW\.js|manifest\.webmanifest)$/)
     assert.doesNotMatch(url, /auth\/v1|rest\/v1|storage\/v1|token|profiles|\.env/)
   }
   assert.match(config, /runtimeCaching:\s*\[\]/)
+  assert.ok(urls.includes('app.html'))
+  assert.equal(urls.some(url => /^(?:marketing\/|planes\/|contacto\/|privacidad\/|index\.html$)/.test(url)),false)
+    assert.equal(urls.some(url => /assets\/(?:OperatorPage|AdminCatalogPage|BusinessSettingsPage|AchievementSettingsPanel|loyalty|browser)-/.test(url)),false)
+  const bytes=urls.reduce((sum,url)=>sum+statSync(new URL(`../dist/${url}`,import.meta.url)).size,0)
+  assert.ok(bytes<1024*1024,`PWA precache exceeds 1 MiB: ${bytes}`)
   assert.match(sw, /NavigationRoute/)
   assert.match(sw, /createHandlerBoundToURL\("app\.html"\)/)
   assert.equal((sw.match(/\.registerRoute\(/g) ?? []).length, 1, 'Only navigation fallback, besides the static precache route')
   assert.match(config, /devOptions:\s*\{\s*enabled:\s*false/)
   const manifest = JSON.parse(read('../dist/manifest.webmanifest'))
   assert.equal(manifest.display, 'standalone'); assert.equal(manifest.start_url, '/'); assert.equal(manifest.scope, '/')
+  assert.equal(manifest.short_name, 'Cards')
+  for(const [src,sizes,purpose] of [['/icons/app-192.png','192x192','any'],['/icons/app-512.png','512x512','any'],['/icons/app-maskable-512.png','512x512','maskable']]) {
+    assert.ok(manifest.icons.some(icon=>icon.src===src&&icon.sizes===sizes&&icon.purpose===purpose&&icon.type==='image/png'))
+  }
+})
+
+test('QR entry JavaScript stays within the compressed initial bundle budget', () => {
+  const assets=new URL('../dist/assets/',import.meta.url)
+  const names=readdirSync(assets).filter(name=>/^(?:app|platform|supabase|env)-.*\.js$/.test(name))
+  assert.ok(names.some(name=>name.startsWith('app-')))
+  const bytes=names.reduce((sum,name)=>sum+gzipSync(readFileSync(new URL(name,assets))).length,0)
+  assert.ok(bytes<210*1024,`Initial JS exceeds 210 KiB gzip: ${bytes}`)
 })

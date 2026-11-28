@@ -2,20 +2,11 @@ import { useState } from 'react'
 import type { CommercialPath, Plan } from './config'
 import { marketing, money, contactLink } from './config'
 import { measureCommercial } from './measurement'
+import { BrandMark } from '../components/BrandMark'
 import './marketing.css'
 
-function Mark() {
-  return (
-    <span className="m-mark" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-      <i />
-    </span>
-  )
-}
 function Action({
-  children = 'Coordinar una demo',
+  children = 'Coordinar una presentación',
   plan = 'demo',
   placement = 'hero',
 }: {
@@ -50,12 +41,12 @@ const faq = [
     'Sí. Con tu cuenta de administración podés editar productos, categorías, precios, fotos y la apariencia del comercio.',
   ],
   [
-    '¿Los puntos ya se pueden canjear por premios?',
-    'Sí. Cada comercio configura su catálogo de premios y los clientes canjean puntos con comprobante QR verificable en barra. Otras funciones futuras del roadmap se anuncian sin fecha comprometida.',
+    '¿Cómo se canjean los puntos por premios?',
+    'Sí. Cada comercio configura su catálogo de premios y los clientes canjean puntos con un comprobante QR verificable por el personal. También pueden consultar sus logros y su historial.',
   ],
   [
-    '¿Cómo se contrata? ¿Hay prueba gratis?',
-    'Coordinamos una demostración y te acompañamos en la configuración. Antes de contratar confirmamos el alcance y los precios. La contratación se acuerda con el equipo; actualmente no ofrecemos una prueba gratuita.',
+    '¿Cómo se contrata?',
+    'Coordinamos una presentación y te acompañamos en la configuración. Antes de contratar confirmamos el alcance, la modalidad y los precios con nuestro equipo.',
   ],
   [
     '¿Puedo usarlo si estoy en otra ciudad?',
@@ -63,7 +54,7 @@ const faq = [
   ],
   [
     '¿Puedo sumar puntos más adelante?',
-    'Sí. Podés mantener tu carta y coordinar con el equipo la incorporación de puntos. Antes de sumar clientes externos, debemos completar la configuración necesaria para sus correos de acceso.',
+    'Sí. Podés mantener tu carta y coordinar con el equipo la activación de puntos, premios y las cuentas de tus clientes. La activación incluye la configuración del acceso por correo.',
   ],
 ]
 function Plans() {
@@ -128,7 +119,8 @@ function Plans() {
             <li>Puntos según el importe de cada consumo</li>
             <li>Operadores con acceso autorizado</li>
             <li>Código personal, saldo e historial para cada cliente</li>
-            <li>Reversión completa de consumos por administrador</li>
+            <li>Premios canjeables en barra y logros de fidelidad</li>
+            <li>Métricas comerciales y reversión de consumos por administrador</li>
           </ul>
           <Action plan="loyalty" placement="plan">
             Consultar por Carta + Fidelización
@@ -137,9 +129,8 @@ function Plans() {
             Ver cómo funcionan los puntos →
           </a>
           <p className="m-plan-note">
-            Premios y canjes todavía no disponibles. Antes de incorporar
-            clientes externos, debemos completar la configuración de sus correos
-            de acceso.
+            Personalizá las reglas de puntos y tu catálogo de premios. Coordinamos
+            con vos la configuración de las cuentas de tus clientes y el funcionamiento en barra.
           </p>
         </article>
       </div>
@@ -194,7 +185,7 @@ function ProductDemo() {
         <a
           className="m-demo-frame m-demo-link"
           href="/valhalla-space"
-          aria-label="Abrir carta digital de ejemplo de Valhalla Space"
+          aria-label="Abrir carta digital de Valhalla Space"
         >
         <img
           src="/marketing/valhalla-bebidas.webp"
@@ -216,20 +207,19 @@ function Home() {
       <section className="m-hero">
         <div className="m-hero-copy">
           <p className="m-kicker">CARTA DIGITAL + FIDELIZACIÓN</p>
-          <h1>Cartas digitales para comercios.</h1>
+          <h1>Tu carta digital QR. <span className="m-hero-benefit">Clientes que vuelven.</span></h1>
           <p>
-            Mostrá tus productos con fotos, precios y un QR propio. Administrá tu
-            carta fácilmente y sumá herramientas para fortalecer la relación con
-            tus clientes.
+            Actualizá productos y precios desde tu celular. Compartí tu carta con
+            un QR propio y recompensá a quienes eligen volver a tu comercio.
           </p>
           <div className="m-hero-actions">
             <Action />
-            <a className="m-quiet-link" href="#producto">
-              Ver una carta de ejemplo <span aria-hidden="true">↓</span>
+            <a className="m-quiet-link" href="/valhalla-space">
+              Ver una carta en vivo <span aria-hidden="true">↗</span>
             </a>
           </div>
           <p className="m-hero-note">
-            Demostración personalizada · Configuración guiada · Sin reemplazar
+            Atención personalizada · Configuración guiada · Sin reemplazar
             tu sistema de cobro
           </p>
         </div>
@@ -241,13 +231,13 @@ function Home() {
           <a
             className="m-phone m-phone-link"
             href="/valhalla-space"
-            aria-label="Abrir carta digital de ejemplo de Valhalla Space"
+            aria-label="Abrir carta digital de Valhalla Space"
           >
             <span className="m-phone-speaker" />
             <img
-              src="/marketing/valhalla-portada.webp"
-              width="360"
-              height="728"
+              src="/marketing/valhalla-portada.jpg"
+              width="660"
+              height="1467"
               fetchPriority="high"
               alt="Captura de la carta de Valhalla Space con su marca, cervezas, precios y puntos." />
             <span className="m-demo-pill" aria-hidden="true">Ver carta en vivo ↗</span>
@@ -282,9 +272,8 @@ function Home() {
             <span>01</span>
             <h3>Conocemos tu comercio</h3>
             <p>
-              Nos contás sobre tu negocio y sus necesidades. Te presentamos una
-              demostración personalizada para que conozcas las posibilidades de
-              la plataforma.
+              Nos contás sobre tu negocio y sus necesidades. Te mostramos
+              las herramientas que mejor se adaptan a tu forma de trabajar.
             </p>
           </li>
           <li>
@@ -321,8 +310,7 @@ function Home() {
           </a>
         ))}
         <p className="m-fine">
-          Enlace publicado con autorización. No implica testimonio ni condición
-          de cliente pago.
+          Cada comercio conserva su propia identidad, apariencia y enlace.
         </p>
       </section>
       <Faq />
@@ -336,7 +324,7 @@ function Home() {
         <p>
           Somos el equipo que desarrolla {marketing.brand}: cartas digitales y
           herramientas de fidelización para comercios. Te acompañamos desde la
-          demostración hasta la configuración de tu espacio, para que puedas
+          primera consulta hasta la configuración de tu espacio, para que puedas
           administrar tu carta con confianza.
         </p>
       </section>
@@ -378,9 +366,9 @@ function Closing() {
         <br />
         empieza con una charla.
       </h2>
-      <Action placement="footer">Coordinar una demostración</Action>
+      <Action placement="footer">Coordinar una presentación</Action>
       <p>
-        Coordinamos una demostración y respondemos tus consultas antes de contratar.
+        Conocé las herramientas de Cards y resolvé tus consultas antes de contratar.
       </p>
     </section>
   )
@@ -416,20 +404,20 @@ function Detail({ loyalty }: { loyalty: boolean }) {
             : 'Productos, fotos y precios bajo la identidad de tu comercio. Tus clientes abren el QR sin registrarse y vos actualizás el catálogo desde el celular.'}
         </p>
         <Action plan={loyalty ? 'loyalty' : 'menu'}>
-          Coordinar una demo de esta modalidad
+          Consultar por esta modalidad
         </Action>
       </section>
       {loyalty ? (
         <section className="m-section m-loyalty-explain">
-          <p className="m-kicker">UN EJEMPLO, SIN LETRA CHICA</p>
+          <p className="m-kicker">ASÍ SE SUMAN PUNTOS</p>
           <h2>
             ARS 6.500 de consumo.
-            <br />6 puntos registrados.
+            <br />65 puntos registrados.
           </h2>
           <p>
-            Ejemplo con una regla de 1 punto entero por cada ARS 1.000 de una
-            misma transacción. Los sobrantes de compras distintas no se
-            acumulan. La regla aplicable se acuerda al configurar el comercio.
+            Con una regla de 1 punto entero por cada ARS 100 de una misma
+            transacción. Los sobrantes de compras distintas no se acumulan.
+            Cada comercio configura su propia regla de acreditación.
           </p>
           <ol>
             <li>
@@ -445,9 +433,9 @@ function Detail({ loyalty }: { loyalty: boolean }) {
             </li>
           </ol>
           <p className="m-callout">
-            No incluye premios ni canjes, campañas automáticas ni pagos. La
-            preparación del correo del servicio debe completarse antes de
-            incorporar clientes externos.
+            Configurá premios, verificá los canjes por QR y consultá las métricas
+            de tu comercio. Cards no procesa pagos ni reemplaza tu sistema de caja.
+            La configuración del acceso de clientes se coordina durante el alta.
           </p>
         </section>
       ) : (
@@ -468,13 +456,13 @@ function Contact() {
     <section className="m-section m-contact">
       <p className="m-kicker">HABLEMOS DE TU COMERCIO</p>
       <h1>
-        Primero una demo.
+        Conocé Cards.
         <br />
         <em>Después decidís.</em>
       </h1>
       <p>
         Contanos el nombre de tu comercio, la localidad y si te interesa la
-        carta sola o también los puntos. Podemos coordinar una demostración
+        carta sola o también los puntos. Podemos coordinar una presentación
         remota.
       </p>
       <div className="m-contact-options">
@@ -547,8 +535,7 @@ function Contact() {
         </>
       ) : (
         <p>
-          Estamos preparando el canal comercial. Todavía no recibimos consultas
-          desde esta web.
+          El canal de contacto comercial no está disponible en este momento.
         </p>
       )}
       <div className="m-contact-next">
@@ -576,7 +563,7 @@ function Privacy() {
         WhatsApp, salís a un servicio de Meta: el mensaje se envía sólo cuando
         vos lo confirmás, bajo las condiciones de ese servicio. El equipo recibe
         los datos que decidas compartir para responder tu consulta y coordinar
-        una demo. Podés pedir que eliminemos esa conversación por el mismo
+        una presentación. Podés solicitar la eliminación de esa conversación por el mismo
         canal.
       </p>
       <h2>Medición</h2>
@@ -591,9 +578,10 @@ function Privacy() {
         Esta información describe la landing comercial. Las cuentas de la
         plataforma conservan su propia sesión al entrar y los accesos dependen
         de sus permisos. No uses el canal comercial para enviar contraseñas ni
-        datos personales de clientes. Antes de abrir el servicio a clientes
-        externos se completarán las condiciones y avisos aplicables al programa.
+        datos personales de clientes. Consultá con el equipo las condiciones y
+        los avisos específicos del programa antes de activar cuentas de clientes.
       </p>
+      <a className="m-text-link" href="/terms">Información de la cuenta y los puntos →</a>
       <a className="m-text-link" href="/contacto">
         Contactar al equipo →
       </a>
@@ -612,17 +600,18 @@ export function MarketingPage({ path = '/' }: { path?: CommercialPath }) {
           href="/"
           aria-label={`${marketing.brand}, inicio`}
         >
-          <Mark />
+          <BrandMark className="m-mark" />
           {marketing.brand}
         </a>
         <nav aria-label="Navegación comercial">
           <a href="/#producto">Producto</a>
           <a href="/#planes">Planes</a>
           <a href="/#preguntas">Preguntas</a>
-          <a className="m-account" href="/profile">
-            Mi comercio ↗
-          </a>
+          <a href="/contacto">Contacto</a>
         </nav>
+        <a className="m-account" href="/profile">
+            Mi comercio ↗
+        </a>
       </header>
       <main id="commercial-main">
         {path === '/' ? (
@@ -637,7 +626,7 @@ export function MarketingPage({ path = '/' }: { path?: CommercialPath }) {
       </main>
       <footer className="m-footer">
         <a className="m-brand" href="/">
-          <Mark />
+          <BrandMark className="m-mark" />
           {marketing.brand}
         </a>
         <p>Tu carta, siempre a mano.</p>
@@ -649,8 +638,7 @@ export function MarketingPage({ path = '/' }: { path?: CommercialPath }) {
           <a href="/profile">Ingresar a mi cuenta</a>
         </div>
         <small>
-          Contratación asistida · Precios en pesos argentinos · Sin canjes por
-          el momento.
+          Contratación asistida · Precios en pesos argentinos · Carta digital y fidelización.
         </small>
       </footer>
     </div>

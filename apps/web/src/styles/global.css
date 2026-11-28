@@ -8,7 +8,7 @@
 @font-face { font-family: 'Space Grotesk Variable'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2'); }
 
 * { box-sizing: border-box; }
-html { min-width: 320px; }
+html { min-width: 0; }
 body { margin: 0; background: radial-gradient(circle at 50% -20%, rgba(244, 201, 0, 0.07), transparent 32rem), var(--color-bg); color: var(--color-text); font-family: var(--font-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
@@ -26,6 +26,7 @@ h3 { font-size: 1rem; font-weight: 600; }
 .header-inner { max-width: var(--content-max); padding: var(--space-lg) var(--page-gutter); margin: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
 .brand-lockup { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
 .brand-logo { width: 2.75rem; height: 2.75rem; object-fit: cover; object-position: center 29%; border-radius: 0.35rem; flex-shrink: 0; }
+.brand-logo.platform-mark { object-fit: contain; border-radius: 0; }
 .brand-copy { display: flex; flex-direction: column; width: fit-content; line-height: 1; }
 .brand-copy > strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: 0.08em; }
 .brand-copy > small { font-size: 0.5rem; letter-spacing: 0.36em; margin-top: var(--space-sm); color: var(--color-primary); }
@@ -46,6 +47,8 @@ h3 { font-size: 1rem; font-weight: 600; }
 .site-footer { max-width: var(--content-max); margin: auto; padding: var(--space-lg) var(--page-gutter); display: flex; flex-wrap: wrap; gap: var(--space-md); justify-content: space-between; font-size: 0.65rem; color: var(--color-text-muted); }
 .app-shell .site-footer { padding-bottom: calc(var(--nav-height) + var(--space-xl) + env(safe-area-inset-bottom)); }
 .site-footer a, .text-link { min-height: var(--touch-min); display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+.site-footer .platform-attribution { gap: .4rem; }
+.platform-attribution img { flex: 0 0 auto; width: 18px; height: 18px; }
 .text-link { font-size: 0.8rem; }
 .outline-tag { display: inline-flex; width: fit-content; border: 1px solid var(--color-border); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); color: var(--color-text-muted); font-size: 0.65rem; }
 .points-tag { font-size: 0.65rem; color: var(--color-accent); background: var(--color-surface-elevated); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); white-space: nowrap; }

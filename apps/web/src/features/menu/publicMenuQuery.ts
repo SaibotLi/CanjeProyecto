@@ -1,5 +1,5 @@
-import type { QueryData, SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '../../../../../supabase/types/database.types'
+import type { QueryData } from '@supabase/supabase-js'
+import type { AppClient } from '../auth/authData'
 import {legacyBusinessSlug} from '../../config/platform'
 
 // Legacy adapter default only. Runtime always passes the route slug.
@@ -9,7 +9,7 @@ export const PUBLIC_MENU_SLUG = legacyBusinessSlug
  * Left embeddings retain an active business with an empty published menu.
  * Publication filters are mandatory even when the client holds an admin JWT.
  */
-export function publicMenuQuery(client: SupabaseClient<Database>, slug = PUBLIC_MENU_SLUG) {
+export function publicMenuQuery(client: AppClient, slug = PUBLIC_MENU_SLUG) {
   return client.from('businesses').select(`
     id, is_active,
     business_entitlements(loyalty_enabled),

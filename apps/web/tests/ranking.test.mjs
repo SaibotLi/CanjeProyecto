@@ -5,8 +5,11 @@ import {
   prizeForRank,
   rankMedal,
   readBusinessRanking,
+  preferredRankingPeriod,
   validRankingSettings,
 } from '../src/features/ranking/rankingModel.ts'
+import { closeRankingPeriod } from '../src/features/ranking/rankingData.ts'
+import { readFileSync } from 'node:fs'
 
 const businessId = 'a11a0000-0000-4000-8000-000000000001'
 
@@ -50,4 +53,49 @@ test('readBusinessRanking enforces business scoping and validates entries', () =
   assert.equal(payload.current?.entries[0].is_self, true)
   assert.equal(payload.current?.entries[1].label, 'M. G.')
   assert.throws(() => readBusinessRanking({ business_id: 'other', enabled: true, is_admin: false, settings: defaultRankingSettings }, businessId))
+})
+
+const adminPayload = {
+  business_id: businessId, enabled: true, is_admin: true, settings: defaultRankingSettings,
+  current: { period_kind: 'weekly', period_key: '2026-W48', period_label: 'Semana actual', entries: [], self_entry: null },
+  previous: { period_kind: 'weekly', period_key: '2026-W47', period_label: 'Semana anterior', entries: [], self_entry: null },
+  previous_awards: [], previous_closed: true, newly_awarded: 0,
+}
+
+test('Disabled period selects the other enabled period; both disabled remain explicit', () => {
+  assert.equal(preferredRankingPeriod({ ...defaultRankingSettings, monthly_enabled: false }, 'monthly'), 'weekly')
+  assert.equal(preferredRankingPeriod({ ...defaultRankingSettings, monthly_enabled: false, weekly_enabled: false }, 'monthly'), 'monthly')
+})
+
+test('Ranking rejects mismatched periods, invalid payout records and admin-only information for customers', () => {
+  assert.equal(readBusinessRanking(adminPayload, businessId, 'weekly').previous_closed, true)
+  assert.throws(() => readBusinessRanking(adminPayload, businessId, 'monthly'))
+  assert.throws(() => readBusinessRanking({ ...adminPayload, is_admin: false }, businessId, 'weekly'))
+  assert.throws(() => readBusinessRanking({ ...adminPayload, previous_awards: [{ rank: 4, points_awarded: '1', created_at: '2026-11-25T00:00:00Z' }] }, businessId, 'weekly'))
+  assert.throws(() => readBusinessRanking({ ...adminPayload, newly_awarded: 4 }, businessId, 'weekly'))
+})
+
+test('Closing requires the exact verified period; lost or invalid responses do not become success', async () => {
+  const calls = []
+  const client = { rpc(name, args) { calls.push([name, args]); return { abortSignal: async () => ({ data: adminPayload, error: null }) } } }
+  assert.equal((await closeRankingPeriod(client, businessId, 'weekly', '2026-W47')).previous_closed, true)
+  assert.deepEqual(calls, [['close_ranking_period', { business_id: businessId, period_kind: 'weekly', expected_period_key: '2026-W47' }]])
+  await assert.rejects(closeRankingPeriod(client, businessId, 'weekly', '2026-W46'), /verificar el cierre/)
+  const uncertain = { rpc: () => ({ abortSignal: async () => ({ data: null, error: { code: 'network' } }) }) }
+  await assert.rejects(closeRankingPeriod(uncertain, businessId, 'weekly', '2026-W47'), /Actualizá el ranking/)
+})
+
+test('Release migration keeps the payout ledger closed and period-bound', () => {
+  const sql = readFileSync(new URL('../../../supabase/migrations/20261128210000_ranking_release_gate.sql', import.meta.url), 'utf8')
+  assert.match(sql, /a\.period_kind = p_period and a\.period_key = prev_key/)
+  assert.match(sql, /primary key \(business_id, period_kind, period_key\)/i)
+  assert.match(sql, /alter table public\.ranking_period_closures enable row level security/i)
+  assert.match(sql, /revoke all on public\.ranking_period_closures from public, anon, authenticated, service_role/i)
+  assert.match(sql, /private\.reward_user\(\)/)
+  assert.match(sql, /private\.loyalty_operator\(p_business, true, true\)/)
+  assert.match(sql, /where business_id = p_business for update/)
+  assert.match(sql, /p_expected_key <> p_key/)
+  assert.match(sql, /if private\.ranking_period_closed\(p_business, p_period, p_key\)/)
+  assert.match(sql, /ranking_update_required/)
+  assert.doesNotMatch(sql, /grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
 })

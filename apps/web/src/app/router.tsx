@@ -1,66 +1,66 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { CustomerLayout } from '../layouts/CustomerLayout'
-import { AdminLayout } from '../layouts/AdminLayout'
 import { MenuPage } from '../pages/MenuPage'
-import { RewardsPage } from '../pages/RewardsPage'
-import { PointsPage } from '../pages/PointsPage'
-import { ProfilePage } from '../pages/ProfilePage'
-import { AdminPage } from '../pages/AdminPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { RouteErrorPage } from '../pages/RouteErrorPage'
 import { AuthRequired } from '../features/auth/AuthRequired'
 import { AuthPage } from '../pages/AuthPage'
 import { AuthCallbackPage } from '../pages/AuthCallbackPage'
 import { RecoveryPage } from '../pages/RecoveryPage'
-import { MfaPage } from '../pages/MfaPage'
 import { BusinessAdminRequired } from '../features/authority/BusinessAdminRequired'
-import { AdminCatalogPage } from '../pages/AdminCatalogPage'
 import { PlatformRequired } from '../features/authority/PlatformRequired'
-import { PlatformPage } from '../pages/PlatformPage'
-import { OperatorPage } from '../pages/OperatorPage'
 import {BusinessRoute} from '../features/business/BusinessRoute'
-import {BusinessSettingsPage} from '../pages/BusinessSettingsPage'
-import {BusinessSharePage} from '../pages/BusinessSharePage'
 import {PlatformHomePage} from '../pages/PlatformHomePage'
 import {LegacyRoute} from '../features/business/LegacyRoute'
+
+// Keep auth/authorization wrappers intact while loading the feature on demand.
+const loadProfile = async () => {
+  const { ProfilePage } = await import('../pages/ProfilePage')
+  return { Component: () => <AuthRequired><ProfilePage /></AuthRequired> }
+}
 
 export const router = createBrowserRouter([
   {
     element: <CustomerLayout />,
+    errorElement: <RouteErrorPage />,
+    hydrateFallbackElement: <p className="auth-status" role="status">Abriendo la sección…</p>,
     children: [
       { path: '/', element: <PlatformHomePage /> },
       { path: '/points', element: <LegacyRoute section="points" /> },
       { path: '/operar', element: <LegacyRoute section="operar" /> },
       { path: '/rewards', element: <LegacyRoute section="rewards" /> },
       { path: '/ranking', element: <LegacyRoute section="ranking" /> },
-      { path: '/profile', element: <AuthRequired><ProfilePage /></AuthRequired> },
+      { path: '/profile', lazy: loadProfile },
+      { path: '/terms', lazy: async () => ({ Component: (await import('../pages/AccountInformationPage')).AccountInformationPage }) },
       { path: '/login', element: <AuthPage key="login" mode="login" /> },
       { path: '/register', element: <AuthPage key="register" mode="register" /> },
       { path: '/auth/forgot-password', element: <AuthPage key="forgot" mode="forgot" /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },
       { path: '/auth/recovery', element: <RecoveryPage /> },
-      { path: '/auth/mfa', element: <AuthRequired><MfaPage /></AuthRequired> },
-      { path: '/platform', element: <AuthRequired><PlatformRequired><PlatformPage /></PlatformRequired></AuthRequired> },
+      { path: '/auth/mfa', lazy: async () => { const {MfaPage}=await import('../pages/MfaPage'); return {Component: () => <AuthRequired><MfaPage /></AuthRequired>} } },
+      { path: '/platform', lazy: async () => { const {PlatformPage}=await import('../pages/PlatformPage'); return {Component: () => <AuthRequired><PlatformRequired><PlatformPage /></PlatformRequired></AuthRequired>} } },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  ...['admin','admin/categories','admin/products','admin/settings','admin/share','admin/metrics'].map(section=>({path:`/${section}`,element:<LegacyRoute section={section}/>})),
-  {path:'/:businessSlug',element:<BusinessRoute/>,children:[
+  ...['admin','admin/categories','admin/products','admin/settings','admin/share','admin/metrics','admin/achievements'].map(section=>({path:`/${section}`,element:<LegacyRoute section={section}/>})),
+  {path:'/:businessSlug',element:<BusinessRoute/>,errorElement:<RouteErrorPage/>,hydrateFallbackElement:<p className="auth-status" role="status">Abriendo el comercio…</p>,children:[
     {element:<CustomerLayout/>,children:[
       {index:true,element:<MenuPage/>},
-      {path:'profile',element:<AuthRequired><ProfilePage/></AuthRequired>},
-      {path:'points',element:<PointsPage/>},
-      {path:'rewards',element:<RewardsPage/>},
+      {path:'profile',lazy:loadProfile},
+      {path:'points',lazy:async()=>({Component:(await import('../pages/PointsPage')).PointsPage})},
+      {path:'rewards',lazy:async()=>({Component:(await import('../pages/RewardsPage')).RewardsPage})},
       {path:'ranking',lazy:async()=>({Component:(await import('../pages/RankingPage')).RankingPage})},
-      {path:'operar',element:<AuthRequired><OperatorPage/></AuthRequired>},
+      {path:'operar',lazy:async()=>{const {OperatorPage}=await import('../pages/OperatorPage');return {Component:()=> <AuthRequired><OperatorPage/></AuthRequired>}}},
       {path:'*',element:<NotFoundPage/>},
     ]},
-    {path:'admin',element:<AuthRequired><BusinessAdminRequired><AdminLayout/></BusinessAdminRequired></AuthRequired>,children:[
-      {index:true,element:<AdminPage/>},
-      {path:'categories',element:<AdminCatalogPage key="categories" section="categories"/>},
-      {path:'products',element:<AdminCatalogPage key="items" section="items"/>},
-      {path:'settings',element:<BusinessSettingsPage/>},
+    {path:'admin',lazy:async()=>{const {AdminLayout}=await import('../layouts/AdminLayout');return {Component:()=> <AuthRequired><BusinessAdminRequired><AdminLayout/></BusinessAdminRequired></AuthRequired>}},children:[
+      {index:true,lazy:async()=>({Component:(await import('../pages/AdminPage')).AdminPage})},
+      {path:'categories',lazy:async()=>{const {AdminCatalogPage}=await import('../pages/AdminCatalogPage');return {Component:()=> <AdminCatalogPage key="categories" section="categories"/>}}},
+      {path:'products',lazy:async()=>{const {AdminCatalogPage}=await import('../pages/AdminCatalogPage');return {Component:()=> <AdminCatalogPage key="items" section="items"/>}}},
+      {path:'settings',lazy:async()=>({Component:(await import('../pages/BusinessSettingsPage')).BusinessSettingsPage})},
+      {path:'achievements',lazy:async()=>({Component:(await import('../features/achievements/AchievementSettingsPanel')).AchievementSettingsPage})},
       {path:'metrics',lazy:async()=>({Component:(await import('../pages/BusinessMetricsPage')).BusinessMetricsPage})},
-      {path:'share',element:<BusinessSharePage/>},
+      {path:'share',lazy:async()=>({Component:(await import('../pages/BusinessSharePage')).BusinessSharePage})},
     ]},
   ]},
 ])

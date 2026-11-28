@@ -71,16 +71,23 @@ test('Commercial pages SSR without Auth, Supabase, profile or browser storage', 
     'orientativo',
     'Valhalla Space',
     '/valhalla-space',
-    'Canjes',
-    'canjes',
-    'demostración',
+    'Premios canjeables',
+    'comprobante QR verificable',
+    'presentación',
+    'Cards',
+    'Ver una carta en vivo',
   ])
-    assert.ok(home.toLowerCase().includes(text.toLowerCase()))
+    assert.ok(home.toLowerCase().includes(text.toLowerCase()), `Missing commercial copy: ${text}`)
   assert.match(home, /Valhalla Space · Captura de su carta digital/i)
-  assert.match(home, /\/marketing\/valhalla-portada\.webp/)
+  assert.match(home, /\/marketing\/valhalla-portada\.jpg/)
   assert.match(home, /\/marketing\/valhalla-bebidas\.webp/)
   assert.doesNotMatch(home, /menu-real-local\.jpg/)
-  assert.match(home, /sin fecha comprometida/i)
+  assert.equal(marketing.brand, 'Cards')
+  assert.match(home, /href="\/valhalla-space"/)
+  assert.doesNotMatch(home, /Connected|CanjeProyecto|sin fecha comprometida|premios y canjes todavía no disponibles|sin canjes por el momento|no incluye premios ni canjes/i)
+  const loyalty = renderToStaticMarkup(React.createElement(MarketingPage, { path: '/planes/fidelizacion' }))
+  assert.match(loyalty, /65 puntos registrados/)
+  assert.doesNotMatch(loyalty, /sin fecha comprometida|no incluye premios ni canjes/i)
 })
 test('Prerendered output has unique metadata, real crawlable text and canonicals on every page', () => {
   const titles = new Set()
@@ -106,6 +113,8 @@ test('Prerendered output has unique metadata, real crawlable text and canonicals
   assert.equal(titles.size, commercialPaths.length)
   const app = read('../dist/app.html')
   assert.match(app, /noindex,follow/)
+  assert.match(app, /<title>Cards · Cartas digitales<\/title>/)
+  assert.equal(JSON.parse(read('../dist/manifest.webmanifest')).short_name, 'Cards')
   assert.doesNotMatch(app, /<h1|class="marketing"|rel="canonical"/)
   assert.match(read('../dist/sitemap.xml'), /planes\/carta-digital/)
   assert.doesNotMatch(
@@ -135,6 +144,23 @@ test('Vercel static routes and PWA fallback preserve tenant/Auth documents', () 
   const sw = read('../dist/sw.js')
   assert.match(sw, /createHandlerBoundToURL\("app\.html"\)/)
   assert.match(sw, /contacto\|privacidad/)
+})
+test('Vercel response policy protects framing and referrers without breaking the same-origin QR camera', () => {
+  const config=JSON.parse(read('../vercel.json'))
+  const all=Object.fromEntries(config.headers.find(r=>r.source==='/(.*)').headers.map(h=>[h.key,h.value]))
+  assert.equal(all['X-Content-Type-Options'],'nosniff')
+  assert.equal(all['X-Frame-Options'],'DENY')
+  assert.equal(all['Referrer-Policy'],'no-referrer')
+  assert.match(all['Permissions-Policy'],/camera=\(self\)/)
+  assert.match(all['Permissions-Policy'],/microphone=\(\)/)
+  assert.match(all['Content-Security-Policy'],/frame-ancestors 'none'/)
+  assert.match(all['Content-Security-Policy'],/object-src 'none'/)
+  assert.match(all['Content-Security-Policy'],/base-uri 'self'/)
+  assert.equal(all['Cache-Control'],undefined,'Do not set a blanket shared cache policy')
+  for(const path of ['/sw.js','/manifest.webmanifest','/app.html']) {
+    assert.match(config.headers.find(r=>r.source===path).headers[0].value,/no-cache.*must-revalidate/)
+  }
+  assert.equal(config.headers.find(r=>r.source==='/auth/:path*').headers[0].value,'private, no-store')
 })
 test('Measurement stays off by default; opt-in events use only approved nonpersonal dimensions', () => {
   const events = []

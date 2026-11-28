@@ -45,7 +45,7 @@ test('1-tap delivery for non-discount rewards sends null purchase_total and refe
   try {
     const res = await consumeVoucher(h.auth, business, {code: id, requestId: request, total: null, reference: null})
     assert.equal(res.status, 'used')
-    assert.deepEqual(calls[0].body, {business_id: business, voucher_id: id, request_id: request, purchase_total: null, reference: null})
+    assert.deepEqual(calls[0].body, {business_id: business, voucher_id: id, request_id: request})
   } finally { await h.client.auth.dispose() }
 })
 

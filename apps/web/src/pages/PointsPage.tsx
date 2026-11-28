@@ -14,6 +14,8 @@ import {useBusiness} from '../features/business/businessContext'
 import {LoyaltyHistory} from '../features/loyalty/LoyaltyHistory'
 import {AuthRequired} from '../features/auth/AuthRequired'
 import {businessPath} from '../features/business/businessRoutes'
+import '../features/loyalty/loyalty.css'
+import '../features/loyalty/reward-scanner.css'
 
 export function PointsPage() {
   const auth = useAuth()
@@ -75,6 +77,7 @@ function OwnPoints({userId}: {userId: string}) {
   }), [client, userId, business.loyaltyEnabled])
 
   const details = useLoyaltyRead(load, auth.revision)
+  const history = useHistory(client, business.id, true, auth.revision + balanceTick)
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
 
@@ -121,7 +124,7 @@ function OwnPoints({userId}: {userId: string}) {
   }, [purchaseParam, handleClaimQr, setParams])
 
   return (
-    <div className="loyalty-workspace">
+    <div className="loyalty-workspace points-workspace">
       <PageHeading
         eyebrow={business.name}
         title="Mis puntos"
@@ -149,11 +152,15 @@ function OwnPoints({userId}: {userId: string}) {
         </section>
       )}
 
+      <PointBalance result={history} businessName={business.name} />
+
+      <div className="points-actions-heading"><h2>Sumá puntos</h2><a className="text-link" href="#point-movements">Ver movimientos</a></div>
+
       {business.loyaltyEnabled && (
         <section className="customer-code-card purchase-scan-card" aria-labelledby="scan-purchase-title">
-          <span className="eyebrow">SUMAR PUNTOS RÁPIDO</span>
-          <h2 id="scan-purchase-title">¿Te muestran un QR en la barra?</h2>
-          <p className="muted">Escaneá el QR que te muestra el personal después de pagar para acreditar tus puntos al instante.</p>
+          <span className="eyebrow">DESPUÉS DE PAGAR</span>
+          <h2 id="scan-purchase-title">Escaneá el QR de compra</h2>
+          <p className="muted">Si el personal te muestra un QR, escanealo para confirmar tus puntos.</p>
           <RewardScanner
             label={claimBusy ? 'Acreditando puntos…' : 'Escanear QR de compra'}
             disabled={claimBusy}
@@ -163,35 +170,31 @@ function OwnPoints({userId}: {userId: string}) {
         </section>
       )}
 
-      <PointBalance key={business.id} businessId={business.id} businessName={business.name} refreshKey={balanceTick} />
-
       {business.loyaltyEnabled && details.data?.code && (
-        <section className="customer-code-card">
-          <span className="eyebrow">TU CÓDIGO PERSONAL</span>
+        <section className="customer-code-card personal-code-card" aria-labelledby="personal-code-title">
+          <h2 id="personal-code-title">Mostrá tu QR personal</h2>
           <CustomerQr code={details.data.code} />
           <p className="customer-code">{readableCode(details.data.code)}</p>
           <button type="button" className="button-secondary" onClick={() => { void copy() }}>
             {copied ? 'Código copiado' : 'Copiar código'}
           </button>
           {copyError && <p role="alert">No pudimos copiarlo. Podés seleccionar el código y copiarlo manualmente.</p>}
-          <p className="muted">También podés mostrarle este QR personal al personal para que acredite tu consumo.</p>
         </section>
       )}
+      <PointMovements result={history} />
     </div>
   )
 }
 
-function PointBalance({businessId, businessName, refreshKey}: {businessId: string; businessName: string; refreshKey: number}) {
-  const auth = useAuth()
+function PointBalance({result, businessName}: {result: ReturnType<typeof useHistory>; businessName: string}) {
   const {business} = useBusiness()
-  const result = useHistory(auth.store.getClient(), businessId, true, auth.revision + refreshKey)
   return (
     <>
       <section className="balance-card balance-rewards-card">
         <div>
-          <p className="eyebrow">SALDO REAL · {businessName}</p>
-          <p className="balance-number">
-            <PointsBadge large>{result.data ? formatPoints(result.data.balance!) : '—'} PTS</PointsBadge>
+          <p className="eyebrow">SALDO DISPONIBLE · {businessName}</p>
+          <p className="balance-number" aria-live="polite">
+            {result.data?.balance != null ? <><strong>{formatPoints(result.data.balance)}</strong><span className="balance-unit">PTS</span></> : <span className="balance-unavailable">{result.busy ? 'Consultando…' : 'Sin lectura'}</span>}
           </p>
         </div>
         <button type="button" className="button-secondary" disabled={result.busy} onClick={() => { void result.refresh() }}>
@@ -199,20 +202,25 @@ function PointBalance({businessId, businessName, refreshKey}: {businessId: strin
         </button>
         <div className="balance-rewards-footer">
           <Link className="button-primary" to={businessPath(business.slug, 'rewards')}>
-            Usar mis puntos · ver recompensas
+            Ver premios y canjear
           </Link>
         </div>
       </section>
       {result.error && (
-        <AuthStatus error message="No pudimos actualizar el saldo. La última lectura sigue visible; reintentá al recuperar la conexión." />
+        <AuthStatus error message={result.data ? 'No pudimos actualizar el saldo. La última lectura sigue visible; reintentá al recuperar la conexión.' : 'No pudimos consultar tu saldo. Reintentá al recuperar la conexión.'} />
       )}
+    </>
+  )
+}
+
+function PointMovements({result}: {result: ReturnType<typeof useHistory>}) {
+  return <section id="point-movements" className="point-movements">
       <div className="section-heading"><h2>Mis movimientos</h2></div>
       {result.busy && !result.data
         ? <AuthStatus message="Cargando movimientos…" />
         : result.data && <LoyaltyHistory entries={result.entries} more={result.more} />}
       <p className="context-note">
-        El saldo disponible incluye tus compras confirmadas y logros reclamados, menos los puntos canjeados en recompensas.
+        El saldo disponible incluye los puntos de compras confirmadas, logros reclamados y premios de ranking, menos los puntos canjeados y los ajustes correspondientes.
       </p>
-    </>
-  )
+    </section>
 }

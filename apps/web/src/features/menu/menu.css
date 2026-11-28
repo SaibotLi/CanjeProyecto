@@ -80,3 +80,20 @@
 @media (prefers-reduced-motion: reduce) { .menu-category-link, .drink-item { transition: none; } }
 .menu-review { display: flex; justify-content: center; padding: 1.5rem 1rem 2rem; text-align: center; }
 .menu-review a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* Compact mobile menu: preserve artwork and make horizontal overflow visible. */
+.menu-category-track[data-scroll-end='true'] { mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), transparent 100%); }
+.menu-category-track[data-scroll-start='true'] { mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 100%); }
+.menu-category-track[data-scroll-start='true'][data-scroll-end='true'] { mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%); }
+.menu-category-track:focus-within { mask-image: none; }
+@media (max-width: 767px) {
+  .menu-app .header-inner { min-height: 3.75rem; padding-block: .6rem; }
+  .menu-app .brand-copy > strong { font-size: clamp(1.05rem, 4vw, 1.35rem); letter-spacing: .015em; line-height: 1.1; overflow-wrap: anywhere; }
+  .menu-app .brand-copy > small { font-size: .65rem; line-height: 1.3; }
+  .menu-app .drink-featured .drink-media { aspect-ratio: 2.1 / 1; min-height: 0; max-height: 11.5rem; }
+  .menu-app .drink-featured .drink-content { padding: .85rem 1rem; }
+  .menu-app .drink-featured h3 { font-size: 1.3rem; font-weight: 600; }
+  .menu-app .drink-featured .drink-media-cutout .drink-image { padding: .5rem .75rem 2.2rem; }
+  .menu-app .drink-section { padding-top: 1.15rem; }
+  .menu-app .menu-points-onboarding { padding: .75rem; margin-top: .85rem; }
+}

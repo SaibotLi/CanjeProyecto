@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthRequired } from '../features/auth/AuthRequired'
 import { useAuth } from '../features/auth/authContext'
@@ -8,9 +8,11 @@ import { PointsBadge } from '../components/PointsBadge'
 import { useBusiness } from '../features/business/businessContext'
 import { businessPath } from '../features/business/businessRoutes'
 import { formatPoints } from '../features/loyalty/loyaltyData'
-import { awardRankingWinners, readBusinessRanking } from '../features/ranking/rankingData'
+import { closeRankingPeriod, readBusinessRanking } from '../features/ranking/rankingData'
 import {
   prizeForRank,
+  preferredRankingPeriod,
+  rankingPeriodEnabled,
   rankMedal,
   type BusinessRankingPayload,
   type RankingPeriodKind,
@@ -42,64 +44,81 @@ function RankingBoard() {
   const { business } = useBusiness()
   const [period, setPeriod] = useState<RankingPeriodKind>('monthly')
   const [reloadTick, setReloadTick] = useState(0)
-  const [data, setData] = useState<BusinessRankingPayload | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [result, setResult] = useState<{ key: string; data?: BusinessRankingPayload; error?: string } | null>(null)
+  const requestKey = `${period}:${auth.revision}:${reloadTick}`
+  const data = result?.key === requestKey ? result.data : undefined
+  const error = result?.key === requestKey ? result.error : undefined
+  const loading = result?.key !== requestKey
   const [awardBusy, setAwardBusy] = useState(false)
   const [awardMessage, setAwardMessage] = useState('')
+  const [awardError, setAwardError] = useState(false)
+  const [confirmationKey, setConfirmationKey] = useState('')
+  const awardLock = useRef(false)
 
   useEffect(() => {
     let active = true
     void readBusinessRanking(client, business.id, period)
       .then(next => {
         if (!active) return
-        setData(next)
-        setError('')
-        setLoading(false)
+        const preferred = preferredRankingPeriod(next.settings, period)
+        if ((next.enabled || next.is_admin) && preferred !== period) {
+          setPeriod(preferred)
+          return
+        }
+        setResult({ key: requestKey, data: next })
       })
       .catch(cause => {
         if (!active) return
-        setError(cause instanceof Error ? cause.message : 'No pudimos cargar el ranking.')
-        setLoading(false)
+        setResult({ key: requestKey, error: cause instanceof Error ? cause.message : 'No pudimos cargar el ranking.' })
       })
     return () => { active = false }
-  }, [client, business.id, period, auth.revision, reloadTick])
+  }, [client, business.id, period, requestKey])
 
   const switchPeriod = (next: RankingPeriodKind) => {
-    if (next === period) return
-    setLoading(true)
-    setError('')
+    if (next === period || awardLock.current) return
     setAwardMessage('')
+    setConfirmationKey('')
     setPeriod(next)
   }
 
   const retryLoad = () => {
-    setLoading(true)
-    setError('')
+    setConfirmationKey('')
     setReloadTick(t => t + 1)
   }
 
   async function handleAwardPrevious() {
-    if (awardBusy) return
+    const previousKey = data?.previous?.period_key
+    if (awardLock.current || !data?.is_admin || !data.enabled || data.previous_closed !== false || !previousKey || !rankingPeriodEnabled(data.settings, period)) return
+    if (confirmationKey !== `${requestKey}:${previousKey}`) {
+      setConfirmationKey(`${requestKey}:${previousKey}`)
+      return
+    }
+    awardLock.current = true
     setAwardBusy(true)
     setAwardMessage('')
+    setAwardError(false)
     try {
-      const updated = await awardRankingWinners(client, business.id, period)
-      setData(updated)
+      const updated = await closeRankingPeriod(client, business.id, period, previousKey)
+      setResult(previous => previous?.key === requestKey ? { key: requestKey, data: updated } : previous)
       const count = updated.newly_awarded ?? 0
       setAwardMessage(
         count > 0
           ? `Se acreditaron premios a ${count} ${count === 1 ? 'ganador' : 'ganadores'} del cierre.`
-          : 'Los premios disponibles de este cierre ya estaban acreditados.',
+          : 'El período está cerrado. No se acreditaron premios adicionales.',
       )
     } catch (cause) {
-      setAwardMessage(cause instanceof Error ? cause.message : 'No pudimos acreditar los premios.')
+      setAwardError(true)
+      setAwardMessage(cause instanceof Error ? cause.message : 'No pudimos confirmar el cierre.')
+      // A lost response may have committed. Read the real closure before retrying.
+      setReloadTick(t => t + 1)
     } finally {
+      awardLock.current = false
+      setConfirmationKey('')
       setAwardBusy(false)
     }
   }
 
-  if (loading && !data) {
+  if (loading) {
     return (
       <div className="ranking-workspace">
         <PageHeading eyebrow={business.name} title="Ranking de puntos" description="Cargando tabla de posiciones…" />
@@ -108,7 +127,7 @@ function RankingBoard() {
     )
   }
 
-  if (error && !data) {
+  if (error) {
     return (
       <section className="auth-panel">
         <AuthStatus error message={error} />
@@ -133,6 +152,15 @@ function RankingBoard() {
   const top1 = prizeForRank(settings, period, 1)
   const top2 = prizeForRank(settings, period, 2)
   const top3 = prizeForRank(settings, period, 3)
+  const confirmationPending = confirmationKey === `${requestKey}:${data.previous?.period_key}`
+
+  if (!rankingPeriodEnabled(settings, period)) {
+    return <section className="auth-panel">
+      <h1>Ranking sin períodos activos</h1>
+      <p className="muted">El comercio todavía no habilitó un ranking semanal o mensual.</p>
+      <Link className="button-primary" to={businessPath(business.slug, data.is_admin ? 'admin/settings' : 'points')}>{data.is_admin ? 'Configurar ranking' : 'Volver a mis puntos'}</Link>
+    </section>
+  }
 
   return (
     <div className="ranking-workspace">
@@ -151,6 +179,7 @@ function RankingBoard() {
           <button
             type="button"
             role="tab"
+            disabled={awardBusy}
             aria-selected={period === 'monthly'}
             className={`ranking-tab${period === 'monthly' ? ' is-active' : ''}`}
             onClick={() => switchPeriod('monthly')}
@@ -162,6 +191,7 @@ function RankingBoard() {
           <button
             type="button"
             role="tab"
+            disabled={awardBusy}
             aria-selected={period === 'weekly'}
             className={`ranking-tab${period === 'weekly' ? ' is-active' : ''}`}
             onClick={() => switchPeriod('weekly')}
@@ -190,7 +220,7 @@ function RankingBoard() {
           <PointsBadge>{formatPoints(snap.self_entry.points)} PTS</PointsBadge>
         </div>
       ) : (
-        <p className="muted">Todavía no sumaste puntos en este período. ¡Cada compra en barra te hace subir!</p>
+        <p className="muted">Todavía no registrás puntos por compras confirmadas en este período.</p>
       )}
 
       {snap && snap.entries.length > 0 ? (
@@ -229,7 +259,7 @@ function RankingBoard() {
         </ol>
       ) : (
         <section className="admin-card">
-          <p className="muted">Aún no hay consumos registrados en este período. ¡Podés estrenar el #1!</p>
+          <p className="muted">Aún no hay consumos registrados en este período.</p>
         </section>
       )}
 
@@ -241,7 +271,18 @@ function RankingBoard() {
       {data.is_admin && data.previous && (
         <section className="ranking-admin-closure">
           <h2>Administración · Cierre anterior ({data.previous.period_label})</h2>
-          {data.previous.entries.length === 0 ? (
+          {data.previous_closed === true ? (
+            <>
+              <AuthStatus message="Cierre definitivo. Los premios acreditados se conservan en el historial, incluso si hay ajustes posteriores." />
+              {data.previous_awards?.length ? <ul className="ranking-list" aria-label="Premios acreditados del cierre">
+                {data.previous_awards.map(award => <li key={award.rank} className="ranking-row">
+                  <span className="ranking-rank-badge">{rankMedal(award.rank)}</span>
+                  <span>Premio acreditado · Puesto {award.rank}</span>
+                  <PointsBadge>+{formatPoints(award.points_awarded)} PTS</PointsBadge>
+                </li>)}
+              </ul> : <p className="muted">No se emitieron puntos por este cierre.</p>}
+            </>
+          ) : data.previous.entries.length === 0 ? (
             <p className="muted">No hubo consumos en el período anterior cerrado.</p>
           ) : (
             <>
@@ -268,15 +309,17 @@ function RankingBoard() {
                 <button
                   type="button"
                   className="button-primary"
-                  disabled={awardBusy}
+                  disabled={awardBusy || !data.enabled || data.previous_closed !== false}
                   onClick={() => { void handleAwardPrevious() }}
                 >
-                  {awardBusy ? 'Acreditando…' : 'Entregar premios del cierre anterior'}
+                  {awardBusy ? 'Confirmando…' : confirmationPending ? `Confirmar cierre ${data.previous.period_key}` : 'Revisar cierre y acreditar premios'}
                 </button>
+                {confirmationPending && <><p className="muted">El cierre usa las compras válidas al confirmar. Los premios no pueden volver a emitirse ni modificarse; tu propia posición no recibe puntos.</p><button type="button" className="button-secondary" disabled={awardBusy} onClick={() => setConfirmationKey('')}>Cancelar</button></>}
+                {data.previous_closed === undefined && <p className="muted">La acreditación del cierre estará disponible después de actualizar el servidor.</p>}
               </div>
             </>
           )}
-          {awardMessage && <AuthStatus message={awardMessage} />}
+          {awardMessage && <AuthStatus error={awardError} message={awardMessage} />}
         </section>
       )}
     </div>

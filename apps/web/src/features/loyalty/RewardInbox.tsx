@@ -1,10 +1,12 @@
-import {useCallback,useEffect,useState} from 'react'
+import {useCallback,useEffect,useRef,useState} from 'react'
 import {useAuth} from '../auth/authContext'
 import {useBusiness} from '../business/businessContext'
 import {useLoyaltyRead} from './useLoyaltyRead'
 import {readRewardInbox,rewardTypeLabels,type InboxVoucher} from './rewardData'
 import {formatPaid,formatPoints,readableCode} from './loyaltyData'
 import {PointsBadge} from '../../components/PointsBadge'
+import {listenForVisibleRefresh} from '../../lib/visibleRefresh'
+import {inboxAutoRefreshPaused} from './inboxRefresh'
 
 type Props = {
   disabled: boolean
@@ -21,27 +23,41 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
     if (disabled) throw Error('Paused')
     return readRewardInbox(auth.store, business.id)
   }, [auth.store, business.id, disabled])
-  const result = useLoyaltyRead(load, auth.revision + revision)
+  const result = useLoyaltyRead(load, auth.revision + revision, false)
   const {busy: refreshing, refresh} = result
-  useEffect(() => {
-    if (disabled) return
-    const timer = setInterval(() => {
-      if (!refreshing && document.visibilityState === 'visible') void refresh()
-    }, 15000)
-    return () => clearInterval(timer)
-  }, [disabled, refreshing, refresh])
-
   const [pages, setPages] = useState<{source: typeof result.data; rows: InboxVoucher[]; hasMore: boolean} | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const [confirmId, setConfirmId] = useState<string | null>(null)
+  const pageInFlight = useRef(false)
 
   const extra = pages?.source === result.data ? pages : null
   const rows = [...(result.data?.vouchers ?? []), ...(extra?.rows ?? [])]
   const more = extra?.hasMore ?? result.data?.has_more
+  const autoPaused = inboxAutoRefreshPaused(!!extra, busy, rows.some(v => v.id === confirmId))
+  useEffect(() => {
+    if (disabled || refreshing || autoPaused) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const update = () => {
+      clearTimeout(timer)
+      if (!pageInFlight.current && document.visibilityState === 'visible') void refresh()
+    }
+    const schedule = () => {
+      clearTimeout(timer)
+      if (document.visibilityState === 'visible') timer = setTimeout(update, 15000)
+    }
+    schedule()
+    const unlisten = listenForVisibleRefresh(update)
+    document.addEventListener('visibilitychange', schedule)
+    return () => {
+      clearTimeout(timer); unlisten()
+      document.removeEventListener('visibilitychange', schedule)
+    }
+  }, [disabled, refreshing, autoPaused, refresh])
 
   async function next() {
-    if (busy || !rows.length) return
+    if (disabled || refreshing || pageInFlight.current || !rows.length) return
+    pageInFlight.current = true
     setBusy(true)
     setError(false)
     const source = result.data
@@ -55,6 +71,7 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
     } catch {
       setError(true)
     } finally {
+      pageInFlight.current = false
       setBusy(false)
     }
   }
@@ -69,7 +86,7 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
         </span>
         <div>
           <h3 id="reward-inbox-title">Bandeja de premios pendientes</h3>
-          <p className="muted">Cuando un cliente canjea un premio aparece acá al instante. Entregalo en un toque.</p>
+          <p className="muted">Cuando un cliente canjea un premio aparece automáticamente acá. Entregalo en un toque.</p>
         </div>
       </div>
 
@@ -171,12 +188,12 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
       )}
 
       <footer className="reward-inbox-footer">
-        <span>Actualización automática cada 15 s</span>
+        <span>{autoPaused ? 'Actualización pausada mientras revisás comprobantes' : 'Actualización automática cada 15 s'}</span>
         <button
           type="button"
           className="button-secondary"
           disabled={disabled || result.busy || busy}
-          onClick={() => void result.refresh()}
+          onClick={() => { setConfirmId(null); setPages(null); setError(false); void result.refresh() }}
         >
           {result.busy ? 'Actualizando…' : 'Actualizar bandeja'}
         </button>

@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createClient} from '@supabase/supabase-js'
 import {applyAmountDelta, centsToInput, pickQuickMenuItems, safeCents} from '../src/features/loyalty/quickBarModel.ts'
-import {claimPurchaseQr, createPurchaseClaimQr, parsePurchaseQr, purchaseClaimUrl} from '../src/features/loyalty/purchaseQr.ts'
+import {claimPurchaseQr, createPurchaseClaimQr, getPurchaseClaimStatus, parsePurchaseQr, purchaseClaimUrl, purchaseQrPresentation} from '../src/features/loyalty/purchaseQr.ts'
+import {createSerialVisiblePoll} from '../src/lib/serialVisiblePoll.ts'
+import {inboxAutoRefreshPaused} from '../src/features/loyalty/inboxRefresh.ts'
 
 const business = 'a11a0000-0000-4000-8000-000000000001'
 const tokenId = '44444444-4444-4444-8444-444444444444'
@@ -65,9 +67,70 @@ test('create and claim purchase QR invoke exact RPCs and verify returned receipt
   try {
     const token = await createPurchaseClaimQr(h.auth, business, '12500', reqId)
     assert.equal(token.points_preview, '125')
-    assert.deepEqual(calls[0].body, {business_id: business, paid_amount: '12500.00', request_id: reqId, reference: null})
+    assert.deepEqual(calls[0].body, {business_id: business, paid_amount: '12500.00', request_id: reqId})
     const tx = await claimPurchaseQr(h.auth, business, tokenId)
     assert.equal(tx.points_delta, '125')
     assert.deepEqual(calls[1].body, {business_id: business, token_id: tokenId})
   } finally { await h.client.auth.dispose() }
+})
+
+test('device deadline never implies an unclaimed purchase; only server-confirmed terminal state allows leaving',()=>{
+  const expiry='2026-11-28T14:01:30Z', boundary=Date.parse(expiry)
+  const base={expires_at:expiry,status:'pending'}
+  assert.deepEqual(purchaseQrPresentation(base,boundary-1000),{remainingSec:1,showCode:true,confirmingExpiry:false,canLeave:false})
+  assert.deepEqual(purchaseQrPresentation(base,boundary+1000),{remainingSec:0,showCode:false,confirmingExpiry:true,canLeave:false})
+  assert.equal(purchaseQrPresentation({...base,status:'expired'},boundary+1000).canLeave,false,'Expiry snapshot requires closing on the server')
+  for(const status of ['claimed','cancelled']) {
+    const state=purchaseQrPresentation({...base,status},boundary+1000)
+    assert.equal(state.canLeave,true)
+    assert.equal(state.confirmingExpiry,false)
+    assert.equal(state.showCode,false)
+  }
+})
+
+test('inbox auto-refresh preserves paginated results and a pending delivery confirmation',()=>{
+  assert.equal(inboxAutoRefreshPaused(false,false,false),false)
+  assert.equal(inboxAutoRefreshPaused(true,false,false),true)
+  assert.equal(inboxAutoRefreshPaused(false,true,false),true)
+  assert.equal(inboxAutoRefreshPaused(false,false,true),true)
+})
+
+test('serial visible polling coalesces immediate reads, backs off on failures and discards aborted results', async()=>{
+  let visible=true, reads=0, pending, lastSignal
+  const timers=new Map(), published=[], failures=[]
+  const poll=createSerialVisiblePoll({
+    read:signal=>{reads++;lastSignal=signal;return new Promise((resolve,reject)=>{pending={resolve,reject}})},
+    publish:value=>published.push(value),fail:error=>failures.push(error),
+    isVisible:()=>visible,interval:2500,maxInterval:10000,
+    schedule:(callback,ms)=>{const key=Symbol();timers.set(key,{callback,ms});return ()=>timers.delete(key)},
+  })
+  const flush=async()=>{await Promise.resolve();await Promise.resolve()}
+  const next=(ms)=>{assert.equal(timers.size,1);const [key,timer]=[...timers][0];assert.equal(timer.ms,ms);timers.delete(key);timer.callback()}
+  poll.request();poll.request();poll.request()
+  assert.equal(reads,1,'Never overlap network reads')
+  pending.resolve('pending');await flush();next(0)
+  assert.equal(reads,2,'Multiple immediate requests collapse into one follow-up')
+  pending.reject(Error('offline'));await flush();next(5000)
+  assert.equal(failures.length,1)
+  pending.reject(Error('offline again'));await flush()
+  assert.equal([...timers.values()][0].ms,10000)
+  visible=false;poll.visibilityChanged();assert.equal(timers.size,0)
+  poll.request();assert.equal(reads,3)
+  visible=true;poll.visibilityChanged();assert.equal(reads,4)
+  pending.resolve('claimed');await flush();assert.equal([...timers.values()][0].ms,2500)
+  assert.deepEqual(published,['pending','claimed'])
+  next(2500);poll.stop();assert.equal(lastSignal.aborted,true)
+  pending.resolve('late');await flush()
+  assert.deepEqual(published,['pending','claimed']);assert.equal(timers.size,0)
+})
+
+test('purchase QR status RPC verifies token identity even within the same commerce', async()=>{
+  const h=harness(async()=>json({
+    id:reqId,business_id:business,paid_amount:'1000.00',currency_per_point:'100.00',
+    points_preview:'10',reference:null,request_id:reqId,created_at:'2026-11-28T14:00:00Z',
+    expires_at:'2026-11-28T14:01:30Z',status:'pending',claimed_at:null,
+    claimed_customer_name:null,claimed_customer_code:null,
+  }))
+  try {await assert.rejects(getPurchaseClaimStatus(h.auth,business,tokenId),/estado de este QR/)}
+  finally {await h.client.auth.dispose()}
 })

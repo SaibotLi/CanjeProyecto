@@ -8,6 +8,7 @@ import {isBusinessSlug} from './businessRoutes'
 import {cardPaletteStyle,type CardPalette} from './cardPalettes'
 import {isThemeFont,isThemeTextTone,type BusinessThemeValues} from './themeCatalog'
 import './business.css'
+import {listenForVisibleRefresh} from '../../lib/visibleRefresh'
 
 export function BusinessRoute(){const {businessSlug=''}=useParams();return <BusinessBoundary key={businessSlug} slug={businessSlug}><Outlet/></BusinessBoundary>}
 function BusinessBoundary({slug,children}:{slug:string;children:ReactNode}){
@@ -17,7 +18,7 @@ function BusinessBoundary({slug,children}:{slug:string;children:ReactNode}){
   const reload=useCallback(()=>setVersion(v=>v+1),[])
   const confirmCardPalette=useCallback((palette:CardPalette)=>{setState(s=>({...s,business:s.business?{...s.business,presentation:{...s.business.presentation,card_palette:palette}}:null}));reload()},[reload])
   const confirmTheme=useCallback((theme:BusinessThemeValues)=>{setState(s=>({...s,business:s.business?{...s.business,presentation:{...s.business.presentation,...theme}}:null}));reload()},[reload])
-  useEffect(()=>{const refresh=()=>{if(document.visibilityState==='visible')reload()};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}},[reload])
+  useEffect(()=>listenForVisibleRefresh(reload),[reload])
   useEffect(()=>{
     if(auth.initializing)return
     const controller=new AbortController()

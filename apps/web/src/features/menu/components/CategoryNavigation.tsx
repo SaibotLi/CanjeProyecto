@@ -6,6 +6,19 @@ export function CategoryNavigation({ categories, activeSlug, onSelect, navRef }:
   const listRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const container = listRef.current
+    if (!container) return
+    const update = () => {
+      container.dataset.scrollStart = String(container.scrollLeft > 2)
+      container.dataset.scrollEnd = String(container.scrollWidth - container.clientWidth - container.scrollLeft > 2)
+    }
+    update()
+    container.addEventListener('scroll', update, {passive: true})
+    const observer = new ResizeObserver(update)
+    observer.observe(container)
+    return () => {observer.disconnect(); container.removeEventListener('scroll', update)}
+  }, [categories])
+  useEffect(() => {
+    const container = listRef.current
     const selected = container?.querySelector<HTMLElement>('[aria-current="location"]')
     if (!container || !selected) return
     // Desplazar solo el carril horizontal; no mover la página al cambiar la categoría.

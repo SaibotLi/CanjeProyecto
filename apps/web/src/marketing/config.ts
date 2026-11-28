@@ -38,8 +38,8 @@ export function contactLink(
       ? 'Carta Digital'
       : plan === 'loyalty'
         ? 'Carta + Fidelización'
-        : 'una demostración'
-  const message = `Hola, me interesa ${topic}. Mi comercio es ____, de ____. ¿Podemos coordinar una demo?`
+        : 'conocer Cards'
+  const message = `Hola, me interesa ${topic}. Mi comercio es ____, de ____. ¿Podemos coordinar una presentación?`
   if (/^[1-9][0-9]{7,14}$/.test(config.whatsapp))
     return `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`
   if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(config.email))
@@ -53,7 +53,7 @@ export function pageMetadata(path: CommercialPath) {
   const data = {
     '/': [
       'Carta digital QR y puntos para tu comercio',
-      'Actualizá productos y precios desde el celular. Carta con QR y puntos por consumos como opción. Conocé las modalidades y coordiná una demo.',
+      'Actualizá productos y precios desde el celular. Carta con QR, puntos, premios y logros para tu comercio. Conocé Cards y coordiná una presentación.',
     ],
     '/planes/carta-digital': [
       'Carta digital QR para bares y cafeterías',
@@ -61,11 +61,11 @@ export function pageMetadata(path: CommercialPath) {
     ],
     '/planes/fidelizacion': [
       'Puntos por consumos para tu comercio',
-      'Sumá puntos por consumos a tu carta digital: operadores autorizados, código de cliente, saldo e historial. Sin integrar tu caja. Canjes aún no disponibles.',
+      'Sumá puntos por consumos, premios canjeables, logros y métricas a tu carta digital. Operadores autorizados, comprobantes QR e historial sin integrar tu caja.',
     ],
     '/contacto': [
-      'Coordiná una demostración',
-      'Contanos qué comercio tenés y de qué localidad sos. Conocé la carta digital y la modalidad con puntos en una demostración remota.',
+      'Coordiná una presentación',
+      'Contanos qué comercio tenés y de qué localidad sos. Conocé la carta digital y la modalidad con fidelización en una presentación personalizada.',
     ],
     '/privacidad': [
       'Privacidad de la web comercial',

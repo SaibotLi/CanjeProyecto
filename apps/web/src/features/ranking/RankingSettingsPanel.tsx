@@ -10,7 +10,10 @@ export function RankingSettingsPanel() {
   const { business } = useBusiness()
   const client = auth.store.getClient()
   const [settings, setSettings] = useState<RankingSettings>(defaultRankingSettings)
-  const [loaded, setLoaded] = useState(false)
+  const [loadedScope, setLoadedScope] = useState('')
+  const [retry, setRetry] = useState(0)
+  const scope = `${business.id}:${auth.revision}:${retry}`
+  const loaded = loadedScope === scope
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState(false)
@@ -21,19 +24,25 @@ export function RankingSettingsPanel() {
     void readBusinessRanking(client, business.id, 'monthly')
       .then(res => {
         if (active) {
+          if (!res.is_admin) throw new Error('No tenés autorización para editar el ranking.')
           setSettings(res.settings)
-          setLoaded(true)
+          setLoadedScope(scope)
+          setError(false)
+          setMessage('')
         }
       })
-      .catch(() => { if (active) setLoaded(true) })
+      .catch(() => { if (active) {
+        setError(true)
+        setMessage('No pudimos cargar la configuración vigente. No se guardarán valores predeterminados sobre tus reglas actuales.')
+      } })
     return () => { active = false }
-  }, [client, business.id, business.loyaltyEnabled])
+  }, [client, business.id, business.loyaltyEnabled, scope])
 
   if (!business.loyaltyEnabled) return null
 
   async function save(e: FormEvent) {
     e.preventDefault()
-    if (busy) return
+    if (busy || !loaded) return
     setBusy(true)
     setMessage('')
     try {
@@ -105,6 +114,7 @@ export function RankingSettingsPanel() {
         )}
       </fieldset>
       {message && <AuthStatus error={error} message={message} />}
+      {!loaded && error && <button type="button" className="button-secondary" onClick={() => setRetry(value => value + 1)}>Reintentar lectura</button>}
       <button className="button-secondary" type="submit" disabled={!loaded || busy}>
         {busy ? 'Guardando…' : 'Guardar configuración de ranking'}
       </button>

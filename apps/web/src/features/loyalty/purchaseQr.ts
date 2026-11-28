@@ -1,23 +1,7 @@
-import type {SupabaseClient} from '@supabase/supabase-js'
-import type {Database,Json} from '../../../../../supabase/types/database.types'
 import type {AuthStore} from '../auth/sessionStore'
-import type {AppClient} from '../auth/authData'
 import {businessPath} from '../business/businessRoutes'
 import {decimal, receipt, type Receipt} from './loyaltyData'
 import {RewardError, voucherCode} from './rewardData'
-
-type PurchaseQrDatabase = Database & {
-  public: {
-    Functions: {
-      create_purchase_claim_qr: {Args: {business_id: string; paid_amount: Json; request_id: string; reference?: string | null}; Returns: Json}
-      get_purchase_claim_status: {Args: {business_id: string; token_id: string}; Returns: Json}
-      cancel_purchase_claim_qr: {Args: {business_id: string; token_id: string}; Returns: Json}
-      claim_purchase_qr: {Args: {business_id: string; token_id: string}; Returns: Json}
-    }
-  }
-}
-
-const api = (c: AppClient) => c as unknown as SupabaseClient<PurchaseQrDatabase>
 
 export type PurchaseTokenStatus = 'pending' | 'claimed' | 'cancelled' | 'expired'
 
@@ -35,6 +19,17 @@ export type PurchaseToken = {
   claimed_at: string | null
   claimed_customer_name: string | null
   claimed_customer_code: string | null
+}
+
+// The local clock can hide a QR but cannot tell whether it was redeemed.
+export function purchaseQrPresentation(token: Pick<PurchaseToken, 'expires_at' | 'status'>, now: number) {
+  const remainingSec = Math.max(0, Math.ceil((Date.parse(token.expires_at) - now) / 1000))
+  return {
+    remainingSec,
+    showCode: token.status === 'pending' && remainingSec > 0,
+    confirmingExpiry: token.status === 'pending' && remainingSec === 0,
+    canLeave: token.status === 'claimed' || token.status === 'cancelled',
+  }
 }
 
 export function purchaseClaimUrl(origin: string, slug: string, tokenId: string) {
@@ -134,12 +129,12 @@ export async function createPurchaseClaimQr(
   reference?: string | null,
 ): Promise<PurchaseToken> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('create_purchase_claim_qr', {
       business_id: businessId,
       paid_amount: decimal(amount),
       request_id: voucherCode(requestId),
-      reference: reference?.trim() || null,
+      reference: reference?.trim() || undefined,
     })
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(15000))
@@ -147,29 +142,36 @@ export async function createPurchaseClaimQr(
   return readPurchaseToken(data, businessId)
 }
 
-export async function getPurchaseClaimStatus(auth: AuthStore, businessId: string, tokenId: string): Promise<PurchaseToken> {
+export async function getPurchaseClaimStatus(auth: AuthStore, businessId: string, tokenId: string, signal?: AbortSignal): Promise<PurchaseToken> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
-    .rpc('get_purchase_claim_status', {business_id: businessId, token_id: voucherCode(tokenId)})
+  const id = voucherCode(tokenId)
+  const timeout = AbortSignal.timeout(10000)
+  const {data, error} = await auth.getClient()
+    .rpc('get_purchase_claim_status', {business_id: businessId, token_id: id})
     .setHeader('Authorization', `Bearer ${s.access_token}`)
-    .abortSignal(AbortSignal.timeout(10000))
+    .abortSignal(signal ? AbortSignal.any([signal, timeout]) : timeout)
   check(error)
-  return readPurchaseToken(data, businessId)
+  const parsed = readPurchaseToken(data, businessId)
+  if (parsed.id !== id) throw new RewardError('No pudimos verificar el estado de este QR.')
+  return parsed
 }
 
 export async function cancelPurchaseClaimQr(auth: AuthStore, businessId: string, tokenId: string): Promise<PurchaseToken> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
-    .rpc('cancel_purchase_claim_qr', {business_id: businessId, token_id: voucherCode(tokenId)})
+  const id = voucherCode(tokenId)
+  const {data, error} = await auth.getClient()
+    .rpc('cancel_purchase_claim_qr', {business_id: businessId, token_id: id})
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(10000))
   check(error)
-  return readPurchaseToken(data, businessId)
+  const parsed = readPurchaseToken(data, businessId)
+  if (parsed.id !== id) throw new RewardError('No pudimos verificar el estado de este QR.')
+  return parsed
 }
 
 export async function claimPurchaseQr(auth: AuthStore, businessId: string, tokenId: string): Promise<Receipt> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('claim_purchase_qr', {business_id: businessId, token_id: voucherCode(tokenId)})
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(15000))

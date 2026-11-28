@@ -1,7 +1,5 @@
-import type {SupabaseClient} from '@supabase/supabase-js'
-import type {Database,Json} from '../../../../../supabase/types/database.types'
+import type {Json} from '../../../../../supabase/types/database.types'
 import type {AuthStore} from '../auth/sessionStore'
-import type {AppClient} from '../auth/authData'
 
 export const rewardTypes = ['free_item','points_and_cash','upgrade','bogo','experience','discount'] as const
 export type RewardType = typeof rewardTypes[number]
@@ -14,23 +12,6 @@ export const rewardTypeLabels: Record<RewardType, string> = {
   experience: 'Experiencia VIP',
   discount: 'Descuento',
 }
-
-type RewardDatabase = Database & {
-  public: {
-    Functions: {
-      list_reward_vouchers: {Args: {business_id: string; before_time?: string; before_id?: string; page_size?: number}; Returns: Json}
-      get_my_rewards: {Args: {business_id: string}; Returns: Json}
-      claim_reward: {Args: {business_id: string; request_id: string; offer_id?: string}; Returns: Json}
-      lookup_reward_voucher: {Args: {business_id: string; voucher_id: string}; Returns: Json}
-      use_reward_voucher: {Args: {business_id: string; voucher_id: string; request_id: string; purchase_total?: Json | null; reference?: string | null}; Returns: Json}
-      list_admin_rewards: {Args: {business_id: string}; Returns: Json}
-      save_reward_offer: {Args: {business_id: string; offer: Json}; Returns: Json}
-      update_loyalty_rule: {Args: {business_id: string; currency_per_point: Json; points_enabled: boolean}; Returns: Json}
-    }
-  }
-}
-
-const api = (c: AppClient) => c as unknown as SupabaseClient<RewardDatabase>
 
 export type RewardOffer = {
   id: string
@@ -207,7 +188,7 @@ function session(auth: AuthStore) {
 
 export async function readRewards(auth: AuthStore, businessId: string): Promise<RewardAccount> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('get_my_rewards', {business_id: businessId})
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(15000))
@@ -240,7 +221,7 @@ export async function claimReward(auth: AuthStore, businessId: string, requestId
     request_id: voucherCode(requestId),
   }
   if (offerId) args.offer_id = voucherCode(offerId)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('claim_reward', args)
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(20000))
@@ -250,7 +231,7 @@ export async function claimReward(auth: AuthStore, businessId: string, requestId
 
 export async function lookupVoucher(auth: AuthStore, businessId: string, code: string) {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('lookup_reward_voucher', {business_id: businessId, voucher_id: voucherCode(code)})
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(15000))
@@ -267,14 +248,15 @@ export type UseIntent = {
 
 export async function consumeVoucher(auth: AuthStore, businessId: string, intent: UseIntent) {
   const s = session(auth)
-  const args: {business_id: string; voucher_id: string; request_id: string; purchase_total?: Json | null; reference?: string | null} = {
+  const ref = intent.reference?.trim()
+  const args: {business_id: string; voucher_id: string; request_id: string; purchase_total?: Json; reference?: string} = {
     business_id: businessId,
     voucher_id: voucherCode(intent.code),
     request_id: voucherCode(intent.requestId),
-    purchase_total: intent.total ?? null,
-    reference: intent.reference?.trim() || null,
+    ...(intent.total !== undefined && intent.total !== null ? {purchase_total: intent.total} : {}),
+    ...(ref ? {reference: ref} : {}),
   }
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('use_reward_voucher', args)
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(20000))
@@ -299,7 +281,7 @@ export async function readRewardInbox(
   before?: Voucher,
 ): Promise<{vouchers: InboxVoucher[]; has_more: boolean}> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('list_reward_vouchers', {
       business_id: businessId,
       page_size: 20,
@@ -332,7 +314,7 @@ export async function readRewardInbox(
 
 export async function listAdminRewards(auth: AuthStore, businessId: string): Promise<AdminRewardOffer[]> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('list_admin_rewards', {business_id: businessId})
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(15000))
@@ -367,7 +349,7 @@ export async function saveRewardOffer(auth: AuthStore, businessId: string, draft
   }
   if (draft.id) payload.id = voucherCode(draft.id)
   if (draft.reward_type === 'discount' && draft.discount_amount) payload.discount_amount = draft.discount_amount
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('save_reward_offer', {business_id: businessId, offer: payload})
     .setHeader('Authorization', `Bearer ${s.access_token}`)
     .abortSignal(AbortSignal.timeout(15000))
@@ -382,7 +364,7 @@ export async function updateLoyaltyRule(
   pointsEnabled: boolean,
 ): Promise<{currency_per_point: string; points_enabled: boolean}> {
   const s = session(auth)
-  const {data, error} = await api(auth.getClient())
+  const {data, error} = await auth.getClient()
     .rpc('update_loyalty_rule', {
       business_id: businessId,
       currency_per_point: currencyPerPoint,

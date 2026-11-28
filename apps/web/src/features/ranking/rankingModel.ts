@@ -44,6 +44,7 @@ export type BusinessRankingPayload = {
   current?: RankingSnapshot
   previous?: RankingSnapshot | null
   previous_awards?: RankingAwardRecord[]
+  previous_closed?: boolean
   newly_awarded?: number
 }
 
@@ -62,6 +63,16 @@ export const defaultRankingSettings: RankingSettings = {
 }
 
 export const rankingNickMaxLength = 20
+
+export function rankingPeriodEnabled(settings: RankingSettings, kind: RankingPeriodKind): boolean {
+  return kind === 'weekly' ? settings.weekly_enabled : settings.monthly_enabled
+}
+
+export function preferredRankingPeriod(settings: RankingSettings, requested: RankingPeriodKind): RankingPeriodKind {
+  if (rankingPeriodEnabled(settings, requested)) return requested
+  const other = requested === 'weekly' ? 'monthly' : 'weekly'
+  return rankingPeriodEnabled(settings, other) ? other : requested
+}
 
 export function rankMedal(rank: number): string {
   if (rank === 1) return '🥇'
@@ -115,27 +126,32 @@ function parseEntry(raw: unknown): RankingEntry {
   return { rank: r.rank, label: r.label, points: r.points, visits: r.visits, is_self: r.is_self }
 }
 
-function parseSnapshot(raw: unknown): RankingSnapshot {
+function parseSnapshot(raw: unknown, expectedPeriod?: RankingPeriodKind): RankingSnapshot {
   if (!raw || typeof raw !== 'object') throw new Error('Snapshot de ranking inválido.')
   const s = raw as Record<string, unknown>
   if (
     (s.period_kind !== 'monthly' && s.period_kind !== 'weekly')
+    || (expectedPeriod !== undefined && s.period_kind !== expectedPeriod)
     || typeof s.period_key !== 'string'
     || typeof s.period_label !== 'string'
-    || !Array.isArray(s.entries)
+    || !Array.isArray(s.entries) || s.entries.length > 10
   ) {
     throw new Error('Snapshot de ranking inválido.')
   }
+  if (!(s.period_kind === 'weekly' ? /^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/ : /^\d{4}-(?:0[1-9]|1[0-2])$/).test(s.period_key)) throw new Error('Período de ranking inválido.')
+  const entries = s.entries.map(parseEntry)
+  const self = s.self_entry ? parseEntry(s.self_entry) : null
+  if (entries.some((entry, index) => entry.rank !== index + 1) || (self && !self.is_self)) throw new Error('Posiciones de ranking inválidas.')
   return {
     period_kind: s.period_kind,
     period_key: s.period_key,
     period_label: s.period_label,
-    entries: s.entries.map(parseEntry),
-    self_entry: s.self_entry ? parseEntry(s.self_entry) : null,
+    entries,
+    self_entry: self,
   }
 }
 
-export function readBusinessRanking(raw: unknown, expectedBusinessId: string): BusinessRankingPayload {
+export function readBusinessRanking(raw: unknown, expectedBusinessId: string, expectedPeriod?: RankingPeriodKind): BusinessRankingPayload {
   if (!raw || typeof raw !== 'object') throw new Error('Respuesta de ranking inválida.')
   const d = raw as Record<string, unknown>
   if (
@@ -147,26 +163,32 @@ export function readBusinessRanking(raw: unknown, expectedBusinessId: string): B
     throw new Error('Respuesta de ranking inválida.')
   }
   const settings = d.settings as RankingSettings
-  if (!validRankingSettings(settings)) throw new Error('Configuración de ranking inválida.')
+  if (!validRankingSettings(settings) || d.enabled !== settings.enabled) throw new Error('Configuración de ranking inválida.')
 
   const awards: RankingAwardRecord[] = Array.isArray(d.previous_awards)
     ? d.previous_awards.map(item => {
+        if (!item || typeof item !== 'object') throw new Error('Registro de premio inválido.')
         const a = item as Record<string, unknown>
-        if (typeof a.rank !== 'number' || typeof a.points_awarded !== 'string' || typeof a.created_at !== 'string') {
+        if (typeof a.rank !== 'number' || !Number.isInteger(a.rank) || a.rank < 1 || a.rank > 3 || typeof a.points_awarded !== 'string' || !/^[1-9]\d*$/.test(a.points_awarded) || BigInt(a.points_awarded) > 50000n || typeof a.created_at !== 'string' || !Number.isFinite(Date.parse(a.created_at))) {
           throw new Error('Registro de premio inválido.')
         }
         return { rank: a.rank, points_awarded: a.points_awarded, created_at: a.created_at }
       })
     : []
 
+  if (awards.length > 3 || new Set(awards.map(a => a.rank)).size !== awards.length || (!d.is_admin && (d.previous || awards.length || d.previous_closed || d.newly_awarded !== undefined))) throw new Error('Cierre de ranking inválido.')
+  if (d.previous_closed !== undefined && typeof d.previous_closed !== 'boolean') throw new Error('Cierre de ranking inválido.')
+  if (d.newly_awarded !== undefined && (typeof d.newly_awarded !== 'number' || !Number.isInteger(d.newly_awarded) || d.newly_awarded < 0 || d.newly_awarded > 3)) throw new Error('Cierre de ranking inválido.')
+
   return {
     business_id: d.business_id,
     enabled: d.enabled,
     is_admin: d.is_admin,
     settings,
-    current: d.current ? parseSnapshot(d.current) : undefined,
-    previous: d.previous ? parseSnapshot(d.previous) : null,
+    current: d.current ? parseSnapshot(d.current, expectedPeriod) : undefined,
+    previous: d.previous ? parseSnapshot(d.previous, expectedPeriod) : null,
     previous_awards: awards,
+    previous_closed: typeof d.previous_closed === 'boolean' ? d.previous_closed : undefined,
     newly_awarded: typeof d.newly_awarded === 'number' ? d.newly_awarded : undefined,
   }
 }

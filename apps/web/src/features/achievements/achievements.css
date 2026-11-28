@@ -7,12 +7,6 @@
 .achievement-identity-copy .eyebrow { font-size: .6rem; letter-spacing: .14em; }
 .achievement-equipped-title { font-size: .9rem; font-weight: 600; color: var(--reward-color); }
 .achievement-equipped-badge { font-size: .65rem; color: var(--color-text-muted); letter-spacing: .08em; text-transform: uppercase; }
-.reward-frame-first { --reward-color: #d99563; border-color: var(--reward-color) !important; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--reward-color) 10%, transparent), 0 5px 26px color-mix(in srgb, var(--reward-color) 9%, transparent); }
-.reward-frame-regular { --reward-color: #f4c900; border-color: var(--reward-color) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--reward-color) 18%, transparent); }
-.reward-frame-quiet { --reward-color: #71dfd0; border-color: var(--reward-color) !important; box-shadow: -5px 0 26px #71dfd018, 5px 0 26px #b99aff22; }
-.achievement-identity.reward-frame-regular::after, .achievement-identity.reward-frame-quiet::after { content: ''; pointer-events: none; position: absolute; inset: -5px; border: 1px solid var(--reward-color); border-radius: inherit; opacity: .25; animation: reward-glow 4s ease-in-out infinite alternate; }
-.achievement-identity.reward-frame-quiet::after { border-color: #b99aff; animation-duration: 6s; }
-@keyframes reward-glow { from { opacity: .12; } to { opacity: .55; } }
 .profile-popover { color: var(--color-text); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 1.5rem; padding: clamp(1rem, 4vw, 1.75rem); width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; margin: auto; box-shadow: 0 25px 100px #0009; }
 .profile-popover::backdrop { background: #03070cc4; backdrop-filter: blur(6px); }
 .profile-popover > * + * { margin-top: 1.25rem; }
@@ -53,9 +47,6 @@
 .achievement-weekdays label { display: flex; align-items: center; gap: .4rem; min-height: 44px; }
 .achievement-weekdays input { accent-color: var(--color-primary); }
 .achievement-rule-preview { display: grid; gap: .6rem; font-size: .8rem; color: var(--color-text-muted); }
-.business-theme[data-template='light'] .reward-frame-first { --reward-color: #89411a; }
-.business-theme[data-template='light'] .reward-frame-regular { --reward-color: #795600; }
-.business-theme[data-template='light'] .reward-frame-quiet { --reward-color: #006e59; }
 @media (max-width: 760px) { .achievement-cards { grid-template-columns: 1fr; } .achievement-equip-actions { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 360px) { .achievement-identity { gap: .8rem; padding: 1rem; } .achievement-identity .user-avatar { width: 60px; height: 60px; } .achievement-equipped-title { font-size: .8rem; } .profile-popover-actions, .achievement-equip-actions { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .achievement-identity::after { animation: none !important; } }
@@ -63,7 +54,9 @@
 /* The actual reward card is the header account control, not a duplicate in the page. */
 .header-profile-card { margin-left: auto; padding: 0; border: 0; border-radius: 1rem; background: transparent; color: inherit; cursor: pointer; text-align: left; flex: 0 1 19rem; min-width: 0; }
 .header-profile-card .achievement-identity-compact { padding: .6rem .9rem; gap: .8rem; border-radius: 1rem; }
+.achievement-identity.achievement-identity-compact { gap: .8rem; padding: .6rem .9rem; }
 .achievement-identity-compact .user-avatar { width: 48px; height: 48px; }
+.achievement-identity-compact .user-avatar svg { width: 24px; height: 24px; }
 .achievement-identity-compact .achievement-user-name { font-size: 1.1rem; }
 .achievement-identity-compact .achievement-equipped-title { font-size: .72rem; }
 .achievement-identity-compact .achievement-identity-copy { gap: .2rem; }
@@ -75,8 +68,9 @@
   .header-inner .brand-copy strong { font-size: 1rem; letter-spacing: .02em; }
   .header-inner .brand-copy small { font-size: .5rem; }
   .header-profile-card { flex: 0 1 54%; }
-  .header-profile-card .achievement-identity-compact { gap: .5rem; padding: .5rem; }
+  .achievement-identity.achievement-identity-compact, .header-profile-card .achievement-identity-compact { gap: .5rem; padding: .5rem; }
   .achievement-identity-compact .user-avatar { width: 36px; height: 36px; }
+  .achievement-identity-compact .user-avatar svg { width: 20px; height: 20px; }
   .achievement-identity-compact .achievement-user-name { font-size: .95rem; }
   .achievement-identity-compact .achievement-equipped-title { font-size: .6rem; overflow-wrap: anywhere; }
   .admin-header-actions .header-profile-card { flex-basis: 16rem; }
@@ -86,134 +80,6 @@
 .achievement-bonus-row .button-primary { min-height: 40px; padding: .4rem .85rem; font-size: .82rem; }
 .achievement-admin-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
 
-/* The rank ladder has a distinct material for each milestone. */
-.achievement-card { --reward-color: var(--color-primary); }
-.reward-frame-first { --reward-color: #d99563; }
-.reward-frame-quiet { --reward-color: #71dfd0; }
-.reward-frame-regular { --reward-color: #c78c55; }
-.reward-frame-ten_visits { --reward-color: #a5b8cf; }
-.reward-frame-rank_gold { --reward-color: #e9bc42; }
-.reward-frame-rank_platinum { --reward-color: #b5b5ef; }
-.reward-frame-rank_emerald { --reward-color: #43c697; }
-.reward-frame-rank_diamond { --reward-color: #7ed9f8; }
-:is(.reward-frame-ten_visits,.reward-frame-rank_gold,.reward-frame-rank_platinum,.reward-frame-rank_emerald,.reward-frame-rank_diamond) {
-  position: relative;
-  border-color: var(--reward-color);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--reward-color) 15%, transparent), 0 6px 26px color-mix(in srgb, var(--reward-color) 12%, transparent);
-}
-.reward-frame-quiet {
-  color: #f4f2ff;
-  border-color: #8b7cf6 !important;
-  background-color: #15142b;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M95 14a9 9 0 1 0 8 13 7 7 0 1 1-8-13z' fill='%23d8b4fe' fill-opacity='0.28'/%3E%3Ccircle cx='24' cy='16' r='1.2' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='58' cy='42' r='1' fill='%2371dfd0' fill-opacity='0.65'/%3E%3Ccircle cx='106' cy='46' r='1.4' fill='%23ffffff' fill-opacity='0.45'/%3E%3Cpath d='M42 12l1.2 3.2L46.5 16l-3.3 1.2L42 20.5l-1.2-3.3L37.5 16l3.3-.8z' fill='%23fde68a' fill-opacity='0.5'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, #161830ee 0%, #231942ee 100%);
-  background-repeat: repeat, no-repeat;
-  background-size: 120px 60px, cover;
-  box-shadow: inset 0 0 0 1px #a78bfa44, 0 0 22px #7c3aed33;
-}
-.reward-frame-quiet .achievement-user-name,
-.reward-frame-quiet .achievement-equipped-title { color: #f8fafc; }
-.business-theme[data-template='light'] .reward-frame-quiet {
-  --reward-color: #37518c;
-  background-image: radial-gradient(circle at 82% 24%, #b99aff40 0%, transparent 42%), radial-gradient(1.5px 1.5px at 22% 28%, #6461a8aa 50%, transparent 100%), linear-gradient(135deg,#edf5f8 0%,#f3edf9 100%);
-}
-.reward-frame-regular {
-  background-image:
-    radial-gradient(circle at 85% 20%, #c78c5522 0%, transparent 45%),
-    linear-gradient(135deg, color-mix(in srgb, #c78c55 12%, transparent) 0%, transparent 65%);
-}
-.reward-frame-ten_visits {
-  background-image:
-    linear-gradient(125deg, #a5b8cf1c 0%, transparent 48%, #a5b8cf14 100%),
-    radial-gradient(1.5px 1.5px at 78% 30%, #ffffff66 50%, transparent 100%);
-}
-.reward-frame-rank_gold {
-  background-image:
-    radial-gradient(circle at 80% 25%, #e9bc422b 0%, transparent 48%),
-    radial-gradient(1.5px 1.5px at 30% 25%, #ffe69a88 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 72% 72%, #e9bc4288 50%, transparent 100%),
-    linear-gradient(135deg, color-mix(in srgb, #e9bc42 14%, transparent) 0%, transparent 70%);
-}
-.reward-frame-rank_platinum {
-  background-image:
-    radial-gradient(circle at 82% 22%, #b5b5ef2e 0%, transparent 50%),
-    radial-gradient(1.5px 1.5px at 65% 28%, #ffffff80 50%, transparent 100%),
-    linear-gradient(135deg, color-mix(in srgb, #b5b5ef 15%, transparent) 0%, transparent 70%);
-}
-.reward-frame-rank_emerald {
-  background-image:
-    radial-gradient(circle at 82% 24%, #43c69733 0%, transparent 50%),
-    radial-gradient(1.5px 1.5px at 26% 74%, #9effdb88 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 75% 30%, #43c69799 50%, transparent 100%),
-    linear-gradient(135deg, color-mix(in srgb, #43c697 18%, transparent) 0%, transparent 72%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 24%, transparent), 0 0 24px color-mix(in srgb, var(--reward-color) 22%, transparent);
-}
-.reward-frame-rank_diamond {
-  background-image:
-    radial-gradient(circle at 80% 22%, #7ed9f838 0%, transparent 52%),
-    radial-gradient(2px 2px at 25% 26%, #ffffff99 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 70% 70%, #7ed9f8aa 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 88% 40%, #ffffff88 50%, transparent 100%),
-    linear-gradient(135deg, color-mix(in srgb, #7ed9f8 20%, transparent) 0%, transparent 72%);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--reward-color) 25%, transparent), 0 0 28px color-mix(in srgb, var(--reward-color) 24%, transparent);
-}
-.achievement-identity:is(.reward-frame-rank_emerald,.reward-frame-rank_diamond)::before {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: -11px 10px auto 10px;
-  height: 12px;
-  background-repeat: repeat-x;
-  background-size: 44px 12px;
-  filter: drop-shadow(0 0 6px var(--reward-color));
-}
-.achievement-identity.reward-frame-rank_diamond::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12'%3E%3Cpolygon points='2,12 8,1 14,12' fill='%237ed9f8' stroke='%23e0f7ff' stroke-width='0.8'/%3E%3Cpolygon points='16,12 22,3 28,12' fill='%2338bdf8' stroke='%23bae6fd' stroke-width='0.8'/%3E%3Cpolygon points='30,12 36,0 42,12' fill='%237ed9f8' stroke='%23e0f7ff' stroke-width='0.8'/%3E%3C/svg%3E");
-}
-.achievement-identity.reward-frame-rank_emerald::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12' viewBox='0 0 44 12'%3E%3Cpolygon points='2,12 8,1 14,12' fill='%2343c697' stroke='%23a7f3d0' stroke-width='0.8'/%3E%3Cpolygon points='16,12 22,3 28,12' fill='%2310b981' stroke='%236ee7b7' stroke-width='0.8'/%3E%3Cpolygon points='30,12 36,0 42,12' fill='%2343c697' stroke='%23a7f3d0' stroke-width='0.8'/%3E%3C/svg%3E");
-}
-.achievement-identity:is(.reward-frame-rank_emerald,.reward-frame-rank_diamond) .user-avatar,
-.achievement-identity:is(.reward-frame-rank_emerald,.reward-frame-rank_diamond) img {
-  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
-  border-radius: 0 !important;
-}
-.reward-frame-event_new_year {
-  --reward-color: #f5c95c;
-  border-color: var(--reward-color);
-  background-image:
-    radial-gradient(circle at 82% 24%, #f5c95c30 0%, transparent 48%),
-    radial-gradient(1.5px 1.5px at 28% 28%, #fff1b899 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 74% 70%, #f5c95c99 50%, transparent 100%),
-    linear-gradient(135deg, #211a0cd8 0%, #120f0ad8 100%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 25%, transparent), 0 0 24px color-mix(in srgb, var(--reward-color) 20%, transparent);
-}
-.reward-frame-event_christmas {
-  --reward-color: #4ade80;
-  border-color: var(--reward-color);
-  background-image:
-    radial-gradient(circle at 84% 22%, #ef444428 0%, transparent 45%),
-    radial-gradient(2px 2px at 24% 30%, #ffffff99 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 70% 72%, #ffffff80 50%, transparent 100%),
-    linear-gradient(135deg, #0d2419d8 0%, #241014d8 100%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 22%, transparent), 0 0 22px color-mix(in srgb, #ef4444 18%, transparent);
-}
-.reward-frame-event_neon_night {
-  --reward-color: #e879f9;
-  border-color: var(--reward-color);
-  background-image:
-    radial-gradient(circle at 80% 22%, #e879f933 0%, transparent 48%),
-    radial-gradient(1.5px 1.5px at 30% 72%, #f472b699 50%, transparent 100%),
-    linear-gradient(125deg, #280f3ad8 0%, #1a0b2ed8 100%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reward-color) 28%, transparent), 0 0 26px color-mix(in srgb, var(--reward-color) 24%, transparent);
-}
-.business-theme[data-template='light'] .reward-frame-regular { --reward-color: #93532b; }
-.business-theme[data-template='light'] .reward-frame-ten_visits { --reward-color: #536881; }
-.business-theme[data-template='light'] .reward-frame-rank_gold { --reward-color: #795600; }
-.business-theme[data-template='light'] .reward-frame-rank_platinum { --reward-color: #625492; }
-.business-theme[data-template='light'] .reward-frame-rank_emerald { --reward-color: #087652; }
-.business-theme[data-template='light'] .reward-frame-rank_diamond { --reward-color: #006b91; }
 .achievement-card-locked { box-shadow: none; }
 .achievement-card-locked .achievement-sigil { opacity: .7; }
 .achievement-card-ready .achievement-state { color: var(--reward-color); }
@@ -231,6 +97,23 @@
 .achievement-advanced { display: grid; padding: .9rem; border: 1px solid var(--color-border); border-radius: .7rem; }
 .achievement-advanced summary { cursor: pointer; }
 .achievement-advanced .achievement-admin-row { margin-top: .75rem; }
+.seasonal-achievement-settings { display:grid; gap:1rem; padding:clamp(.85rem,2.4vw,1.35rem); background:var(--color-bg); border:1px solid var(--color-border); border-radius:1rem; min-width:0; }
+.seasonal-achievement-heading { display:flex; align-items:flex-start; flex-wrap:wrap; justify-content:space-between; gap:.65rem; }
+.seasonal-achievement-heading h3 { margin-block:.35rem; font-family:var(--font-display); font-size:clamp(1.25rem,4vw,1.65rem); }
+.seasonal-achievement-heading > div { flex:1 1 18rem; min-width:0; }
+.seasonal-achievement-heading .outline-tag { flex-shrink:0; }
+.seasonal-achievement-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; min-width:0; }
+.seasonal-achievement-card { display:flex; flex-direction:column; gap:.7rem; min-width:0; padding:.8rem; border:1px solid var(--color-border); border-radius:.8rem; background:var(--color-surface); }
+.seasonal-achievement-preview { min-width:0; padding:.3rem .05rem; }
+.seasonal-achievement-preview .achievement-identity { min-height:4.5rem; }
+.seasonal-achievement-info { display:grid; gap:.3rem; }
+.seasonal-achievement-info strong { font-size:1rem; }
+.seasonal-achievement-info small,.seasonal-achievement-card > p { font-size:.8rem; color:var(--color-text-muted); line-height:1.5; }
+.seasonal-achievement-card .achievement-toggle { margin-top:auto; }
+.seasonal-achievement-card .achievement-toggle strong { font-size:.8rem; }
+.seasonal-achievement-card .achievement-toggle small { font-size:.7rem; }
+.seasonal-achievement-actions { display:grid; gap:.6rem; justify-items:start; }
+.seasonal-achievement-actions button { white-space:normal; }
 .achievement-manual { display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); }
 .achievement-manual summary { cursor: pointer; font-weight: 700; }
 .achievement-manual-body { display: grid; gap: .8rem; padding-top: 1rem; }

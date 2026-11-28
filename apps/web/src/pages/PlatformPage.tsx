@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import '../features/admin/admin.css'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext'
 import { AuthStatus } from '../features/auth/components/AuthStatus'

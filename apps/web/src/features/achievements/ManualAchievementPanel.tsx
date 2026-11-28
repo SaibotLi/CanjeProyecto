@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react'
 import {useAuth} from '../auth/authContext'
-import {achievements, manualIds, type ManualAchievementId} from './achievementModel'
+import {achievements, manualIds, eventIds, isManualAchievementId, isSeasonalAchievementId, type ManualAchievementId} from './achievementModel'
 import {awardManualAchievement} from './achievementData'
 import {readableCode} from '../loyalty/loyaltyData'
 
@@ -35,13 +35,14 @@ export function ManualAchievementPanel({businessId, code, name, disabled}: {busi
   return <details className="achievement-manual">
     <summary>Validar un logro presencial</summary>
     <div className="achievement-manual-body">
-      <p className="muted">Cliente: {name || 'Cuenta sin nombre'} · {readableCode(code)}. Verificá la acción en su celular. Esta aprobación no acredita puntos directamente.</p>
+      <p className="muted">Cliente: {name || 'Cuenta sin nombre'} · {readableCode(code)}. Esta aprobación no acredita puntos directamente.</p>
       <label>Logro
-        <select value={id} disabled={disabled || busy} onChange={e => {setId(e.target.value as ManualAchievementId); setVerified(false); setMessage('')}}>
-          {manualIds.map(value => <option key={value} value={value}>{achievements.find(a => a.id === value)?.name}</option>)}
+        <select value={id} disabled={disabled || busy} onChange={e => {if(isManualAchievementId(e.target.value)) {setId(e.target.value); setVerified(false); setMessage('')}}}>
+          <optgroup label="Redes sociales">{manualIds.filter(value => !isSeasonalAchievementId(value)).map(value => <option key={value} value={value}>{achievements.find(a => a.id === value)?.name}</option>)}</optgroup>
+          <optgroup label="Eventos del comercio">{eventIds.map(value => <option key={value} value={value}>{achievements.find(a => a.id === value)?.name}</option>)}</optgroup>
         </select>
       </label>
-      <label><input type="checkbox" checked={verified} disabled={disabled || busy} onChange={e => setVerified(e.target.checked)}/> Confirmo que vi la acción realizada por este cliente.</label>
+      <label><input type="checkbox" checked={verified} disabled={disabled || busy} onChange={e => setVerified(e.target.checked)}/> {isSeasonalAchievementId(id) ? 'Confirmo la participación presencial de este cliente en el evento.' : 'Confirmo que verifiqué la acción en el celular de este cliente.'}</label>
       <button type="button" className="button-secondary" disabled={disabled || busy || !verified} onClick={() => void approve()}>{busy ? 'Confirmando…' : 'Aprobar logro'}</button>
       {message && <p role={failed ? 'alert' : 'status'}>{message}</p>}
       <small className="muted">Solo logros activos, una vez por comercio y cliente, con una compra confirmada.</small>

@@ -1,5 +1,4 @@
 import { createServer, type Plugin } from 'vite'
-import react from '@vitejs/plugin-react'
 import { commercialPath } from './src/marketing/config'
 
 const escape = (value: string) =>
@@ -55,8 +54,12 @@ export function commercialHtml(): Plugin {
       const ssr = await createServer({
         configFile: false,
         root: process.cwd(),
-        plugins: [react()],
+        // This server only evaluates TSX once at build time, not a browser dev
+        // session. Avoid React refresh/dependency pre-bundling and stale optimizer
+        // caches; Node resolves the external React SSR dependencies directly.
+        esbuild: { jsx: 'automatic' },
         optimizeDeps: { noDiscovery: true, include: [] },
+        ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
         server: { middlewareMode: true },
         appType: 'custom',
       })

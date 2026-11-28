@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, lazy, Suspense, useState } from 'react'
 import { usePublicMenu } from '../features/menu/usePublicMenu'
 import type { MenuCategory } from '../features/menu/types'
 import { MenuSection } from '../features/menu/components/MenuSection'
@@ -14,11 +14,11 @@ import {businessPath} from '../features/business/businessRoutes'
 import {useAuth} from '../features/auth/authContext'
 import {useAuthority} from '../features/authority/authorityContext'
 import {canEditCardPalette} from '../features/business/cardPaletteData'
-import {CardPaletteEditor} from '../features/business/CardPaletteEditor'
 
 import {isGoogleMapsUrl} from '../features/business/googleMapsUrl'
 
 const noCategories: MenuCategory[] = []
+const CardPaletteEditor = lazy(async () => ({default: (await import('../features/business/CardPaletteEditor')).CardPaletteEditor}))
 
 export function MenuPage() {
   const {business,confirmCardPalette,confirmTheme}=useBusiness()
@@ -34,7 +34,7 @@ export function MenuPage() {
   const paletteItem = orderedItems.find(item => item.isFeatured) ?? orderedItems[0]
   const { activeSlug, navRef, selectCategory } = useActiveCategory(categories)
   return <div className="digital-menu">
-    {editorOwner&&editorOwner===auth.session?.user.id&&<CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}} onSavedTheme={theme=>{confirmTheme?.(theme);setPaletteSaved(true)}}/>}
+    {editorOwner&&editorOwner===auth.session?.user.id&&<Suspense fallback={<p role="status">Cargando editor de apariencia…</p>}><CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}} onSavedTheme={theme=>{confirmTheme?.(theme);setPaletteSaved(true)}}/></Suspense>}
     {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}

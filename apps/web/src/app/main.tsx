@@ -7,8 +7,6 @@ import { AuthProvider } from '../features/auth/AuthProvider'
 import { createAuthStore } from '../features/auth/sessionStore'
 import '../features/auth/auth.css'
 import { AuthorityProvider } from '../features/authority/AuthorityProvider'
-import '../features/admin/admin.css'
-import '../features/loyalty/loyalty.css'
 import {platformBrand} from '../config/platform'
 
 const root = ReactDOM.createRoot(document.getElementById('root')!)

@@ -40,6 +40,40 @@
 
 .customer-qr{display:grid;gap:.8rem;margin-block:1rem;justify-items:start}.customer-qr img{display:block;width:min(100%,240px);height:auto;background:white;border:8px solid white;border-radius:.8rem}.customer-qr p{font-size:.85rem;max-width:36rem}.qr-scanner-actions{display:flex;flex-wrap:wrap;gap:.65rem}.qr-scanner-actions button{flex:1 1 13rem;min-height:44px}
 
+.points-workspace .page-heading { margin-bottom: 1.1rem; }
+.points-workspace .balance-card { gap: .75rem; padding: clamp(1rem,3vw,1.5rem); align-items: center; background: linear-gradient(140deg,color-mix(in srgb,var(--color-primary) 8%,var(--color-surface)),var(--color-surface)); }
+.points-workspace .balance-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; line-height: 1.1; margin-top: .35rem; overflow-wrap: anywhere; }
+.points-workspace .balance-number strong { font-size: clamp(2.35rem, 10vw, 4rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.points-workspace .balance-number .balance-unit { font-family: var(--font-body); font-size: 1rem; font-weight: 700; margin-left: 0; }
+.points-workspace .balance-number .balance-unavailable { font-size: 1.15rem; margin: 0; }
+.points-workspace .balance-rewards-footer { padding-top: .85rem; }
+.points-actions-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 1.1rem 0 .3rem; }
+.points-actions-heading h2,.points-workspace .customer-code-card h2 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.points-workspace .customer-code-card { margin: .65rem 0; padding: 1rem; display: grid; gap: .65rem; }
+.points-workspace .purchase-scan-card .reward-scanner button { width: 100%; }
+.points-workspace .personal-code-card { justify-items: center; text-align: center; }
+.personal-code-card .customer-qr { justify-items: center; margin: .3rem 0; }
+.personal-code-card .customer-qr img { width: min(100%,188px); }
+.personal-code-card .customer-code { font-size: clamp(1.12rem,5vw,1.5rem); font-weight: 700; margin: 0; }
+.point-movements { scroll-margin-top: 1rem; }
+
+.operator-workspace .page-heading { margin-bottom: .85rem; }
+.operator-workspace .page-heading h1 { font-size: clamp(2rem,7vw,3rem); margin-block: .3rem; }
+.operator-section-nav { position: sticky; top: 0; z-index: 7; display: flex; gap: .35rem; padding: .35rem; border: 1px solid var(--color-border); border-radius: .8rem; background: var(--color-bg); margin-bottom: .75rem; }
+.operator-section-nav a { flex: 1; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 44px; padding: .3rem; color: var(--color-text); font-size: .82rem; font-weight: 650; background: var(--color-surface); border-radius: .55rem; white-space: nowrap; }
+.operator-section-nav a svg { width: 1rem; height: 1rem; color: var(--color-primary); flex-shrink: 0; }
+.operator-section-anchor,#operational-history,#reward-validation-title { scroll-margin-top: 4rem; }
+.operator-workspace .credit-form { margin-top: .75rem; }
+.operator-workspace .quick-bar-input-group { padding: .7rem; border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface); }
+.operator-workspace .quick-bar-input-group input { font-size: 1.65rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.operator-workspace .credit-mode-actions .button-primary,.operator-workspace .credit-mode-actions .button-secondary { min-height: 48px; }
+@media (max-width: 540px) {
+  .operator-workspace .credit-form { padding: .85rem; }
+  .operator-workspace .quick-bar-input-group { position: sticky; top: 3.85rem; z-index: 4; box-shadow: 0 4px 12px #0003; }
+  .operator-section-nav a { font-size: .76rem; }
+  .operator-workspace .quick-bar-toggle,.operator-workspace .quick-bar-clear,.operator-workspace .quick-mode-switch button { min-height:44px; }
+}
+
 /* Fast Bar Calculator & Dual Credit Modes */
 .quick-bar-calc { display: grid; gap: 1rem; margin-top: .5rem; }
 .quick-bar-section { display: grid; gap: .55rem; }

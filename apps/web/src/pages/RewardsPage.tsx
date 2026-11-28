@@ -16,19 +16,10 @@ import {
   rewardTypeLabels,
   RewardError,
   type RewardOffer,
-  type RewardType,
   type Voucher,
 } from '../features/loyalty/rewardData'
 import '../features/loyalty/rewards.css'
-
-type FilterId = 'all' | 'deals' | 'free' | 'vip'
-
-const filterGroups: {id: FilterId; label: string; types?: RewardType[]}[] = [
-  {id: 'all', label: 'Todos'},
-  {id: 'deals', label: '50% OFF y 2x1', types: ['points_and_cash', 'bogo', 'discount']},
-  {id: 'free', label: 'Gratis', types: ['free_item']},
-  {id: 'vip', label: 'Upgrades y VIP', types: ['upgrade', 'experience']},
-]
+import {canAffordReward, filterGroups, filterRewardOffers, type FilterId} from '../features/loyalty/rewardCatalog'
 
 export function RewardsPage() {
   const auth = useAuth()
@@ -132,14 +123,13 @@ function RewardsWorkspace() {
   const offers = useMemo(() => account.data?.offers ?? [], [account.data])
   const balance = account.data ? BigInt(account.data.balance) : 0n
 
-  const visibleOffers = useMemo(() => {
-    const group = filterGroups.find(g => g.id === filter)
-    if (!group?.types) return offers
-    return offers.filter(o => group.types!.includes(o.reward_type))
-  }, [offers, filter])
+  const visibleOffers = useMemo(() => filterRewardOffers(offers, filter, balance), [offers, filter, balance])
 
   const loadedVouchers = account.data?.vouchers ?? []
   const vouchers = issued && !loadedVouchers.some(v => v.id === issued.id) ? [issued, ...loadedVouchers] : loadedVouchers
+  const availableVouchers = vouchers.filter(v => v.status === 'available')
+  const usedVouchers = vouchers.filter(v => v.status === 'used')
+  const affordableCount = offers.filter(offer => canAffordReward(offer, balance)).length
 
   return (
     <div className="rewards-workspace">
@@ -164,7 +154,8 @@ function RewardsWorkspace() {
           <p className="rewards-available">
             Tu saldo <PointsBadge large>{formatPoints(account.data.balance)} PTS</PointsBadge>
           </p>
-          <span className="muted">1 PTS cada {formatPaid(account.data.currency_per_point)}</span>
+          <a className="button-secondary" href="#my-vouchers">Mis tickets {availableVouchers.length > 0 && `(${availableVouchers.length})`}</a>
+          <div className="rewards-balance-detail"><span className="muted">1 punto cada {formatPaid(account.data.currency_per_point)}</span><strong>{account.error ? 'Última lectura · reintentá actualizar' : account.busy ? 'Actualizando saldo…' : `${affordableCount} ${affordableCount === 1 ? 'premio disponible' : 'premios disponibles'} para vos`}</strong></div>
         </div>
       )}
 
@@ -187,18 +178,17 @@ function RewardsWorkspace() {
 
       {message && <p role="status" className="rewards-status-message">{message}</p>}
 
-      {offers.length > 3 && (
-        <div className="rewards-filter-bar" role="tablist" aria-label="Filtrar premios">
-          {filterGroups.map(g => (
+      {offers.length > 0 && (
+        <div className="rewards-filter-bar" role="group" aria-label="Filtrar premios">
+          {filterGroups.filter(g => !g.types || offers.some(offer => g.types!.includes(offer.reward_type))).map(g => (
             <button
               key={g.id}
               type="button"
-              role="tab"
-              aria-selected={filter === g.id}
+              aria-pressed={filter === g.id}
               className={`rewards-filter-pill ${filter === g.id ? 'is-active' : ''}`}
               onClick={() => setFilter(g.id)}
             >
-              {g.label}
+              {g.label}{g.id === 'available' && ` (${affordableCount})`}
             </button>
           ))}
         </div>
@@ -216,7 +206,7 @@ function RewardsWorkspace() {
             />
           ))}
           {visibleOffers.length === 0 && (
-            <p className="muted">Sin premios en esta categoría.</p>
+            <div className="rewards-filter-empty"><p>{filter === 'available' ? 'Todavía no tenés los puntos necesarios para un premio.' : 'Sin premios en esta categoría.'}</p><button type="button" className="button-secondary" onClick={() => setFilter('all')}>Ver todos los premios</button></div>
           )}
         </div>
       ) : account.data && (
@@ -260,9 +250,10 @@ function RewardsWorkspace() {
       <section aria-labelledby="my-vouchers" className="rewards-vouchers-section">
         <h2 id="my-vouchers">Mis tickets</h2>
         <div className="reward-voucher-list">
-          {vouchers.map(v => <VoucherCard key={v.id} voucher={v} />)}
-          {account.data && !vouchers.length && <p className="muted">Todavía no tenés tickets canjeados.</p>}
+          {availableVouchers.map(v => <VoucherCard key={v.id} voucher={v} />)}
+          {account.data && !availableVouchers.length && <p className="muted">No tenés tickets pendientes de entrega.</p>}
         </div>
+        {!!usedVouchers.length && <details className="reward-ticket-history"><summary>Tickets entregados ({usedVouchers.length})</summary><div className="reward-voucher-list">{usedVouchers.map(v => <VoucherCard key={v.id} voucher={v} />)}</div></details>}
       </section>
 
       <Link className="button-secondary" to={businessPath(business.slug, 'points')}>
