@@ -29,7 +29,7 @@ export function RewardsPage() {
         <small id={`reward-unavailable-${index}`} className="muted">Próximamente · todavía no se puede reclamar</small>
       </article>)}
     </section>
-    <section className="rewards-how"><h2>Así se verá el recorrido</h2><ol><li><strong>Acumulá puntos</strong><span>Consultá tus consumos confirmados desde Mis puntos.</span></li><li><strong>Elegí tu beneficio</strong><span>En el futuro podrás ver los premios disponibles y sus condiciones.</span></li><li><strong>Usalo en tu visita</strong><span>El canje y la validación por el personal se habilitarán más adelante.</span></li></ol></section>
+
     <Link className="button-secondary" to={pointsPath}>Volver a mis puntos</Link>
   </div>
 }
