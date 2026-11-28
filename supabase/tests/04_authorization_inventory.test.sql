@@ -71,6 +71,10 @@ insert into expected_acl values
 insert into expected_acl values
  ('public','achievement_settings',false,true,array[]::text[],array[]::text[]),
  ('public','achievement_equipment',false,true,array[]::text[],array[]::text[]);
+insert into expected_acl values
+ ('public','reward_offers',false,false,array[]::text[],array[]::text[]),
+ ('public','reward_redemptions',false,false,array[]::text[],array[]::text[]),
+ ('public','reward_redemption_uses',false,false,array[]::text[],array[]::text[]);
 select is(has_table_privilege(r,format('%I.%I',s,t),p),case when p='SELECT' and r='anon' then anon_read when p='SELECT' and r='authenticated' then auth_read else false end,
   r||' '||s||'.'||t||' table '||p)
  from expected_acl cross join unnest(array['anon','authenticated','service_role']) r
@@ -106,8 +110,9 @@ insert into expected_functions values
 select functions_are('private',array['create_profile_for_auth_user','is_business_admin','is_platform_admin','set_updated_at',
   'is_business_staff','new_customer_code','preserve_customer_code','prevent_economic_mutation','validate_economic_insert',
   'normalize_customer_code','parse_paid_amount','loyalty_operator','loyalty_receipt','lookup_loyalty_customer',
-  'credit_points','reverse_credit','my_loyalty','loyalty_history','initialize_business_configuration','provision_business','require_loyalty_entitlement','achievement_profile','equip_achievement','save_achievement_settings']);
-select functions_are('public',array['is_current_user_platform_admin','lookup_loyalty_customer','credit_points','reverse_credit','get_my_loyalty','get_loyalty_history','achievement_profile','equip_achievement','save_achievement_settings']);
+  'credit_points','reverse_credit','my_loyalty','loyalty_history','initialize_business_configuration','provision_business','require_loyalty_entitlement','achievement_profile','equip_achievement','save_achievement_settings',
+ 'reward_balance','lock_reward_balance','reward_user','reward_receipt','my_rewards','claim_reward','lookup_reward_voucher','use_reward_voucher']);
+select functions_are('public',array['is_current_user_platform_admin','lookup_loyalty_customer','credit_points','reverse_credit','get_my_loyalty','get_loyalty_history','achievement_profile','equip_achievement','save_achievement_settings','get_my_rewards','claim_reward','lookup_reward_voucher','use_reward_voucher']);
 create temporary view function_inventory as select e.*,p.oid,p.proowner,p.prosecdef,p.provolatile,p.proconfig,p.prosrc
  from expected_functions e join pg_proc p on p.oid=format('private.%I(%s)',e.n,e.args)::regprocedure;
 select is(pg_get_userbyid(proowner),'postgres','Function owner '||n) from function_inventory;
