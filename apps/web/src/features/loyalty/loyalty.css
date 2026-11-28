@@ -38,4 +38,4 @@
 
 .balance-number:has(.points-badge){display:block}.balance-number .points-badge>span{font-size:inherit;color:inherit;margin:0}.loyalty-movement>strong{align-self:flex-start;white-space:normal}.drink-points:has(.points-badge){padding:0;border:0;background:none;box-shadow:none}
 
-.customer-qr{display:grid;gap:.8rem;margin-block:1rem;justify-items:start}.customer-qr img{display:block;width:min(100%,240px);height:auto;background:white;border:8px solid white;border-radius:.8rem}.customer-qr p{font-size:.85rem;max-width:36rem}.qr-scanner-actions{display:flex;flex-wrap:wrap;gap:.65rem}.qr-scanner-actions button{flex:1 1 13rem;min-height:44px}.reward-scanner input[hidden]{display:none}
+.customer-qr{display:grid;gap:.8rem;margin-block:1rem;justify-items:start}.customer-qr img{display:block;width:min(100%,240px);height:auto;background:white;border:8px solid white;border-radius:.8rem}.customer-qr p{font-size:.85rem;max-width:36rem}.qr-scanner-actions{display:flex;flex-wrap:wrap;gap:.65rem}.qr-scanner-actions button{flex:1 1 13rem;min-height:44px}
