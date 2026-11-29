@@ -33,6 +33,6 @@
     { "source": "/planes/fidelizacion", "destination": "/planes/fidelizacion/index.html" },
     { "source": "/contacto", "destination": "/contacto/index.html" },
     { "source": "/privacidad", "destination": "/privacidad/index.html" },
-    { "source": "/(.*)", "destination": "/app.html" }
+    { "source": "/((?!assets/|frames/|marketing/|icons/|sw\\.js$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$).*)", "destination": "/app.html" }
   ]
 }
