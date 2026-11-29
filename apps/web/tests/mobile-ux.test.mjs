@@ -145,12 +145,12 @@ test('Compact achievement cards keep progress and reward labels in shared rows w
   assert.match(css,/\.achievement-equip-actions button\s*\{[^}]*min-height:44px/)
 })
 
-test('Framed account header uses independent mobile rows and a prominent readable balance',()=>{
+test('Profile header retains the original single-row layout and only the points badge is enhanced',()=>{
   const css=readFileSync(new URL('../src/features/achievements/profile-frames.css',import.meta.url),'utf8')
   const layout=readFileSync(new URL('../src/features/achievements/achievements.css',import.meta.url),'utf8')
-  assert.match(css,/image-rendering:auto/)
-  assert.match(css,/\.achievement-identity-framed\.achievement-identity-compact \.achievement-identity-points \.points-badge\s*\{[^}]*font-size:clamp\(\.78rem,4\.5cqw,1\.15rem\)/)
-  assert.match(layout,/\.header-inner \.header-profile-card:has\(\.achievement-identity-framed\)\s*\{[^}]*27rem/)
-  assert.match(layout,/\.site-header \.header-inner:has\(> \.header-profile-card \.achievement-identity-framed\)\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/)
-  assert.match(layout,/\.admin-shell \.header-inner \.header-profile-card:has\(\.achievement-identity-framed\) \.achievement-identity-copy\s*\{\s*display:grid/)
+  assert.match(css,/\.app-shell:not\(\.admin-shell\) \.header-profile-card:has\(\.achievement-identity-framed\)\s*\{\s*flex-basis:58%/)
+  assert.match(css,/\.header-profile-card:has\(\.achievement-identity-framed\)\s*\{\s*flex-basis:20rem/)
+  assert.doesNotMatch(layout,/\.header-inner:has\([^\r\n]*achievement-identity-framed/)
+  assert.match(css,/\.achievement-identity-framed\.achievement-identity-compact \.achievement-identity-points \.points-badge\s*\{[^}]*font-size:clamp\(\.58rem,3\.5cqw,\.8rem\)/)
+  assert.match(css,/\.achievement-identity-points \.points-badge-bolt\s*\{\s*font-size:1em/)
 })
