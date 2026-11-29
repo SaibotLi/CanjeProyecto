@@ -185,14 +185,14 @@ function ProductDemo() {
         <div className="m-demo-frame">
           <img
             src="/marketing/valhalla-bebidas.webp"
-            width="750"
-            height="1635"
+            width="1000"
+            height="2180"
             loading="lazy"
             decoding="async"
-            alt="Captura de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos." />
+            alt="Vista de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos." />
         </div>
         <a className="m-live-link" href="/valhalla-space">Abrir carta en vivo</a>
-        <figcaption>Valhalla Space · Captura de su carta digital.</figcaption>
+        <figcaption>Valhalla Space · Vista de su carta digital.</figcaption>
       </figure>
     </section>
   )

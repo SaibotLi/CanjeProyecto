@@ -78,7 +78,7 @@ test('Commercial pages SSR without Auth, Supabase, profile or browser storage', 
     'Ver una carta en vivo',
   ])
     assert.ok(home.toLowerCase().includes(text.toLowerCase()), `Missing commercial copy: ${text}`)
-  assert.match(home, /Valhalla Space · Captura de su carta digital/i)
+  assert.match(home, /Valhalla Space · Vista de su carta digital/i)
   assert.match(home, /\/marketing\/valhalla-portada\.jpg/)
   assert.match(home, /\/marketing\/valhalla-bebidas\.webp/)
   assert.doesNotMatch(home, /menu-real-local\.jpg/)
