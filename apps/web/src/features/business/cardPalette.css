@@ -66,3 +66,9 @@
   .theme-tones-grid { grid-template-columns: 1fr; }
   .theme-preset-strip { grid-template-columns: 1fr; }
 }
+
+/* Presets are miniature swatches, not full-height theme surfaces. */
+.theme-preset-strip { align-items:start; grid-auto-rows:max-content; }
+.theme-preset-strip .theme-preset-btn.business-theme { min-height:0; height:auto; align-content:center; padding:.75rem; gap:.4rem; }
+.theme-preset-top { min-width:0; flex-wrap:wrap; }
+.theme-preset-btn strong { overflow-wrap:anywhere; }
