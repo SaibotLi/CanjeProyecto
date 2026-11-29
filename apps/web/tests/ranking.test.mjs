@@ -119,3 +119,37 @@ test('Podium gap requires beating third place including ties and supports unrank
   assert.equal(pointsToPodium({ entries, self_entry: entries[1] }), '0')
   assert.equal(pointsToPodium({ entries: entries.slice(0, 2), self_entry: null }), null)
 })
+test('Crowned podium keeps identity, rank, score and configurable prizes in separate layout cells', async () => {
+  const React = await import('react')
+  const {renderToStaticMarkup} = await import('react-dom/server')
+  const {PodiumEntry} = await import('../src/pages/RankingPage.tsx')
+  for (const [rank, frame] of [[1, 'streak_4_weeks'], [2, 'rank_diamond'], [3, 'three_visits']]) {
+    const entry = { rank, frame, label: 'Cliente de prueba', points: '4200', title: 'rank_gold', visits: 2, is_self: rank === 1 }
+    const html = renderToStaticMarkup(React.createElement(PodiumEntry, {entry, prize: [1000, 500, 250][rank - 1], avatar: React.createElement('span', {className: 'user-avatar'})}))
+    assert.match(html, new RegExp('ranking-place-' + rank))
+    assert.match(html, new RegExp('reward-frame-' + frame))
+    assert.match(html, /ranking-podium-identity[\s\S]*ranking-podium-result[\s\S]*ranking-podium-score[\s\S]*ranking-podium-prize/)
+    assert.match(html, /PTS usados/)
+    assert.match(html, new RegExp('/ranking/medal-' + rank + '\\.webp'))
+    assert.match(html, /Premio/)
+  }
+  const css = readFileSync(new URL('../src/features/ranking/ranking.css', import.meta.url), 'utf8')
+  assert.match(css, /\.ranking-podium-board\s*\{/)
+  assert.match(css, /\.ranking-crown\s*\{/)
+  assert.match(css, /@media\s*\(max-width: 650px\)/)
+  assert.match(css, /\.ranking-podium-place\s*\{\s*grid-template-columns:minmax\(0,1fr\)/)
+})
+
+test('Ranking crown and medals are native transparent WebP resources at their original crop dimensions', () => {
+  for (const [name, width, height] of [['crown',184,146], ['medal-1',108,130], ['medal-2',108,132], ['medal-3',108,130]]) {
+    const bytes = readFileSync(new URL('../public/ranking/' + name + '.webp', import.meta.url))
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8L')
+    assert.equal(bytes[20], 0x2f)
+    const header = bytes.readUInt32LE(21)
+    assert.equal((header & 0x3fff) + 1, width)
+    assert.equal(((header >>> 14) & 0x3fff) + 1, height)
+    assert.equal((header >>> 28) & 1, 1)
+    assert.ok(bytes.length < 50000)
+  }
+})

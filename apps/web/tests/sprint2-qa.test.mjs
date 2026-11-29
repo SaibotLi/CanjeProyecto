@@ -56,7 +56,7 @@ test('2H emitted PWA contains only static precache, no API runtime cache; Auth r
   }
   assert.match(config, /runtimeCaching:\s*\[\]/)
   assert.ok(urls.includes('app.html'))
-  assert.equal(urls.some(url => /^(?:frames\/|marketing\/|planes\/|contacto\/|privacidad\/|index\.html$)/.test(url)),false)
+  assert.equal(urls.some(url => /^(?:frames\/|ranking\/|marketing\/|planes\/|contacto\/|privacidad\/|index\.html$)/.test(url)),false)
     assert.equal(urls.some(url => /assets\/(?:OperatorPage|AdminCatalogPage|BusinessSettingsPage|AchievementSettingsPanel|loyalty|browser)-/.test(url)),false)
   const bytes=urls.reduce((sum,url)=>sum+statSync(new URL(`../dist/${url}`,import.meta.url)).size,0)
   assert.ok(bytes<1024*1024,`PWA precache exceeds 1 MiB: ${bytes}`)

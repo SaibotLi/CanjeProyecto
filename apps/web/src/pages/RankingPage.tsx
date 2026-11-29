@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthRequired } from '../features/auth/AuthRequired'
 import { useAuth } from '../features/auth/authContext'
@@ -14,7 +14,7 @@ import {
   pointsToPodium,
   preferredRankingPeriod,
   rankingPeriodEnabled,
-  rankMedal,
+  type RankingEntry,
   type BusinessRankingPayload,
   type RankingPeriodKind,
 } from '../features/ranking/rankingModel'
@@ -155,9 +155,6 @@ function RankingBoard() {
   if (snap && snap.metric !== 'redeemed_points') return <section className="auth-panel"><h1>Ranking en actualización</h1><p>El ranking por canjes estará disponible cuando se actualice el servidor.</p></section>
   const podiumGap = snap ? pointsToPodium(snap) : null
   const settings = data.settings
-  const top1 = prizeForRank(settings, period, 1)
-  const top2 = prizeForRank(settings, period, 2)
-  const top3 = prizeForRank(settings, period, 3)
   const confirmationPending = confirmationKey === `${requestKey}:${data.previous?.period_key}`
 
   if (!rankingPeriodEnabled(settings, period)) {
@@ -210,9 +207,10 @@ function RankingBoard() {
       <section className="ranking-prize-banner" aria-label="Premios del período">
         <h2>{snap?.period_label ?? (period === 'weekly' ? 'Ranking semanal' : 'Ranking mensual')}</h2>
         <div className="ranking-prize-chips">
-          <span className="ranking-prize-chip">{rankMedal(1)} Top 1: {top1 > 0 ? `${formatPoints(String(top1))} PTS` : 'Reconocimiento'}</span>
-          <span className="ranking-prize-chip">{rankMedal(2)} Top 2: {top2 > 0 ? `${formatPoints(String(top2))} PTS` : 'Reconocimiento'}</span>
-          <span className="ranking-prize-chip">{rankMedal(3)} Top 3: {top3 > 0 ? `${formatPoints(String(top3))} PTS` : 'Reconocimiento'}</span>
+          {[1, 2, 3].map(rank => <span key={rank} className={`ranking-prize-chip ranking-place-${rank}`}>
+            <RankingMedal rank={rank} />
+            <span>Top {rank}: {prizeForRank(settings, period, rank) > 0 ? `${formatPoints(String(prizeForRank(settings, period, rank)))} PTS` : 'Reconocimiento'}</span>
+          </span>)}
         </div>
       </section>
 
@@ -225,16 +223,18 @@ function RankingBoard() {
           podiumGap !== null ? 'Te faltan ' + formatPoints(podiumGap) + ' PTS para superar el tercer puesto.' :
           'Hay lugar en el podio: confirmá tu primer canje.'}</p>
       </section>
-      {!!snap?.entries.length && <ol className="ranking-podium" aria-label="Podio">
-        {snap.entries.slice(0, 3).map(entry => <li key={entry.rank} className={`ranking-podium-place ranking-place-${entry.rank}`}>
-          <strong>{rankMedal(entry.rank)} #{entry.rank}{entry.is_self ? ' · Vos' : ''}</strong>
-          <ProfileFrameCard compact frame={isAchievementId(entry.frame) ? entry.frame : null}
-            avatar={<RankingAvatar client={client} businessId={business.id} period={period} reference={entry.avatar_url ?? null} />}
-            name={entry.label} title={achievements.find(a => a.id === entry.title)?.title ?? 'Socio'} />
-          <PointsBadge>{formatPoints(entry.points)} PTS usados</PointsBadge>
-          <small>Premio: {prizeForRank(settings, period, entry.rank) > 0 ? '+' + formatPoints(String(prizeForRank(settings, period, entry.rank))) + ' PTS' : 'Reconocimiento'}</small>
-        </li>)}
-      </ol>}
+      {!!snap?.entries.length && <section className="ranking-podium-board" aria-labelledby="ranking-podium-title">
+        <img className="ranking-crown" src="/ranking/crown.webp" width={184} height={146} alt="" aria-hidden="true" />
+        <header className="ranking-podium-heading">
+          <span className="eyebrow">LOS MEJORES DEL PERIODO</span>
+          <h2 id="ranking-podium-title">Podio de campeones</h2>
+        </header>
+        <ol className="ranking-podium" aria-label="Podio">
+          {snap.entries.slice(0, 3).map(entry => <PodiumEntry key={entry.rank} entry={entry}
+            prize={prizeForRank(settings, period, entry.rank)}
+            avatar={<RankingAvatar client={client} businessId={business.id} period={period} reference={entry.avatar_url ?? null} />} />)}
+        </ol>
+      </section>}
       {snap && snap.entries.length > 3 ? (
         <ol className="ranking-list" start={4} aria-label="Puestos 4 a 10 del período">
           {snap.entries.slice(3).map(entry => {
@@ -249,7 +249,7 @@ function RankingBoard() {
                 ].filter(Boolean).join(' ')}
               >
                 <span className="ranking-rank-badge" aria-label={`Puesto ${entry.rank}`}>
-                  {rankMedal(entry.rank)}
+                  <RankingMedal rank={entry.rank} />
                 </span>
                 <div className="ranking-player">
                   <span className="ranking-player-name">
@@ -288,7 +288,7 @@ function RankingBoard() {
               <AuthStatus message="Cierre definitivo. Los premios acreditados se conservan en el historial, incluso si hay ajustes posteriores." />
               {data.previous_awards?.length ? <ul className="ranking-list" aria-label="Premios acreditados del cierre">
                 {data.previous_awards.map(award => <li key={award.rank} className="ranking-row">
-                  <span className="ranking-rank-badge">{rankMedal(award.rank)}</span>
+                  <span className="ranking-rank-badge"><RankingMedal rank={award.rank} /></span>
                   <span>Premio acreditado · Puesto {award.rank}</span>
                   <PointsBadge>+{formatPoints(award.points_awarded)} PTS</PointsBadge>
                 </li>)}
@@ -303,7 +303,7 @@ function RankingBoard() {
                   const awarded = data.previous_awards?.find(a => a.rank === entry.rank)
                   return (
                     <li key={`prev:${entry.rank}`} className="ranking-row">
-                      <span className="ranking-rank-badge">{rankMedal(entry.rank)}</span>
+                      <span className="ranking-rank-badge"><RankingMedal rank={entry.rank} /></span>
                       <div className="ranking-player">
                         <span className="ranking-player-name">{entry.label}</span>
                         <span className="ranking-player-meta">
@@ -353,4 +353,32 @@ function RankingAvatar({client, businessId, period, reference}: {client: AppClie
     return () => { active = false; if (url) URL.revokeObjectURL(url) }
   }, [client, businessId, period, reference])
   return <AvatarImage src={image?.reference === reference ? image.url : null} onError={() => setImage(null)} />
+}
+function RankingMedal({rank}: {rank: number}) {
+  return rank <= 3 && rank >= 1
+    ? <img className={`ranking-medal ranking-medal-${rank}`} src={`/ranking/medal-${rank}.webp`} width={108} height={rank === 2 ? 132 : 130} alt={`Puesto ${rank}`} />
+    : <span>#{rank}</span>
+}
+
+export function PodiumEntry({entry, prize, avatar}: {entry: RankingEntry; prize: number; avatar: ReactNode}) {
+  return <li className={`ranking-podium-place ranking-place-${entry.rank}${entry.is_self ? ' ranking-podium-self' : ''}`}>
+    <div className="ranking-podium-identity">
+      <ProfileFrameCard compact frame={isAchievementId(entry.frame) ? entry.frame : null}
+        avatar={avatar} name={entry.label} title={achievements.find(a => a.id === entry.title)?.title ?? 'Socio'} />
+      {entry.is_self && <span className="ranking-self-tag">Vos</span>}
+    </div>
+    <div className="ranking-podium-result">
+      <div className="ranking-podium-score">
+        <RankingMedal rank={entry.rank} />
+        <div className="ranking-podium-score-copy">
+          <span className="ranking-podium-rank">Puesto #{entry.rank}</span>
+          <PointsBadge>{formatPoints(entry.points)} PTS usados</PointsBadge>
+        </div>
+      </div>
+      <div className="ranking-podium-prize">
+        <span>Premio</span>
+        <strong>{prize > 0 ? '+' + formatPoints(String(prize)) + ' PTS' : 'Reconocimiento'}</strong>
+      </div>
+    </div>
+  </li>
 }
