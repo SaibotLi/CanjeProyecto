@@ -376,8 +376,8 @@ export function PodiumEntry({entry, prize, avatar}: {entry: RankingEntry; prize:
         </div>
       </div>
       <div className="ranking-podium-prize">
-        <span>Premio</span>
-        <strong>{prize > 0 ? '+' + formatPoints(String(prize)) + ' PTS' : 'Reconocimiento'}</strong>
+        <span className="ranking-podium-prize-label">Premio</span>
+        {prize > 0 ? <PointsBadge large>+{formatPoints(String(prize))} PTS</PointsBadge> : <strong>Reconocimiento</strong>}
       </div>
     </div>
   </li>

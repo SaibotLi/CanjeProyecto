@@ -132,6 +132,7 @@ test('Crowned podium keeps identity, rank, score and configurable prizes in sepa
     assert.match(html, /PTS usados/)
     assert.match(html, new RegExp('/ranking/medal-' + rank + '\\.webp'))
     assert.match(html, /Premio/)
+    assert.match(html, /ranking-podium-prize[\s\S]*points-badge points-badge-large[\s\S]*\+[^<]+ PTS/)
   }
   const css = readFileSync(new URL('../src/features/ranking/ranking.css', import.meta.url), 'utf8')
   assert.match(css, /\.ranking-podium-board\s*\{/)

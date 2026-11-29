@@ -62,7 +62,7 @@
 .ranking-podium-rank { font-size:.77rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
 .ranking-podium-score .points-badge { max-width:100%; white-space:normal; text-align:left; }
 .ranking-podium-prize { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem .6rem; padding:.55rem .7rem; border-radius:.65rem; border:1px solid color-mix(in srgb,var(--rank-metal) 60%,var(--color-border)); background:color-mix(in srgb,var(--rank-light) 12%,var(--color-bg)); }
-.ranking-podium-prize span { font-size:.75rem; color:var(--color-text-muted); }
+.ranking-podium-prize-label { font-size:.75rem; color:var(--color-text-muted); }
 .ranking-podium-prize strong { font-size:.9rem; overflow-wrap:anywhere; }
  .ranking-medal { flex: 0 0 auto; display: block; width: clamp(3rem, 6vw, 4.6rem); height: auto; object-fit: contain; }
 .ranking-prize-chip { border-color:var(--rank-metal); }
@@ -99,4 +99,17 @@
 @media (max-width: 375px) {
   .ranking-podium-result { grid-template-columns:minmax(0,1fr); }
   .ranking-podium-prize { flex-direction:row; justify-content:space-between; }
+}
+/* The reward uses the same points language as redeemed points, with more emphasis. */
+.ranking-podium-prize .points-badge {
+  font-size: clamp(.95rem, 2.3vw, 1.45rem);
+  padding: .32em .58em;
+  font-weight: 850;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--points-border) 28%, transparent);
+  text-align: center;
+  white-space: normal;
+}
+.ranking-podium-prize .points-badge > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .ranking-podium-prize .points-badge { font-size: clamp(.9rem, 3.7vw, 1.1rem); }
 }
