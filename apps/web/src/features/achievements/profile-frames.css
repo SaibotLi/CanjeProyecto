@@ -61,9 +61,9 @@
 
 /* Frames share one body rectangle; the outer canvas reserves room for the art.
    The title wraps within this measured safe area, including long rank titles. */
-.header-profile-card:has(.achievement-identity-framed) { flex:0 1 17.5rem; max-width:17.5rem; }
+.header-profile-card:has(.achievement-identity-framed) { flex:0 1 18.5rem; max-width:18.5rem; }
 @media (max-width:540px) {
-  .app-shell:not(.admin-shell) .header-profile-card:has(.achievement-identity-framed) { flex-basis:56%; max-width:13rem; }
+  .app-shell:not(.admin-shell) .header-profile-card:has(.achievement-identity-framed) { flex-basis:57%; max-width:13.5rem; }
   .admin-shell .header-profile-card:has(.achievement-identity-framed) { flex-basis:auto; }
 }
 /* Reduce only the menu header; the full profile and artwork remain unchanged. */
@@ -75,6 +75,7 @@
 .achievement-identity-compact .achievement-identity-points .points-badge { font-size:.65rem; }
 .achievement-identity-framed.achievement-identity-compact .achievement-identity-points .points-badge { font-size:clamp(.62rem,4cqw,.98rem); padding:.12em .42em; }
 .achievement-identity-framed.achievement-identity-compact > .achievement-identity-copy { gap:clamp(1px,.55cqw,3px); }
+.achievement-identity-framed.achievement-identity-compact .achievement-identity-points { margin-top:clamp(2px,1cqw,4px); }
 .achievement-identity-framed .achievement-identity-points .points-badge > span:last-child { min-width:0; overflow-wrap:anywhere; }
 .achievement-identity-points .points-badge-bolt { font-size:1em; line-height:1; }
 .achievement-identity-framed .achievement-identity-points .points-badge:not(.points-badge-negative) { --badge-bg:#211b10; --badge-ink:#ffdf76; --badge-border:#d6ab36; box-shadow:0 1px 4px #0006; }
