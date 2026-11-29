@@ -18,11 +18,11 @@ export function ProfileFrameCard({frame, compact = false, avatar, name, title, b
     '--copy-y': art.copyY + '%',
   } as CSSProperties : undefined
   return <span style={style} className={`achievement-identity${compact ? ' achievement-identity-compact' : ''} reward-frame-${frame ?? 'default'}${art ? ' achievement-identity-framed' : ''}${frame === 'rank_diamond' ? ' achievement-identity-hexagon' : ''}`}>
-    {art && <img className="frame-artwork" src={`/frames/${artId}.webp`} alt="" aria-hidden="true" width={art.width} height={art.height} decoding="async"/>}
+    {art && <img className="frame-artwork" src={`/frames/${artId}.webp`} alt="" aria-hidden="true" width={art.width} height={art.height} decoding="async" draggable={false}/>}
     <span className="frame-avatar">{avatar}</span>
     <span className="achievement-identity-copy">
       {!compact && <span className="eyebrow">{business ?? 'TU CUENTA'}</span>}
-      <strong className="achievement-user-name">{name}</strong>
+      <strong className="achievement-user-name" title={name}>{name}</strong>
       <span className="achievement-equipped-title">{title}</span>
       {balance != null && <span className="achievement-identity-points"><PointsBadge negative={balance.startsWith('-')}>{formatPoints(balance)} PTS</PointsBadge></span>}
       {badge && !compact && <span className="achievement-equipped-badge">{badge}</span>}
