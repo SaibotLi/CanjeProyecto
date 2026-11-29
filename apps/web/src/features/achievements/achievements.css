@@ -27,18 +27,19 @@
 .achievement-filters { display: flex; gap: .5rem; flex-wrap: wrap; }
 .achievement-filters button[aria-pressed='true'] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
 .achievement-filter-empty { grid-column: 1 / -1; text-align: center; padding: 1.25rem; border: 1px dashed var(--color-border); border-radius: .8rem; }
-.achievement-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.achievement-card { display: flex; flex-direction: column; min-width: 0; gap: .7rem; padding: clamp(1rem, 3vw, 1.4rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.2rem; }
-.achievement-card h3 { font-family: var(--font-display); font-size: 1.5rem; }
+.achievement-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.achievement-card { display: flex; flex-direction: column; min-width: 0; gap: .45rem; padding: clamp(.72rem, 2vw, 1rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: .9rem; }
+.achievement-card h3 { flex:1; min-width:0; font-family:var(--font-display); font-size:clamp(1rem,3.4vw,1.2rem); line-height:1.2; overflow-wrap:anywhere; }
 .achievement-card p { font-size: .8rem; overflow-wrap: anywhere; }
 .achievement-card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.achievement-sigil { font-size: 2rem; color: var(--reward-color); }
-.achievement-state { font-size: .56rem; font-weight: 700; letter-spacing: .08em; color: var(--color-text-muted); }
+.achievement-sigil { flex-shrink:0; font-size: 1.35rem; color: var(--reward-color); }
+.achievement-state { flex-shrink:0; font-size: .6rem; font-weight: 700; letter-spacing: .08em; color: var(--color-text-muted); }
 .achievement-reward-title { color: var(--reward-color); font-size: .9rem; }
-.achievement-condition { margin-top: auto; padding-top: 1rem; }
+.achievement-condition { margin-top:auto; padding-top:.25rem; color:var(--color-text-muted); line-height:1.35; }
 .achievement-card progress { width: 100%; height: 6px; accent-color: var(--reward-color); }
-.achievement-equip-actions { display: grid; gap: .5rem; margin-top: .5rem; }
-.achievement-equip-actions button { white-space: normal; min-width: 0; }
+.achievement-equip-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; margin-top:.15rem; }
+.achievement-equip-actions button { white-space:normal; min-width:0; min-height:44px; padding:.35rem .45rem; font-size:.75rem; line-height:1.25; }
+.achievement-equip-actions button:only-child { grid-column:1/-1; }
 .achievement-equip-actions button[aria-pressed='true'] { border-color: var(--reward-color); color: var(--color-text); }
 .achievement-reset { display: flex; flex-wrap: wrap; gap: .75rem; }
 .achievement-notice { padding: 1rem; border: 1px solid var(--color-border); border-radius: .8rem; font-size: .85rem; background: var(--color-surface); }
@@ -76,8 +77,8 @@
   .admin-header-actions .header-profile-card { flex-basis: 16rem; }
 }
 
-.achievement-bonus-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: .35rem; }
-.achievement-bonus-row .button-primary { min-height: 40px; padding: .4rem .85rem; font-size: .82rem; }
+.achievement-bonus-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: 0; }
+.achievement-bonus-row .button-primary { min-height:44px; padding:.35rem .65rem; font-size:.78rem; }
 .achievement-admin-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
 
 .achievement-card-locked { box-shadow: none; }
@@ -119,3 +120,22 @@
 .achievement-manual-body { display: grid; gap: .8rem; padding-top: 1rem; }
 .achievement-manual-body label { display: flex; gap: .6rem; align-items: center; }
 .achievement-manual-body select { min-height: 44px; width: 100%; padding: .5rem; color: var(--color-text); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: .5rem; }
+
+/* Compact catalog cards keep all reward information and 44px action targets. */
+.achievement-cards { gap:.7rem; }
+.achievement-card { border-radius:.9rem; }
+.achievement-card .achievement-description { line-height:1.35; color:var(--color-text-muted); }
+.achievement-reward-row { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .65rem; }
+.achievement-reward-row .achievement-reward-title { font-size:.82rem; overflow-wrap:anywhere; }
+.achievement-reward-row .achievement-frame-preview { margin:0; font-size:.76rem; }
+.achievement-frame-preview .achievement-frame-swatch { width:1.15rem; height:1.15rem; flex-shrink:0; }
+.achievement-progress-row { display:flex; align-items:center; gap:.5rem; }
+.achievement-progress-row progress { flex:1; min-width:0; height:5px; }
+.achievement-progress-row > span { font-size:.72rem; flex-shrink:0; }
+.achievement-bonus-row > .muted { font-size:.72rem; }
+.achievement-card .achievement-equip-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:360px) {
+  .achievement-card-top { flex-wrap:wrap; }
+  .achievement-card-top h3 { flex:1 1 60%; }
+  .achievement-card-top .achievement-state { margin-left:auto; }
+}

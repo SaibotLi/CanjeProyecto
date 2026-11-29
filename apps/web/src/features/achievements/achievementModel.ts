@@ -14,9 +14,9 @@ export const achievements = [
   {id: 'rank_platinum', name: 'Rango Platino', title: 'Referente del salón', icon: '✵', description: 'Tu constancia habla por vos.', metric: 'visits', target: 35, points: 220, recommended: true, frame: 'Platino'},
   {id: 'rank_emerald', name: 'Rango Esmeralda', title: 'Guardián de la casa', icon: '⬢', description: 'Una historia que dejó su marca.', metric: 'visits', target: 50, points: 350, recommended: true, frame: 'Esmeralda'},
   {id: 'rank_diamond', name: 'Rango Diamante', title: 'Leyenda de la casa', icon: '✷', description: 'El máximo reconocimiento a tu fidelidad.', metric: 'visits', target: 75, points: 500, recommended: true, frame: 'Diamante'},
-  {id: 'event_new_year', name: 'Brindis de Año Nuevo', title: 'Gala Dorada', icon: '✦', description: 'Celebraste la llegada del nuevo año en el local.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Año Nuevo'},
-  {id: 'event_christmas', name: 'Espíritu Navideño', title: 'Invierno Festivo', icon: '❄', description: 'Compartiste las fiestas en la barra.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Navidad'},
-  {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Neón', icon: '⚡', description: 'Fuiste parte de una noche especial de la comunidad.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Noche Neón'},
+  {id: 'event_new_year', name: 'Brindis de Año Nuevo', title: 'Gala Dorada', icon: '✦', description: 'Celebrá el año nuevo con una compra confirmada del 30 de diciembre al 2 de enero, inclusive, o una acreditación del equipo.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Año Nuevo'},
+  {id: 'event_christmas', name: 'Espíritu Navideño', title: 'Invierno Festivo', icon: '❄', description: 'Compartí las fiestas con una compra confirmada del 23 al 26 de diciembre, inclusive, o una acreditación del equipo.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Navidad'},
+  {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Neón', icon: '⚡', description: 'Participá en una noche especial y pedí al equipo que confirme tu visita.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Noche Neón'},
 ] as const
 export type AchievementId = typeof achievements[number]['id']
 export const achievementIds = achievements.map(a => a.id)
@@ -141,6 +141,7 @@ export function progressOf(id: AchievementId, profile: AchievementProfile): numb
   return profile.progress?.[id] ?? (metric === 'quiet' ? profile.quiet_visits : metric === 'visits' ? profile.visits : 0)
 }
 export function progressUnit(id: AchievementId): string {
+  if (id === 'event_new_year' || id === 'event_christmas') return 'celebraciones'
   const metric = achievements.find(a => a.id === id)!.metric
   return metric === 'weeks' ? 'semanas' : metric === 'redemptions' ? 'entregas' : metric === 'manual' ? 'validaciones' : 'días'
 }
@@ -150,6 +151,8 @@ export function conditionText(id: AchievementId, settings: AchievementSettings) 
   if (id === 'streak_4_weeks') return 'Compras en cuatro semanas consecutivas (lunes a domingo).'
   if (id === 'first_redemption') return 'Un premio efectivamente entregado en barra.'
   if (id === 'account_verified') return 'Cuenta verificada y primera compra confirmada.'
+  if (id === 'event_christmas') return 'Una compra confirmada del 23 al 26 de diciembre (hora local), o validación presencial del equipo con una compra confirmada.'
+  if (id === 'event_new_year') return 'Una compra confirmada del 30 de diciembre al 2 de enero (hora local), o validación presencial del equipo con una compra confirmada.'
   if (isManualAchievementId(id)) return 'Una compra confirmada y validación presencial del equipo.'
   return `${goal} ${goal === 1 ? 'día con una compra registrada' : 'días distintos con compras registradas'}.`
 }
@@ -164,8 +167,5 @@ export function frameName(id: AchievementId) {
 }
 export function visibleAchievements(profile: AchievementProfile) {
   const active = activeIds(profile.settings)
-  const nextRank = rankIds.filter(id => id.startsWith('rank_') && active.includes(id))
-    .find(id => progressOf(id, profile) < goalOf(id, profile.settings))
-  return achievements.filter(a => (active.includes(a.id) || profile.claimed_bonuses?.includes(a.id)) &&
-    (!a.id.startsWith('rank_') || a.id === nextRank || progressOf(a.id, profile) >= goalOf(a.id, profile.settings) || profile.claimed_bonuses?.includes(a.id)))
+  return achievements.filter(a => active.includes(a.id) || profile.claimed_bonuses?.includes(a.id))
 }

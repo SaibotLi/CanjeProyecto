@@ -94,21 +94,23 @@ export function CardPaletteEditor({
           <div>
             <h2 id="card-palette-title">Apariencia de {business.name}</h2>
             <p id="card-palette-help">
-              Tocá una combinación para probarla arriba en vivo sin bajar, o ajustá cada detalle abajo.
+              Probá una combinación o ajustá cada detalle. Los cambios se aplican al guardar.
             </p>
           </div>
           <button
             type="button"
             className="theme-preview-toggle"
+            aria-expanded={previewExpanded}
+            aria-controls="theme-live-preview"
             onClick={() => setPreviewExpanded(v => !v)}
           >
             {previewExpanded ? 'Ocultar vista previa' : 'Ver vista previa'}
           </button>
         </div>
 
-        <div className="theme-editor-layout">
+        <div className={`theme-editor-layout${previewExpanded ? "" : " theme-preview-hidden"}`}>
           {previewExpanded && (
-            <aside className="theme-preview-pane" aria-label="Vista previa en vivo">
+            <aside id="theme-live-preview" className="theme-preview-pane" aria-label="Vista previa en vivo">
               <div
                 className="business-theme card-palette-preview theme-live-preview"
                 data-template={theme.template}
@@ -117,26 +119,26 @@ export function CardPaletteEditor({
                 data-text-tone={theme.text_tone}
                 style={cardPaletteStyle(theme.card_palette) as CSSProperties}
               >
-                <p className="theme-preview-eyebrow">Vista previa en vivo · sin guardar todavía</p>
+                <p className="theme-preview-eyebrow">Vista previa · sin guardar</p>
                 <h3 className="theme-preview-heading">{business.name}</h3>
                 <MenuItemCard
-                  item={item ?? {
+                  item={{...(item ?? {
                     businessId: business.id, displayOrder: 0, id: 'palette-preview', categoryId: 'preview',
                     name: 'Producto de tu carta', description: 'Así se ven fondo, tarjeta, tipografía y botones.',
                     price: 8500, isAvailable: true, isFeatured: false, imagePresentation: 'cutout',
-                  }}
+                  }), isFeatured: false, description: undefined}}
                   currencyPerPoint={currencyPerPoint}
                   pointsEnabled={pointsEnabled}
                 />
                 <div className="theme-preview-buttons">
-                  <span className="button-primary">Botón principal</span>
-                  <span className="button-secondary">Secundario</span>
+                  <span className="button-primary">Botón de ejemplo</span>
                 </div>
               </div>
             </aside>
           )}
 
           <div className="theme-controls-pane">
+            <h3 className="theme-controls-heading">Combinaciones recomendadas</h3>
             <div className="theme-preset-strip" role="group" aria-label="Combinaciones recomendadas">
               {themePresets.map(preset => {
                 const active = isPresetSelected(theme, preset.values)

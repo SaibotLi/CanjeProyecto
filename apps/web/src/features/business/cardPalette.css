@@ -26,49 +26,61 @@
 .card-palette-error { border:1px solid var(--color-border);border-radius:.5rem;padding:.75rem; }
 @media(max-width:35rem) { .card-palette-options { grid-template-columns:minmax(0,1fr); }.card-palette-actions button { width:100%; } }
 
-.theme-editor-dialog { width: min(64rem, calc(100% - 1.25rem)); }
-.theme-editor-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
-.theme-editor-header h2 { margin: 0; }
-.theme-editor-header p { margin: .35rem 0 .75rem; }
-.theme-preview-toggle { display: none; min-height: 36px; padding: .35rem .75rem; border-radius: .6rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: .78rem; font-weight: 600; cursor: pointer; }
-.theme-editor-layout { display: grid; grid-template-columns: 0.9fr 1.15fr; gap: 1.1rem; align-items: start; }
-.theme-preview-pane { position: sticky; top: 0; z-index: 3; }
-.theme-controls-pane { min-width: 0; }
-.theme-preset-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-block: 0 1.15rem; }
-.theme-preset-btn { display: grid; gap: .25rem; text-align: left; padding: .7rem .85rem; border: 2px solid var(--color-border); border-radius: .85rem; background: var(--color-bg); color: var(--color-text); min-height: 58px; cursor: pointer; transition: transform 120ms, border-color 150ms, box-shadow 150ms; }
-.theme-preset-btn:hover:not(:disabled) { border-color: var(--color-primary); transform: translateY(-1px); }
-.theme-preset-active { border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent); }
-.theme-preset-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.theme-preset-btn strong { font-family: var(--font-display); font-size: .95rem; letter-spacing: .01em; color: var(--color-text); }
-.theme-preset-btn small { font-size: .72rem; color: var(--color-text-muted); }
-.theme-preset-pill { font-size: .66rem; font-weight: 700; padding: .15rem .5rem; border-radius: 999px; background: var(--color-primary); color: var(--color-on-primary); flex-shrink: 0; }
-.theme-template-option { background: linear-gradient(135deg, var(--opt-bg) 0%, var(--opt-surface) 100%); color: var(--opt-ink); border-color: color-mix(in srgb, var(--opt-ink) 18%, transparent); }
-.theme-template-option small { color: var(--opt-muted); }
-.theme-accent-chip { margin-left: auto; font-size: .68rem; font-weight: 700; padding: .18rem .48rem; border-radius: 999px; flex-shrink: 0; }
-.theme-font-sample { font-size: .95rem; }
-.theme-tone-crisp { color: #ffffff; text-shadow: 0 1px 0 #0004; }
-.theme-tone-warm { color: #f1dec0; }
-.theme-dot { width: 1.5rem; height: 1.5rem; border-radius: 999px; flex: 0 0 1.5rem; border: 2px solid var(--color-border); }
-.theme-tones-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.theme-live-preview { min-height: auto; padding: 1rem; border-radius: 1rem; border: 1px solid var(--color-border); display: grid; gap: .65rem; margin-block: 0; box-shadow: 0 10px 28px #0006; }
-.theme-preview-eyebrow { margin: 0; font-size: .7rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .06em; }
-.theme-preview-heading { font-family: var(--font-display); font-size: 1.3rem; margin: 0; color: var(--color-text); }
-.theme-preview-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .15rem; }
-.theme-preview-buttons .button-primary, .theme-preview-buttons .button-secondary { min-height: 36px; padding: .4rem .8rem; font-size: .8rem; }
-@media (max-width: 52rem) {
-  .theme-editor-layout { grid-template-columns: 1fr; }
-  .theme-preview-toggle { display: inline-flex; align-items: center; }
-  .theme-preview-pane { background: var(--color-bg); padding-bottom: .5rem; border-bottom: 1px solid var(--color-border); }
-  .theme-live-preview { padding: .75rem; gap: .45rem; }
-  .theme-live-preview .drink-description { display: none; }
+.theme-editor-dialog { width:min(64rem,calc(100% - 1.25rem)); padding:clamp(.75rem,2.5vw,1.5rem); }
+.theme-editor-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:.5rem .75rem; margin-bottom:.75rem; }
+.theme-editor-header h2 { margin:0; font-size:clamp(1.05rem,3vw,1.4rem); line-height:1.2; overflow-wrap:anywhere; }
+.theme-editor-header p { margin:.35rem 0 0; font-size:.75rem; line-height:1.4; color:var(--color-text-muted); }
+.theme-preview-toggle { display:inline-flex; align-items:center; justify-content:center; min-height:44px; max-width:8rem; padding:.35rem .6rem; border-radius:.65rem; border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); font-size:.72rem; font-weight:650; cursor:pointer; text-align:center; }
+.theme-editor-layout { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr); gap:1rem; align-items:start; }
+.theme-editor-layout.theme-preview-hidden { grid-template-columns:minmax(0,1fr); }
+.theme-preview-pane { position:sticky; top:0; min-width:0; }
+.theme-controls-pane { min-width:0; }
+.theme-controls-heading { font-size:.9rem; margin:0 0 .5rem; }
+.theme-preset-strip { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; margin-bottom:.8rem; align-items:start; grid-auto-rows:max-content; }
+.theme-preset-strip .theme-preset-btn.business-theme { display:grid; gap:.25rem; min-height:0; height:auto; align-content:center; text-align:left; padding:.55rem .7rem; border:1px solid var(--color-border); border-radius:.7rem; background:var(--color-bg); color:var(--color-text); cursor:pointer; }
+.theme-preset-strip .theme-preset-btn:hover:not(:disabled),.theme-preset-strip .theme-preset-active { border-color:var(--color-primary); box-shadow:0 0 0 1px var(--color-primary); }
+.theme-preset-top { display:flex; justify-content:space-between; align-items:center; gap:.35rem; min-width:0; flex-wrap:wrap; }
+.theme-preset-btn strong { font-family:var(--font-display); font-size:.86rem; letter-spacing:.01em; color:var(--color-text); overflow-wrap:anywhere; }
+.theme-preset-btn small { font-size:.67rem; color:var(--color-text-muted); line-height:1.25; }
+.theme-preset-pill { font-size:.63rem; font-weight:700; padding:.12rem .45rem; border-radius:999px; background:var(--color-primary); color:var(--color-on-primary); flex-shrink:0; }
+.theme-template-option { background:linear-gradient(135deg,var(--opt-bg),var(--opt-surface)); color:var(--opt-ink); border-color:color-mix(in srgb,var(--opt-ink) 18%,transparent); }
+.theme-template-option small { color:var(--opt-muted); }
+.theme-accent-chip { margin-left:auto; font-size:.65rem; font-weight:700; padding:.15rem .4rem; border-radius:999px; flex-shrink:0; }
+.theme-font-sample { font-size:.85rem; }
+.theme-tone-crisp { color:#fff; text-shadow:0 1px 0 #0004; }
+.theme-tone-warm { color:#f1dec0; }
+.theme-dot { width:1.25rem; height:1.25rem; border-radius:999px; flex:0 0 1.25rem; border:2px solid var(--color-border); }
+.theme-editor-dialog .card-palette-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; margin-block:.85rem; }
+.theme-editor-dialog .card-palette-options legend { margin-bottom:.4rem; }
+.theme-editor-dialog .card-palette-option { min-height:44px; gap:.4rem; padding:.45rem .5rem; border-radius:.65rem; }
+.theme-editor-dialog .card-palette-option > span:not(.theme-dot):not(.card-palette-swatch):not(.theme-accent-chip) { min-width:0; overflow-wrap:anywhere; }
+.theme-editor-dialog .card-palette-option strong { font-size:.78rem; line-height:1.3; }
+.theme-editor-dialog .card-palette-option small { font-size:.66rem; margin-top:.12rem; line-height:1.3; }
+.theme-editor-dialog .card-palette-swatch { flex-basis:1.5rem; height:1.5rem; }
+/* A nested theme is a sample, not a full-height application surface. */
+.theme-preview-pane .theme-live-preview.business-theme { min-height:0; padding:.75rem; border-radius:.85rem; border:1px solid var(--color-border); display:grid; gap:.4rem; margin:0; box-shadow:0 4px 14px #0002; }
+.theme-editor-dialog .theme-preview-eyebrow { margin:0; font-size:.61rem; line-height:1.2; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.05em; }
+.theme-preview-heading { font-family:var(--font-display); font-size:1.1rem; line-height:1.15; margin:0; color:var(--color-text); overflow-wrap:anywhere; }
+.theme-live-preview .drink-item { grid-template-columns:3.5rem minmax(0,1fr); min-height:0; border-radius:.65rem; box-shadow:none; }
+.theme-live-preview .drink-media { height:100%; min-height:3.65rem; }
+.theme-live-preview .drink-media-cutout .drink-image { padding:.2rem; }
+.theme-live-preview .drink-image-placeholder svg { width:1.75rem; height:1.75rem; }
+.theme-live-preview .drink-content { padding:.4rem .5rem; }
+.theme-live-preview .drink-title-row h3 { font-size:.78rem; line-height:1.2; }
+.theme-live-preview .drink-details { gap:.3rem; margin-top:.25rem; }
+.theme-live-preview .drink-price { font-size:.82rem; }
+.theme-live-preview .drink-points .points-badge { font-size:.66rem; }
+.theme-preview-buttons { display:flex; justify-content:flex-end; }
+.theme-preview-buttons .button-primary { min-height:0; padding:.3rem .65rem; font-size:.7rem; line-height:1.25; }
+.theme-editor-dialog .card-palette-actions { gap:.5rem; margin-top:.8rem; }
+@media(max-width:52rem) {
+  .theme-editor-layout { grid-template-columns:minmax(0,1fr); gap:.75rem; }
+  .theme-preview-pane { position:static; }
+  .theme-preset-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-@media (max-width: 35rem) {
-  .theme-tones-grid { grid-template-columns: 1fr; }
-  .theme-preset-strip { grid-template-columns: 1fr; }
+@media(max-width:35rem) {
+  .theme-editor-dialog .card-palette-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .theme-editor-dialog .card-palette-option { flex-wrap:wrap; align-content:center; }
+  .theme-editor-dialog .card-palette-option small { font-size:.64rem; }
+  .theme-editor-dialog .theme-accent-chip { display:none; }
 }
-
-/* Presets are miniature swatches, not full-height theme surfaces. */
-.theme-preset-strip { align-items:start; grid-auto-rows:max-content; }
-.theme-preset-strip .theme-preset-btn.business-theme { min-height:0; height:auto; align-content:center; padding:.75rem; gap:.4rem; }
-.theme-preset-top { min-width:0; flex-wrap:wrap; }
-.theme-preset-btn strong { overflow-wrap:anywhere; }

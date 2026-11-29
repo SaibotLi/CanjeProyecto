@@ -14,7 +14,7 @@ export function SeasonalAchievementSettings({settings, saved, onToggle, onActiva
   return <section className="seasonal-achievement-settings" aria-labelledby="seasonal-achievements-title">
     <div className="seasonal-achievement-heading">
       <div><span className="eyebrow">COLECCIÓN ESTACIONAL</span><h3 id="seasonal-achievements-title">Celebraciones que dejan huella</h3>
-        <p className="muted">Tres marcos especiales para premiar la participación presencial. Activá solo las campañas que quieras ofrecer.</p></div>
+        <p className="muted">Navidad y Año Nuevo se desbloquean con compras confirmadas en sus fechas o validación presencial. Noche Neón requiere validación del equipo.</p></div>
       <span className="outline-tag" role="status">{savedCount === null ? 'Sin confirmar' : `${savedCount} de 3 guardados`}</span>
     </div>
     {saved && savedCount !== 3 && <p className="achievement-notice">Los comercios que ya tenían su configuración conservan su selección anterior. Habilitá los eventos nuevos cuando estés listo.</p>}
@@ -39,7 +39,7 @@ export function SeasonalAchievementSettings({settings, saved, onToggle, onActiva
     </div>
     <div className="seasonal-achievement-actions">
       <button type="button" className="button-primary" disabled={disabled || (savedCount === 3 && eventIds.every(id => selected.includes(id)))} onClick={onActivateAll}>Activar los 3 eventos y guardar</button>
-      <small className="muted">Guarda también los cambios pendientes de este formulario. El equipo debe verificar la participación en barra; cada cliente necesita una compra confirmada. La activación no entrega puntos.</small>
+      <small className="muted">Guarda también los cambios pendientes de este formulario. La validación manual requiere una compra confirmada y verificación del equipo. Las fechas se calculan en la zona horaria del comercio. La activación no entrega puntos.</small>
     </div>
   </section>
 }

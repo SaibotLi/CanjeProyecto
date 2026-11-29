@@ -104,3 +104,16 @@ test('Theme catalog allowlists templates, accents, fonts, text tones and presets
     await assert.rejects(()=>saveBusinessTheme(h.auth,{reload(){throw Error('Unexpected read')}},businessId,{...next,font_preset:'evil'}),/apariencia válida/)
   }finally{await h.client.auth.dispose()}
 })
+
+test('Appearance editor embeds a compact horizontal sample and two-column mobile presets',async()=>{
+  const {readFile}=await import('node:fs/promises')
+  const jsx=await readFile(new URL('../src/features/business/CardPaletteEditor.tsx',import.meta.url),'utf8')
+  const css=await readFile(new URL('../src/features/business/cardPalette.css',import.meta.url),'utf8')
+  assert.match(jsx,/isFeatured: false, description: undefined/)
+  assert.match(jsx,/aria-expanded=\{previewExpanded\}/)
+  assert.match(jsx,/aria-controls="theme-live-preview"/)
+  assert.match(css,/\.theme-preview-pane \.theme-live-preview\.business-theme\s*\{[^}]*min-height:0/)
+  assert.match(css,/\.theme-live-preview \.drink-item\s*\{[^}]*grid-template-columns:3\.5rem minmax\(0,1fr\)/)
+  assert.match(css,/\.theme-preset-strip\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/)
+  assert.match(css,/\.theme-editor-layout\.theme-preview-hidden\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/)
+})

@@ -34,7 +34,7 @@ test('server response cannot display a locked or disabled reward',()=>{
   assert.throws(()=>readAchievementProfile({...snapshot,unlocked:['forged']}))
 })
 
-test('Seasonal cosmetics require explicit server unlock and are manual achievements',()=>{
+test('Seasonal cosmetics require explicit server unlock and remain manually awardable',()=>{
   for (const id of eventIds) {
     assert.equal(isManualAchievementId(id),true)
     const eventProfile={...snapshot,frame:id,unlocked:[id],frame_unlocked:[id],real_unlocked:[id]}
@@ -136,7 +136,7 @@ test('admin preview keeps cosmetic equipment available without inventing custome
   assert.throws(()=>readAchievementProfile({...snapshot,admin_preview:'true'}))
 })
 
-test('real server progress represents local date and week milestones; only the next future rank appears',()=>{
+test('real server progress represents local date and week milestones; all enabled rank milestones appear in order',()=>{
   const profile=readAchievementProfile({...snapshot,visits:10,quiet_visits:3,progress:{streak_4_weeks:4,first_redemption:1,follow_ig:1},frame_unlocked:['regular','ten_visits'],unlocked:['first','regular','ten_visits','quiet','streak_4_weeks'],frame:'ten_visits'})
   assert.equal(progressOf('streak_4_weeks',profile),4)
   assert.equal(progressOf('quiet',profile),3)
@@ -147,7 +147,7 @@ test('real server progress represents local date and week milestones; only the n
   assert.equal(bonusOf('account_verified',defaultSettings),25)
   assert.equal(profile.frame,'ten_visits')
   assert.ok(visibleAchievements(profile).some(a=>a.id==='rank_gold'))
-  assert.ok(!visibleAchievements(profile).some(a=>a.id==='rank_platinum'))
+  assert.deepEqual(visibleAchievements(profile).filter(a=>a.id.startsWith('rank_')).map(a=>a.id),['rank_gold','rank_platinum','rank_emerald','rank_diamond'])
   assert.ok(!activeIds(defaultSettings).includes('follow_ig'))
   assert.throws(()=>readAchievementProfile({...snapshot,progress:{streak_4_weeks:-1}}))
   assert.equal(readAchievementProfile({...snapshot,unlocked:['first','second_visit'],frame_unlocked:['second_visit'],frame:'second_visit'}).frame,null)
@@ -209,4 +209,25 @@ test('database progress contract uses purchased local dates, longest consecutive
   assert.match(currentCatalog,/if caller = customer then/)
   assert.match(currentCatalog,/private\.achievement_purchase_times\(p_business, customer, zone\)/)
   assert.doesNotMatch(currentCatalog,/grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
+})
+
+test('All twelve collectible milestones are visible, with calendar rules for Christmas and New Year', async()=>{
+  assert.deepEqual(visibleAchievements(snapshot).filter(a=>a.frame).map(a=>a.id),achievements.filter(a=>a.frame).map(a=>a.id))
+  assert.equal(achievements.filter(a=>a.frame).length,12)
+  assert.match(conditionText('event_christmas',defaultSettings),/23 al 26 de diciembre/)
+  assert.match(conditionText('event_new_year',defaultSettings),/30 de diciembre al 2 de enero/)
+  assert.match(conditionText('event_neon_night',defaultSettings),/validación presencial/)
+  const {readFile}=await import('node:fs/promises')
+  const sql=await readFile(new URL('../../../supabase/migrations/20261129020000_seasonal_purchase_achievements.sql',import.meta.url),'utf8')
+  assert.match(sql,/security definer set search_path = ''/)
+  assert.match(sql,/private\.achievement_purchase_times\(p_business, caller, b\.timezone\)/)
+  assert.match(sql,/extract\(month from local_time\) = 12 and extract\(day from local_time\) between 23 and 26/)
+  assert.match(sql,/extract\(month from local_time\) = 12 and extract\(day from local_time\) between 30 and 31/)
+  assert.match(sql,/extract\(month from local_time\) = 1 and extract\(day from local_time\) between 1 and 2/)
+  assert.match(sql,/when manual_ids \? a\.id then 1/)
+  assert.match(sql,/when a\.id = 'event_christmas' and christmas_purchase then 1/)
+  assert.match(sql,/when a\.id = 'event_new_year' and new_year_purchase then 1/)
+  assert.doesNotMatch(sql,/when a\.id = 'event_neon_night'/)
+  assert.match(sql,/active and \(cfg->'active_ids'\) \? a\.id and visits >= 1/)
+  assert.doesNotMatch(sql,/grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
 })

@@ -129,12 +129,12 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
             <article key={achievement.id} className={`achievement-card reward-frame-${frame ? achievement.id : "default"} ${unlocked ? "achievement-card-ready" : "achievement-card-locked"}`}>
               <div className="achievement-card-top">
                 <span className="achievement-sigil" aria-hidden="true">{achievement.icon}</span>
+                <h3>{achievement.name}</h3>
                 <span className="achievement-state">
                   {alreadyClaimed ? 'COMPLETADO' : data.admin_preview && !genuinelyUnlocked ? 'VISTA PREVIA' : claimable && bonus > 0 ? 'RECLAMABLE' : unlocked ? 'COMPLETADO' : 'BLOQUEADO'}
                 </span>
               </div>
-              <h3>{achievement.name}</h3>
-              <p>{achievement.description}</p>
+              <p className="achievement-description">{achievement.description}</p>
               {bonus > 0 && (
                 <div className="achievement-bonus-row">
                   <PointsBadge>+{bonus} PTS</PointsBadge>
@@ -151,11 +151,11 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
                   )}
                 </div>
               )}
-              <strong className="achievement-reward-title">{achievement.title}</strong>
-              {frame && <p className="achievement-frame-preview"><span aria-hidden="true" className="achievement-frame-swatch"/> Marco {frame}</p>}
+              <div className="achievement-reward-row"><strong className="achievement-reward-title">{achievement.title}</strong>
+              {frame && <p className="achievement-frame-preview"><span aria-hidden="true" className="achievement-frame-swatch"/> Marco {frame}</p>}</div>
               <p className="achievement-condition">{conditionText(achievement.id, data.settings)}</p>
-              <progress max={goal} value={Math.min(progress, goal)} aria-label={`Progreso de ${achievement.name}`} />
-              <span className="muted">{Math.min(progress, goal)} / {goal} {progressUnit(achievement.id)}</span>
+              <div className="achievement-progress-row"><progress max={goal} value={Math.min(progress, goal)} aria-label={`Progreso de ${achievement.name}`} />
+              <span className="muted">{Math.min(progress, goal)} / {goal} {progressUnit(achievement.id)}</span></div>
               <div className="achievement-equip-actions">
                 <button type="button" className="button-secondary" disabled={busy || !unlocked} aria-pressed={data.title === achievement.id} onClick={() => void equip('title', achievement.id)}>
                   {data.title === achievement.id ? 'Título equipado' : 'Usar título'}

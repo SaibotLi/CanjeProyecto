@@ -134,3 +134,12 @@ test('Operation registry keeps a sending or unrecoverable intent but releases he
   advance({status:'uncertain',storageError:true});flush();assert.equal(registry.size(),1)
   advance({status:'uncertain',storageError:false});flush();assert.equal(registry.size(),0)
 })
+
+test('Compact achievement cards keep progress and reward labels in shared rows with accessible actions',()=>{
+  const jsx=readFileSync(new URL('../src/features/achievements/ProfileRewards.tsx',import.meta.url),'utf8')
+  const css=readFileSync(new URL('../src/features/achievements/achievements.css',import.meta.url),'utf8')
+  assert.match(jsx,/achievement-card-top[\s\S]*?<h3>\{achievement.name\}<\/h3>/)
+  assert.match(jsx,/achievement-reward-row[\s\S]*?achievement-reward-title[\s\S]*?achievement-frame-preview/)
+  assert.match(jsx,/achievement-progress-row"><progress[\s\S]*?progressUnit/)
+  assert.match(css,/\.achievement-equip-actions button\s*\{[^}]*min-height:44px/)
+})
