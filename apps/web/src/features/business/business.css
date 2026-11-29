@@ -9,11 +9,19 @@
 .business-theme[data-template='warm']{--color-bg:#1b1714;--color-surface:#27201b;--color-surface-elevated:#352a21;--color-text:#fff6e7;--color-text-muted:#c2b6a7;--color-text-disabled:#897b6d;--color-border:#4b3d31;color-scheme:dark}
 .business-theme[data-template='light']{--color-bg:#f7f5f0;--color-surface:#ffffff;--color-surface-elevated:#ece8df;--color-text:#1a1917;--color-text-muted:#5a5750;--color-text-disabled:#827e75;--color-border:#d7d2c7;color-scheme:light}
 
+.business-theme[data-template='mist']{--color-bg:#eef1f4;--color-surface:#ffffff;--color-surface-elevated:#e1e6eb;--color-text:#111827;--color-text-muted:#465365;--color-text-disabled:#465365;--color-border:#a6b1bf;color-scheme:light}
+.business-theme[data-template='sage']{--color-bg:#edf3ee;--color-surface:#ffffff;--color-surface-elevated:#dce8de;--color-text:#16241a;--color-text-muted:#405846;--color-text-disabled:#405846;--color-border:#a4b8a7;color-scheme:light}
+.business-theme[data-template='sand']{--color-bg:#f6efe4;--color-surface:#fffaf2;--color-surface-elevated:#e9dcc8;--color-text:#2c1f16;--color-text-muted:#604a36;--color-text-disabled:#604a36;--color-border:#b8a28a;color-scheme:light}
+.business-theme[data-template='blush']{--color-bg:#f9eff2;--color-surface:#ffffff;--color-surface-elevated:#f0dce4;--color-text:#2d1620;--color-text-muted:#694451;--color-text-disabled:#694451;--color-border:#c6a3b1;color-scheme:light}
+.business-theme[data-template='midnight']{--color-bg:#0c0b1d;--color-surface:#161430;--color-surface-elevated:#242044;--color-text:#f5f3ff;--color-text-muted:#c8c3e2;--color-text-disabled:#c8c3e2;--color-border:#625b87;color-scheme:dark}
+.business-theme[data-template='espresso']{--color-bg:#140f0c;--color-surface:#211914;--color-surface-elevated:#35271f;--color-text:#faf0e6;--color-text-muted:#d1b9a5;--color-text-disabled:#d1b9a5;--color-border:#80604b;color-scheme:dark}
+.business-theme[data-template='carbon']{--color-bg:#050506;--color-surface:#111215;--color-surface-elevated:#202126;--color-text:#fafafa;--color-text-muted:#c5c8ce;--color-text-disabled:#c5c8ce;--color-border:#656873;color-scheme:dark}
+
 /* Contrast-safe text tone overrides */
 .business-theme[data-text-tone='crisp']{--color-text:#ffffff;--color-text-muted:#c4cbd4}
 .business-theme[data-text-tone='warm']{--color-text:#f6ecd9;--color-text-muted:#c9baa4}
-.business-theme[data-template='light'][data-text-tone='crisp']{--color-text:#09090b;--color-text-muted:#47494f}
-.business-theme[data-template='light'][data-text-tone='warm']{--color-text:#2b2118;--color-text-muted:#6c5845}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-text-tone='crisp']{--color-text:#09090b;--color-text-muted:#47494f}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-text-tone='warm']{--color-text:#2b2118;--color-text-muted:#6c5845}
 
 /* Curated typography presets (served locally via fontsource) */
 .business-theme[data-font='industrial']{--font-display:'Oswald Variable','Arial Narrow',sans-serif;--font-body:'Inter Variable',system-ui,sans-serif}
@@ -29,12 +37,12 @@
 .business-theme[data-accent='terracotta']{--color-primary:#f9734b;--color-primary-bright:#ff9473;--color-accent:#f9734b;--color-on-primary:#2a0d05}
 .business-theme[data-accent='lime']{--color-primary:#a3e635;--color-primary-bright:#bef264;--color-accent:#a3e635;--color-on-primary:#142605}
 
-.business-theme[data-template='light'][data-accent='amber']{--color-primary:#8a5e00;--color-primary-bright:#6e4a00;--color-accent:#8a5e00;--color-on-primary:#fff}
-.business-theme[data-template='light'][data-accent='teal']{--color-primary:#006e59;--color-primary-bright:#005444;--color-accent:#006e59;--color-on-primary:#fff}
-.business-theme[data-template='light'][data-accent='rose']{--color-primary:#a3224f;--color-primary-bright:#841a3f;--color-accent:#a3224f;--color-on-primary:#fff}
-.business-theme[data-template='light'][data-accent='blue']{--color-primary:#1d56a5;--color-primary-bright:#164282;--color-accent:#1d56a5;--color-on-primary:#fff}
-.business-theme[data-template='light'][data-accent='terracotta']{--color-primary:#b83b18;--color-primary-bright:#962f12;--color-accent:#b83b18;--color-on-primary:#fff}
-.business-theme[data-template='light'][data-accent='lime']{--color-primary:#3f6212;--color-primary-bright:#314d0e;--color-accent:#3f6212;--color-on-primary:#fff}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='amber']{--color-primary:#8a5e00;--color-primary-bright:#6e4a00;--color-accent:#8a5e00;--color-on-primary:#fff}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='teal']{--color-primary:#006e59;--color-primary-bright:#005444;--color-accent:#006e59;--color-on-primary:#fff}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='rose']{--color-primary:#a3224f;--color-primary-bright:#841a3f;--color-accent:#a3224f;--color-on-primary:#fff}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='blue']{--color-primary:#1d56a5;--color-primary-bright:#164282;--color-accent:#1d56a5;--color-on-primary:#fff}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='terracotta']{--color-primary:#b83b18;--color-primary-bright:#962f12;--color-accent:#b83b18;--color-on-primary:#fff}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='lime']{--color-primary:#3f6212;--color-primary-bright:#314d0e;--color-accent:#3f6212;--color-on-primary:#fff}
 
 /* Consistent button hover feedback across themes */
 .business-theme .button-primary{transition:background-color 150ms,border-color 150ms,transform 120ms}
@@ -59,3 +67,16 @@
 .share-kit-card{display:grid;gap:.65rem;align-content:start;padding:1rem;border-radius:.9rem;border:1px solid var(--color-border);background:var(--color-bg)}
 .share-kit-card h3{margin:0;font-size:1rem}
 .share-poster-preview{width:100%;max-width:17rem;height:auto;border-radius:.75rem;border:1px solid var(--color-border);justify-self:center}
+
+.business-theme[data-accent='violet']{--color-primary:#b6a1ff;--color-primary-bright:#d1c3ff;--color-accent:#b6a1ff;--color-on-primary:#0b0f14}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='violet']{--color-primary:#6335a8;--color-primary-bright:#49247f;--color-accent:#6335a8;--color-on-primary:#fff}
+.business-theme[data-accent='emerald']{--color-primary:#58e0aa;--color-primary-bright:#8af0c4;--color-accent:#58e0aa;--color-on-primary:#0b0f14}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='emerald']{--color-primary:#006c49;--color-primary-bright:#005136;--color-accent:#006c49;--color-on-primary:#fff}
+.business-theme[data-accent='crimson']{--color-primary:#ff829c;--color-primary-bright:#ffafbf;--color-accent:#ff829c;--color-on-primary:#0b0f14}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='crimson']{--color-primary:#a41940;--color-primary-bright:#7b1030;--color-accent:#a41940;--color-on-primary:#fff}
+.business-theme[data-accent='gold']{--color-primary:#f5ce65;--color-primary-bright:#ffe196;--color-accent:#f5ce65;--color-on-primary:#0b0f14}
+.business-theme:is([data-template='light'],[data-template='mist'],[data-template='sage'],[data-template='sand'],[data-template='blush'])[data-accent='gold']{--color-primary:#795000;--color-primary-bright:#5f3e00;--color-accent:#795000;--color-on-primary:#fff}
+.business-theme[data-radius='editorial'] :is(.drink-item,.button-primary,.button-secondary,.menu-category-link){border-radius:.3rem}
+.business-theme[data-radius='pill'] :is(.button-primary,.button-secondary,.menu-category-link){border-radius:999px}
+.business-theme[data-backdrop='glow']{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--color-primary) 8%,var(--color-bg)),var(--color-bg) 32rem)}
+

@@ -84,3 +84,7 @@
   .theme-editor-dialog .card-palette-option small { font-size:.64rem; }
   .theme-editor-dialog .theme-accent-chip { display:none; }
 }
+.theme-editor-dialog .theme-template-option { min-height:44px; padding:.4rem; }
+.theme-editor-dialog .theme-template-option small { display:none; }
+.theme-preset-choice { min-height:44px; text-align:left; font-size:.8rem; }
+

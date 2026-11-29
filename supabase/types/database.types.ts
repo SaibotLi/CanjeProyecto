@@ -301,6 +301,8 @@ export type Database = {
           created_at: string
           description: string
           font_preset: string
+          radius: string
+          backdrop: string
           google_maps_url: string
           instagram_handle: string
           logo_path: string | null
@@ -322,6 +324,8 @@ export type Database = {
           created_at?: string
           description?: string
           font_preset?: string
+          radius?: string
+          backdrop?: string
           google_maps_url?: string
           instagram_handle?: string
           logo_path?: string | null
@@ -343,6 +347,8 @@ export type Database = {
           created_at?: string
           description?: string
           font_preset?: string
+          radius?: string
+          backdrop?: string
           google_maps_url?: string
           instagram_handle?: string
           logo_path?: string | null

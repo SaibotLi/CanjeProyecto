@@ -22,7 +22,7 @@ function harness(fetch,permissions=authority()){
 const response=data=>new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}})
 function luminance(hex){const rgb=hex.match(/[a-f\d]{2}/gi).map(v=>parseInt(v,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722}
 test('Curated palettes have readable text and cannot inject arbitrary CSS; original preserves the theme',()=>{
-  assert.equal(cardPalettes.length,6)
+  assert.equal(cardPalettes.length,9)
   for(const p of cardPalettes){assert.ok(isCardPalette(p.id));if(p.id==='original')continue
     for(const text of [p.text,p.muted]){const values=[luminance(text),luminance(p.surface)].sort((a,b)=>b-a);assert.ok((values[0]+.05)/(values[1]+.05)>=4.5,`${p.id}: readable text`)}
     const css=cardPaletteStyle(p.id);assert.ok(Object.keys(css).every(k=>k.startsWith('--card-')));assert.equal(css['--card-media'],p.media)
@@ -78,11 +78,11 @@ test('Invalid palettes are rejected before permission reads or network access',a
 })
 
 test('Theme catalog allowlists templates, accents, fonts, text tones and presets without arbitrary CSS',async()=>{
-  assert.equal(themeTemplates.length,7)
-  assert.equal(themeAccents.length,6)
+  assert.equal(themeTemplates.length,14)
+  assert.equal(themeAccents.length,10)
   assert.equal(themeFonts.length,4)
   assert.equal(themeTextTones.length,3)
-  assert.equal(themePresets.length,4)
+  assert.equal(themePresets.length,12)
   for(const preset of themePresets){
     assert.ok(isThemeTemplate(preset.values.template))
     assert.ok(isThemeAccent(preset.values.accent))
@@ -116,4 +116,37 @@ test('Appearance editor embeds a compact horizontal sample and two-column mobile
   assert.match(css,/\.theme-live-preview \.drink-item\s*\{[^}]*grid-template-columns:3\.5rem minmax\(0,1fr\)/)
   assert.match(css,/\.theme-preset-strip\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/)
   assert.match(css,/\.theme-editor-layout\.theme-preview-hidden\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/)
+})
+
+test('Expanded appearance tokens retain AA contrast for text, buttons and points',async()=>{
+  const {readFile}=await import('node:fs/promises')
+  const css=await readFile(new URL('../src/features/business/business.css',import.meta.url),'utf8')
+  const points=await readFile(new URL('../src/components/points-badge.css',import.meta.url),'utf8')
+  const ratio=(a,b)=>{const [hi,lo]=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (hi+.05)/(lo+.05)}
+  const tokens=rule=>Object.fromEntries([...rule.matchAll(/--([\w-]+):\s*(#[\da-f]{3,6})(?=[;}])/gi)].map(([,key,value])=>[key,value.length===4?'#'+value.slice(1).split('').map(c=>c+c).join(''):value]))
+  for(const template of themeTemplates) {
+    const rule=css.match(new RegExp("\\.business-theme\\[data-template='"+template.id+"'\\]\\{([^}]+)\\}"))?.[1]
+    assert.ok(rule,template.id)
+    const t=tokens(rule+'}')
+    for(const background of [t['color-bg'],t['color-surface'],t['color-surface-elevated']]) for(const ink of [t['color-text'],t['color-text-muted']]) assert.ok(ratio(ink,background)>=4.5,template.id+' '+ink+' '+background)
+  }
+  for(const accent of themeAccents) {
+    assert.ok(ratio(accent.dark,'#0b0f14')>=4.5,accent.id+' dark')
+    assert.ok(ratio(accent.light,'#ffffff')>=4.5,accent.id+' light')
+  }
+  assert.ok(ratio('#f4c900','#302713')>=7)
+  assert.ok(ratio('#78350f','#fef3c7')>=7)
+  assert.match(points,/--points-light-bg:#fef3c7;--points-light-ink:#78350f;--points-light-border:#b45309/)
+})
+
+test('New presets persist optional finishes in the same authorized presentation update',async()=>{
+  const preset=themePresets.find(p=>p.id==='bar-night').values
+  let body
+  const h=harness(async(_url,options)=>{body=JSON.parse(options.body);return response({business_id:businessId})})
+  try {
+    assert.deepEqual(await saveBusinessTheme(h.auth,h.store,businessId,preset),preset)
+    assert.equal(body.radius,'soft')
+    assert.equal(body.backdrop,'glow')
+    await assert.rejects(()=>saveBusinessTheme(h.auth,{reload(){throw Error('Unexpected read')}},businessId,{...preset,radius:'invalid'}),/apariencia válida/)
+  } finally {await h.client.auth.dispose()}
 })

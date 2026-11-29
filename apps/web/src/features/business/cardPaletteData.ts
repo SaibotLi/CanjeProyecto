@@ -2,7 +2,7 @@ import type {AuthStore} from '../auth/sessionStore'
 import type {AuthorityStore,AuthorityState} from '../authority/authorityStore'
 import {AdminError} from '../admin/adminData'
 import {isCardPalette} from './cardPalettes'
-import {isThemeAccent,isThemeFont,isThemeTemplate,isThemeTextTone,type BusinessThemeValues} from './themeCatalog'
+import {isThemeAccent,isThemeRadius,isThemeBackdrop,isThemeFont,isThemeTemplate,isThemeTextTone,type BusinessThemeValues} from './themeCatalog'
 
 export function canEditCardPalette(state: AuthorityState, businessId: string, userId: string | undefined) {
   return !!userId && state.status === 'ready' && !state.checking && state.userId === userId && state.data?.userId === userId
@@ -41,6 +41,8 @@ export async function saveBusinessTheme(
     || !isCardPalette(values.card_palette)
     || !isThemeFont(values.font_preset)
     || !isThemeTextTone(values.text_tone)
+    || (values.radius !== undefined && !isThemeRadius(values.radius))
+    || (values.backdrop !== undefined && !isThemeBackdrop(values.backdrop))
   ) {
     throw new AdminError('Elegí una combinación de apariencia válida.', 'validation')
   }
@@ -63,6 +65,8 @@ export async function saveBusinessTheme(
       card_palette: values.card_palette,
       font_preset: values.font_preset,
       text_tone: values.text_tone,
+      ...(values.radius !== undefined ? {radius:values.radius} : {}),
+      ...(values.backdrop !== undefined ? {backdrop:values.backdrop} : {}),
     }
     const result = await auth.getClient().from('business_presentation').update(updateBody).eq('business_id', businessId)
       .select('business_id').setHeader('Authorization', `Bearer ${session.access_token}`).abortSignal(AbortSignal.timeout(15000)).single()

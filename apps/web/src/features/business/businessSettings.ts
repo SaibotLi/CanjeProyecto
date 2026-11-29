@@ -2,14 +2,15 @@ import type {AuthStore} from '../auth/sessionStore'
 import type {AuthorityStore} from '../authority/authorityStore'
 import type {Presentation} from './businessData'
 import {AdminError,uploadMenuImage,type UploadedAsset} from '../admin/adminData'
-import {isThemeAccent,isThemeFont,isThemeTemplate,isThemeTextTone} from './themeCatalog'
+import {isCardPalette} from './cardPalettes'
+import {isThemeAccent,isThemeRadius,isThemeBackdrop,isThemeFont,isThemeTemplate,isThemeTextTone} from './themeCatalog'
 
 import {isGoogleMapsUrl} from './googleMapsUrl'
 
 export type PresentationDraft = Pick<
   Presentation,
   'tagline' | 'description' | 'city' | 'region' | 'country_code' | 'address' | 'contact_phone' | 'instagram_handle' | 'website_url' | 'google_maps_url' | 'template' | 'accent' | 'font_preset' | 'text_tone'
-> & {name: string}
+> & {name: string; radius?: string; backdrop?: string; card_palette?: string}
 
 export function presentationPayload(draft: PresentationDraft) {
   const fontPreset = draft.font_preset ?? 'industrial'
@@ -29,6 +30,9 @@ export function presentationPayload(draft: PresentationDraft) {
     accent: draft.accent,
     font_preset: fontPreset,
     text_tone: textTone,
+    ...(draft.radius !== undefined ? {radius:draft.radius} : {}),
+    ...(draft.backdrop !== undefined ? {backdrop:draft.backdrop} : {}),
+    ...(draft.card_palette !== undefined ? {card_palette:draft.card_palette} : {}),
   }
   const name = draft.name.trim()
   if (
@@ -42,6 +46,9 @@ export function presentationPayload(draft: PresentationDraft) {
     || !isThemeAccent(data.accent)
     || !isThemeFont(data.font_preset)
     || !isThemeTextTone(data.text_tone)
+    || (draft.radius !== undefined && !isThemeRadius(draft.radius))
+    || (draft.backdrop !== undefined && !isThemeBackdrop(draft.backdrop))
+    || (draft.card_palette !== undefined && !isCardPalette(draft.card_palette))
   ) {
     throw new AdminError('Revisá los datos y los límites del formulario.', 'validation')
   }

@@ -67,7 +67,7 @@ test('Badge ink/background pairs meet 4.5:1 in both light and dark modes and eve
   for (const palette of cardPalettes) {
     if (palette.id === 'original') continue
     const variables = cardPaletteStyle(palette.id)
-    const tone = palette.id === 'sand' ? 'light' : 'dark'
+    const tone = ['sand','sage'].includes(palette.id) ? 'light' : 'dark'
     assert.equal(variables['--card-points-bg'],`var(--points-${tone}-bg)`)
     assert.equal(variables['--card-points-ink'],`var(--points-${tone}-ink)`)
   }

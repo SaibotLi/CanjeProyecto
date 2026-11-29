@@ -9,6 +9,11 @@ import {cardPalettes,cardPaletteStyle,isCardPalette,type CardPalette} from './ca
 import {saveBusinessTheme} from './cardPaletteData'
 import {
   isThemeAccent,
+  isLightTemplate,
+  isThemeRadius,
+  isThemeBackdrop,
+  themeRadii,
+  themeBackdrops,
   isThemeFont,
   isThemeTemplate,
   isThemeTextTone,
@@ -26,6 +31,8 @@ const isPresetSelected = (a: BusinessThemeValues, b: BusinessThemeValues) =>
   && a.card_palette === b.card_palette
   && a.font_preset === b.font_preset
   && a.text_tone === b.text_tone
+  && (a.radius ?? 'soft') === (b.radius ?? 'soft')
+  && (a.backdrop ?? 'solid') === (b.backdrop ?? 'solid')
 
 export function CardPaletteEditor({
   business,
@@ -51,6 +58,8 @@ export function CardPaletteEditor({
     card_palette: isCardPalette(business.presentation.card_palette) ? business.presentation.card_palette : 'original',
     font_preset: isThemeFont(business.presentation.font_preset) ? business.presentation.font_preset : 'industrial',
     text_tone: isThemeTextTone(business.presentation.text_tone) ? business.presentation.text_tone : 'auto',
+    radius: isThemeRadius(business.presentation.radius) ? business.presentation.radius : 'soft',
+    backdrop: isThemeBackdrop(business.presentation.backdrop) ? business.presentation.backdrop : 'solid',
   }))
   const [previewExpanded, setPreviewExpanded] = useState(true)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
@@ -116,7 +125,7 @@ export function CardPaletteEditor({
                 data-template={theme.template}
                 data-accent={theme.accent}
                 data-font={theme.font_preset}
-                data-text-tone={theme.text_tone}
+                data-text-tone={theme.text_tone} data-radius={theme.radius ?? 'soft'} data-backdrop={theme.backdrop ?? 'solid'}
                 style={cardPaletteStyle(theme.card_palette) as CSSProperties}
               >
                 <p className="theme-preview-eyebrow">Vista previa · sin guardar</p>
@@ -138,8 +147,8 @@ export function CardPaletteEditor({
           )}
 
           <div className="theme-controls-pane">
-            <h3 className="theme-controls-heading">Combinaciones recomendadas</h3>
-            <div className="theme-preset-strip" role="group" aria-label="Combinaciones recomendadas">
+            <h3 className="theme-controls-heading">Estilos recomendados (1 clic)</h3>
+            <div className="theme-preset-strip" role="group" aria-label="Estilos recomendados (1 clic)">
               {themePresets.map(preset => {
                 const active = isPresetSelected(theme, preset.values)
                 return (
@@ -150,7 +159,7 @@ export function CardPaletteEditor({
                     data-template={preset.values.template}
                     data-accent={preset.values.accent}
                     data-font={preset.values.font_preset}
-                    data-text-tone={preset.values.text_tone}
+                    data-text-tone={preset.values.text_tone} data-radius={preset.values.radius ?? 'soft'} data-backdrop={preset.values.backdrop ?? 'solid'}
                     style={cardPaletteStyle(preset.values.card_palette) as CSSProperties}
                     aria-pressed={active}
                     disabled={busy}
@@ -168,15 +177,15 @@ export function CardPaletteEditor({
 
             <fieldset disabled={busy} className="card-palette-options">
               <legend>Fondo de la app</legend>
-              {themeTemplates.map(tpl => (
+              {[...themeTemplates].sort((a,b)=>Number(isLightTemplate(b.id))-Number(isLightTemplate(a.id))).map(tpl => (
                 <label
                   className="card-palette-option theme-template-option"
                   key={tpl.id}
                   style={{
                     '--opt-bg': tpl.bg,
                     '--opt-surface': tpl.surface,
-                    '--opt-ink': tpl.id === 'light' ? '#14171c' : '#f4f6f9',
-                    '--opt-muted': tpl.id === 'light' ? '#525b68' : '#b8c3d0',
+                    '--opt-ink': isLightTemplate(tpl.id) ? '#14171c' : '#f4f6f9',
+                    '--opt-muted': isLightTemplate(tpl.id) ? '#525b68' : '#b8c3d0',
                   } as CSSProperties}
                 >
                   <input
@@ -195,7 +204,7 @@ export function CardPaletteEditor({
             <fieldset disabled={busy} className="card-palette-options">
               <legend>Botones, hover e íconos</legend>
               {themeAccents.map(acc => {
-                const hex = theme.template === 'light' ? acc.light : acc.dark
+                const hex = isLightTemplate(theme.template) ? acc.light : acc.dark
                 return (
                   <label className="card-palette-option" key={acc.id}>
                     <input
@@ -213,7 +222,7 @@ export function CardPaletteEditor({
                     <span><strong>{acc.name}</strong></span>
                     <span
                       className="theme-accent-chip"
-                      style={{background: hex, color: theme.template === 'light' ? '#ffffff' : '#0b0f14'}}
+                      style={{background: hex, color: isLightTemplate(theme.template) ? '#ffffff' : '#0b0f14'}}
                       aria-hidden="true"
                     >
                       Ver
@@ -259,6 +268,8 @@ export function CardPaletteEditor({
               ))}
             </fieldset>
 
+            <fieldset disabled={busy} className="card-palette-options"><legend>Bordes</legend>{themeRadii.map(value=><label key={value} className="card-palette-option"><input type="radio" name="theme-radius" checked={(theme.radius ?? 'soft')===value} onChange={()=>setTheme(t=>({...t,radius:value}))}/><span>{({soft:'Suaves',editorial:'Editorial',pill:'Cápsula'})[value]}</span></label>)}</fieldset>
+            <fieldset disabled={busy} className="card-palette-options"><legend>Acabado del fondo</legend>{themeBackdrops.map(value=><label key={value} className="card-palette-option"><input type="radio" name="theme-backdrop" checked={(theme.backdrop ?? 'solid')===value} onChange={()=>setTheme(t=>({...t,backdrop:value}))}/><span>{value==='solid'?'Liso':'Luz ambiental'}</span></label>)}</fieldset>
             <fieldset disabled={busy} className="card-palette-options theme-tones-grid">
               <legend>Tono de texto</legend>
               {themeTextTones.map(tone => (

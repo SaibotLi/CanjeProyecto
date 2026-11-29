@@ -1,6 +1,6 @@
 import type {Business} from './businessData'
 import {platformBrand} from '../../config/platform'
-import {isThemeAccent, isThemeTemplate, themeAccents, themeTemplates} from './themeCatalog'
+import {isThemeAccent, isThemeTemplate, isLightTemplate, themeAccents, themeTemplates} from './themeCatalog'
 
 export type PosterInkMode = 'brand' | 'print'
 
@@ -30,7 +30,7 @@ export function resolvePosterColors(business: Pick<Business, 'presentation'>, in
   const accId = isThemeAccent(business.presentation.accent) ? business.presentation.accent : 'amber'
   const tpl = themeTemplates.find(t => t.id === tplId) ?? themeTemplates[0]
   const acc = themeAccents.find(a => a.id === accId) ?? themeAccents[0]
-  const isLightTemplate = tpl.id === 'light'
+  const lightTemplate = isLightTemplate(tpl.id)
 
   if (inkMode === 'print') {
     return {
@@ -46,11 +46,11 @@ export function resolvePosterColors(business: Pick<Business, 'presentation'>, in
   return {
     bg: tpl.bg,
     surface: tpl.surface,
-    border: isLightTemplate ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.16)',
-    text: isLightTemplate ? '#111827' : '#f8fafc',
-    muted: isLightTemplate ? '#4b5563' : '#cbd5e1',
-    accent: isLightTemplate ? acc.light : acc.dark,
-    onAccent: isLightTemplate ? '#ffffff' : '#0b0f14',
+    border: lightTemplate ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.16)',
+    text: lightTemplate ? '#111827' : '#f8fafc',
+    muted: lightTemplate ? '#4b5563' : '#cbd5e1',
+    accent: lightTemplate ? acc.light : acc.dark,
+    onAccent: lightTemplate ? '#ffffff' : '#0b0f14',
   }
 }
 

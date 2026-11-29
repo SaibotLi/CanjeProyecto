@@ -7,7 +7,7 @@ import {useAuth} from '../features/auth/authContext'
 import {useAuthority} from '../features/authority/authorityContext'
 import {useBusiness} from '../features/business/businessContext'
 import {savePresentation,type PresentationDraft} from '../features/business/businessSettings'
-import {themeAccents,themeFonts,themeTemplates,themeTextTones} from '../features/business/themeCatalog'
+import {themeAccents,themeFonts,themeTemplates,themeTextTones,themePresets,themeRadii,themeBackdrops,isLightTemplate} from '../features/business/themeCatalog'
 import {AuthStatus} from '../features/auth/components/AuthStatus'
 import {AdminError,adminMessage,imageExtension,type UploadedAsset} from '../features/admin/adminData'
 
@@ -36,7 +36,10 @@ function SettingsForm(){
       <label htmlFor="business-website">Sitio web (opcional)</label><input id="business-website" type="url" maxLength={2048} placeholder="https://" value={draft.website_url} onChange={e=>field('website_url',e.target.value)}/>
       <label htmlFor="business-maps">Link de Google Maps (opcional)</label><input id="business-maps" type="url" maxLength={2048} value={draft.google_maps_url??''} onChange={e=>field('google_maps_url',e.target.value)}/><small className="muted">Solo para invitar a dejar una reseña voluntaria; nunca a cambio de puntos ni premios.</small>
     </fieldset><fieldset disabled={disabled||busy}><legend>Apariencia</legend>
-      <label htmlFor="business-template">Fondo de la app</label><select id="business-template" value={draft.template} onChange={e=>field('template',e.target.value)}>{themeTemplates.map(t=><option key={t.id} value={t.id}>{t.name} · {t.description}</option>)}</select>
+      <p className="muted">Estilos recomendados (1 clic). Guardá para aplicar al comercio.</p><div className="theme-preset-strip">{themePresets.map(p=><button key={p.id} type="button" className="theme-preset-choice button-secondary" onClick={()=>setDraft(d=>({...d,...p.values,radius:p.values.radius??'soft',backdrop:p.values.backdrop??'solid'}))}>{p.name}</button>)}</div>
+      <label htmlFor="business-radius">Bordes</label><select id="business-radius" value={draft.radius??'soft'} onChange={e=>field('radius',e.target.value)}>{themeRadii.map(r=><option key={r}>{r}</option>)}</select>
+      <label htmlFor="business-backdrop">Fondo ambiental</label><select id="business-backdrop" value={draft.backdrop??'solid'} onChange={e=>field('backdrop',e.target.value)}>{themeBackdrops.map(r=><option key={r}>{r}</option>)}</select>
+      <label htmlFor="business-template">Fondo de la app</label><select id="business-template" value={draft.template} onChange={e=>field('template',e.target.value)}>{[...themeTemplates].sort((a,b)=>Number(isLightTemplate(b.id))-Number(isLightTemplate(a.id))).map(t=><option key={t.id} value={t.id}>{t.name} · {t.description}</option>)}</select>
       <label htmlFor="business-accent">Botones, hover e íconos</label><select id="business-accent" value={draft.accent} onChange={e=>field('accent',e.target.value)}>{themeAccents.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>
       <label htmlFor="business-font">Tipografía</label><select id="business-font" value={draft.font_preset??'industrial'} onChange={e=>field('font_preset',e.target.value)}>{themeFonts.map(f=><option key={f.id} value={f.id}>{f.name} · {f.description}</option>)}</select>
       <label htmlFor="business-text-tone">Tono de texto</label><select id="business-text-tone" value={draft.text_tone??'auto'} onChange={e=>field('text_tone',e.target.value)}>{themeTextTones.map(t=><option key={t.id} value={t.id}>{t.name} · {t.description}</option>)}</select>
