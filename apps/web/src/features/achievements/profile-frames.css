@@ -68,7 +68,7 @@
 }
 /* Reduce only the menu header; the full profile and artwork remain unchanged. */
 .menu-app .header-inner:has(> .header-profile-card .achievement-identity-framed) { padding-block:.35rem; }
-/* The authoritative balance is part of the identity, immediately under the title. */
+/* The authoritative balance uses its own row, never an overlay. */
 .achievement-identity-points { display:flex; min-width:0; justify-content:flex-start; }
 .achievement-identity-points .points-badge { text-shadow:none; max-width:100%; font-size:.82rem; line-height:1.2; font-weight:750; padding:.18em .48em; }
 .achievement-identity-framed .achievement-identity-points .points-badge { font-size:clamp(.63rem,3.5cqw,.94rem); padding:.14em .45em; }
@@ -79,11 +79,11 @@
 .achievement-identity-points .points-badge-bolt { font-size:1em; line-height:1; }
 .achievement-identity-framed .achievement-identity-points .points-badge:not(.points-badge-negative) { --badge-bg:var(--points-bg); --badge-ink:var(--points-ink); --badge-border:var(--points-border); }
 
-/* Account header: the balance occupies a separate upper-right safe zone.
+/* Account header: the balance sits in a dedicated upper-right row within the measured text area.
    The avatar and the artwork retain their measured geometry. */
 .header-profile-card > .achievement-identity-framed.achievement-identity-compact { padding:0; background:none; border:0; box-shadow:none; }
-.achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-points {
-  position:absolute; top:21%; right:calc(var(--copy-right) + 2%); max-width:calc(100% - var(--copy-x) - var(--copy-right) - 2%);
+.achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-copy > .achievement-identity-points {
+  position:static; max-width:100%;
 }
 .achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-copy { top:var(--avatar-y); align-self:center; gap:clamp(1px,.7cqw,4px); }
 .achievement-identity-framed.achievement-identity-points-separated .achievement-user-name { font-size:clamp(.76rem,5.8cqw,1.45rem); font-weight:750; }
@@ -97,7 +97,7 @@
   .app-shell:not(.admin-shell) .header-inner:has(> .header-profile-card .achievement-identity-framed) > .brand-lockup { min-width:0; }
   .admin-shell .header-profile-card .achievement-identity-framed > .achievement-identity-points { display:none; }
 }
-/* The full profile and popover share the header's separate balance zone.
+/* The full profile and popover share the header's integrated balance zone.
    Keep their larger typography and preserve the business and achievement label. */
 .achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) .achievement-user-name { font-size:clamp(.8rem,5.8cqw,2rem); }
 .achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) .achievement-equipped-title { font-size:clamp(.62rem,3.8cqw,1.1rem); }
@@ -106,3 +106,74 @@
 
 .reward-frame-redemptions_5 .frame-avatar .user-avatar { border-radius:24%; }
 
+
+/* Founder artwork has residual background outside the ornamental silhouette.
+   Clip only the artwork, not the avatar, identity text or points badge. */
+.reward-frame-founder_vip > .frame-artwork {
+  clip-path: polygon(
+    3.65% 21%, 4.3% 17.6%, 6.2% 15%, 8.1% 14.7%,
+    12.8% 13.6%, 15.5% 15%, 35% 15%, 40.5% 14.8%,
+    41.4% 13%, 45.4% 11.6%, 49.8% 13.8%, 51% 15%,
+    83.5% 15%, 86% 13.4%, 90% 14.4%, 94% 14.8%,
+    96.3% 16.8%, 96.9% 21.5%, 96.9% 83%,
+    96.2% 87%, 94.1% 88.5%, 91% 88.6%, 88% 90.2%,
+    85.6% 88.8%, 16.3% 88.8%, 13.5% 90.2%, 9% 88.7%,
+    6.2% 88.5%, 4.3% 86.7%, 3% 82%, 2.9% 70%,
+    3.65% 64%, 3.65% 40%, 2.9% 34%, 3.2% 25%
+  );
+}
+
+/* Keep the complete name/title/balance block inside the artwork's text aperture. */
+.achievement-identity-framed.achievement-identity-points-separated .achievement-identity-points {
+  margin: 0 0 .25em;
+  justify-content: flex-end;
+}
+.achievement-identity-framed.achievement-identity-points-separated .achievement-equipped-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-width:540px) {
+  .admin-shell .header-profile-card .achievement-identity-framed .achievement-identity-points { display:none; }
+}
+/* Remove the residual canvas outside Maestro Cervecero's rounded gold frame. */
+.reward-frame-redemptions_3 > .frame-artwork {
+  clip-path: inset(15.4% 4.15% 12.7% 4.3% round 2.8% / 5.4%);
+}
+
+/* Safe inset relative to the original 1100x565 canvas. The points row
+   participates in normal flow so it cannot cover the name or title. */
+.achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-copy {
+  inset-inline-end: max(var(--copy-right), 14%);
+  top: 51%;
+  gap: clamp(1px, .45cqw, 4px);
+}
+.achievement-identity-framed.achievement-identity-points-separated .achievement-identity-points {
+  justify-content: flex-end;
+  margin: 0 0 clamp(1px, .6cqw, 5px);
+}
+.achievement-identity-framed.achievement-identity-points-separated .achievement-identity-points .points-badge {
+  max-width: 100%;
+  font-size: clamp(.52rem, 3.1cqw, .84rem);
+  line-height: 1.13;
+  padding: .12em .44em;
+}
+.achievement-identity-framed.achievement-identity-points-separated .achievement-user-name {
+  font-size: clamp(.7rem, 5.2cqw, 1.45rem);
+}
+.achievement-identity-framed.achievement-identity-points-separated .achievement-equipped-title {
+  font-size: clamp(.53rem, 3.5cqw, .95rem);
+}
+@container (max-width: 220px) {
+  .achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-copy {
+    inset-inline-end: 13%;
+    gap: 1px;
+  }
+  .achievement-identity-framed.achievement-identity-points-separated .achievement-identity-points {
+    margin-bottom: 1px;
+  }
+  .achievement-identity-framed.achievement-identity-points-separated .achievement-equipped-title {
+    -webkit-line-clamp: 1;
+  }
+}
