@@ -20,9 +20,13 @@ export type RankingEntry = {
   points: string
   visits: number
   is_self: boolean
+  frame?: string | null
+  title?: string | null
+  avatar_url?: string | null
 }
 
 export type RankingSnapshot = {
+  metric?: 'redeemed_points'
   period_kind: RankingPeriodKind
   period_key: string
   period_label: string
@@ -75,9 +79,9 @@ export function preferredRankingPeriod(settings: RankingSettings, requested: Ran
 }
 
 export function rankMedal(rank: number): string {
-  if (rank === 1) return '🥇'
-  if (rank === 2) return '🥈'
-  if (rank === 3) return '🥉'
+  if (rank === 1) return String.fromCodePoint(0x1F947)
+  if (rank === 2) return String.fromCodePoint(0x1F948)
+  if (rank === 3) return String.fromCodePoint(0x1F949)
   return `#${rank}`
 }
 
@@ -123,7 +127,7 @@ function parseEntry(raw: unknown): RankingEntry {
   ) {
     throw new Error('Fila de ranking inválida.')
   }
-  return { rank: r.rank, label: r.label, points: r.points, visits: r.visits, is_self: r.is_self }
+  return { rank: r.rank, label: r.label, points: r.points, visits: r.visits, is_self: r.is_self, frame: typeof r.frame === 'string' ? r.frame : null, title: typeof r.title === 'string' ? r.title : null, avatar_url: typeof r.avatar_url === 'string' && /^ranking-avatar:[0-9a-f-]{36}$/i.test(r.avatar_url) ? r.avatar_url : null }
 }
 
 function parseSnapshot(raw: unknown, expectedPeriod?: RankingPeriodKind): RankingSnapshot {
@@ -143,6 +147,7 @@ function parseSnapshot(raw: unknown, expectedPeriod?: RankingPeriodKind): Rankin
   const self = s.self_entry ? parseEntry(s.self_entry) : null
   if (entries.some((entry, index) => entry.rank !== index + 1) || (self && !self.is_self)) throw new Error('Posiciones de ranking inválidas.')
   return {
+    metric: s.metric === 'redeemed_points' ? s.metric : undefined,
     period_kind: s.period_kind,
     period_key: s.period_key,
     period_label: s.period_label,
@@ -191,4 +196,13 @@ export function readBusinessRanking(raw: unknown, expectedBusinessId: string, ex
     previous_closed: typeof d.previous_closed === 'boolean' ? d.previous_closed : undefined,
     newly_awarded: typeof d.newly_awarded === 'number' ? d.newly_awarded : undefined,
   }
+}
+
+/** A tie does not guarantee entry because the earliest confirmed delivery wins. */
+export function pointsToPodium(snapshot: RankingSnapshot): string | null {
+  if (snapshot.self_entry && snapshot.self_entry.rank <= 3) return '0'
+  const third = snapshot.entries[2]
+  if (!third) return null
+  const needed = BigInt(third.points) - BigInt(snapshot.self_entry?.points ?? '0') + 1n
+  return String(needed > 0n ? needed : 1n)
 }

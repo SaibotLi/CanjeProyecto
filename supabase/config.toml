@@ -63,8 +63,8 @@ enroll_enabled = true
 verify_enabled = true
 
 [edge_runtime]
-enabled = false
-# No Edge Functions in Task 2A; enable when a reviewed task requires them.
+enabled = true
+# Authenticated ranking avatar proxy.
 
 [analytics]
 enabled = false

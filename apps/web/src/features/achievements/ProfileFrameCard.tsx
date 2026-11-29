@@ -6,7 +6,7 @@ import {formatPoints} from '../loyalty/loyaltyData'
 import './profile-frames.css'
 
 export function ProfileFrameCard({frame, compact = false, avatar, name, title, business, badge, balance}: {frame: AchievementId | null; compact?: boolean; avatar: ReactNode; name: string; title: string; business?: string; badge?: string; balance?: string | null}) {
-  const artId = frame === 'first' ? 'regular' : frame
+  const artId = frame
   const art = artId && Object.hasOwn(artwork, artId) ? artwork[artId as keyof typeof artwork] : null
   const style = art ? {
     '--art-ratio': art.width / art.height,

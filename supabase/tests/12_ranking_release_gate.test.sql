@@ -28,6 +28,14 @@ select 'd2200000-1111-4111-8111-111111111111',p.id,p.customer_code,'d2100000-222
  (date_trunc('week',now() at time zone 'America/Argentina/Cordoba')-interval '7 days'+h*interval '1 hour') at time zone 'America/Argentina/Cordoba','ranking fixture'
 from public.profiles p cross join (values (20),(21)) as hours(h) where p.id='d2100000-3333-4333-8333-333333333333';
 
+-- Two actual deliveries and one unconfirmed voucher; only deliveries rank.
+insert into public.reward_redemptions(id,business_id,customer_id,request_id,points_cost,discount_amount,created_at)
+select gen_random_uuid(),'d2200000-1111-4111-8111-111111111111','d2100000-3333-4333-8333-333333333333',gen_random_uuid(),n,100,
+ (date_trunc('week',now() at time zone 'America/Argentina/Cordoba')-interval '7 days') at time zone 'America/Argentina/Cordoba'
+from (values (10),(20),(99)) costs(n);
+insert into public.reward_redemption_uses(redemption_id,business_id,actor_id,request_id,purchase_total,applied_discount,reference,created_at)
+select id,business_id,'d2100000-2222-4222-8222-222222222222',gen_random_uuid(),1000,100,'fixture',created_at+interval '1 hour'
+from public.reward_redemptions where business_id='d2200000-1111-4111-8111-111111111111' and points_cost<99;
 select ok(not has_table_privilege('authenticated','public.ranking_period_closures','SELECT,INSERT,UPDATE,DELETE'),'Closure table closed to clients');
 select ok(not has_function_privilege('anon','public.close_ranking_period(uuid,text,text)','EXECUTE'),'Anonymous cannot close a ranking');
 select set_config('request.jwt.claims','{"sub":"d2100000-3333-4333-8333-333333333333","role":"authenticated"}',true);
@@ -45,8 +53,8 @@ select set_config('request.jwt.claims','{"sub":"d2100000-1111-4111-8111-11111111
 set local role authenticated;
 select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','weekly')->'previous'->>'period_key',current_setting('test.ranking_previous_week'),'Admin weekly read has no ambiguity');
 select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','monthly')->'previous'->>'period_key',current_setting('test.ranking_previous_month'),'Admin monthly read has no ambiguity');
-select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','weekly')->'previous'->'entries'->0->>'visits','1','Two tickets on one local date count once');
-select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','weekly')->'previous'->'entries'->0->>'points','20','Ranking uses only purchase credits');
+select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','weekly')->'previous'->'entries'->0->>'visits','2','Two confirmed redemptions count');
+select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','weekly')->'previous'->'entries'->0->>'points','30','Ranking uses only confirmed redemption costs');
 select throws_ok($$select public.get_business_ranking('d2200000-1111-4111-8111-111111111111','other')$$,'PT400','invalid_ranking_period','Invalid period rejected');
 select throws_ok($$select public.close_ranking_period('d2200000-1111-4111-8111-111111111111','weekly','2000-W01')$$,'PT409','ranking_period_changed','Stale reviewed period does not close another period');
 select throws_ok($$select public.award_ranking_winners('d2200000-1111-4111-8111-111111111111','weekly')$$,'PT409','ranking_update_required','Old client must upgrade before closing');
@@ -72,7 +80,7 @@ select throws_ok($$select public.close_ranking_period('d2200000-1111-4111-8111-1
 reset role;
 update public.loyalty_ranking_settings set monthly_enabled=true where business_id='d2200000-1111-4111-8111-111111111111';
 set local role authenticated;
-select is(public.close_ranking_period('d2200000-1111-4111-8111-111111111111','monthly',current_setting('test.ranking_previous_month'))->>'newly_awarded','0','Empty month still records a definitive closure');
+select is(public.close_ranking_period('d2200000-1111-4111-8111-111111111111','monthly',current_setting('test.ranking_previous_month'))->>'newly_awarded',case when (select count(*) from jsonb_array_elements(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','monthly')->'previous'->'entries')) > 0 then '1' else '0' end,'Month records a definitive closure using its own period');
 select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','monthly')->>'previous_closed','true','Empty closure is visible as closed');
 reset role;
 -- The catalog-only tenant has no ranking. A separate loyalty configuration

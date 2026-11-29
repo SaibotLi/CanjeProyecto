@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   defaultRankingSettings,
   prizeForRank,
+  pointsToPodium,
   rankMedal,
   readBusinessRanking,
   preferredRankingPeriod,
@@ -21,9 +22,9 @@ test('Default ranking prizes match monthly 1000/500/250 and smaller weekly award
   assert.equal(prizeForRank(defaultRankingSettings, 'weekly', 1), 250)
   assert.equal(prizeForRank(defaultRankingSettings, 'weekly', 2), 120)
   assert.equal(prizeForRank(defaultRankingSettings, 'weekly', 3), 60)
-  assert.equal(rankMedal(1), '🥇')
-  assert.equal(rankMedal(2), '🥈')
-  assert.equal(rankMedal(3), '🥉')
+  assert.equal(rankMedal(1), String.fromCodePoint(0x1F947))
+  assert.equal(rankMedal(2), String.fromCodePoint(0x1F948))
+  assert.equal(rankMedal(3), String.fromCodePoint(0x1F949))
   assert.equal(rankMedal(4), '#4')
 })
 
@@ -98,4 +99,23 @@ test('Release migration keeps the payout ledger closed and period-bound', () => 
   assert.match(sql, /if private\.ranking_period_closed\(p_business, p_period, p_key\)/)
   assert.match(sql, /ranking_update_required/)
   assert.doesNotMatch(sql, /grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
+})
+
+test('Redemption ranking uses the same delivery-based aggregation for snapshot and payout', () => {
+  const sql = readFileSync(new URL('../../../supabase/migrations/20261129050000_ranking_redemptions.sql', import.meta.url), 'utf8')
+  assert.match(sql, /sum\(r\.points_cost\)/)
+  assert.match(sql, /join public\.reward_redemption_uses/)
+  assert.match(sql, /u\.created_at >=/)
+  assert.match(sql, /private\.ranking_redemption_rows\(p_business, p_tz, start_local, end_local\)/)
+  assert.match(sql, /private\.ranking_redemption_rows\(p_business, b\.timezone, start_local, end_local\)/)
+  assert.doesNotMatch(sql, /grant\s+(?:insert|update|delete)\s+on\s+public\.(?:reward_redemptions|point_transactions|ranking_period_awards)/i)
+  assert.match(sql, /ranking_avatar_visible boolean not null default false/)
+  assert.match(sql, /grant execute on function private\.ranking_avatar_path\(uuid\), public\.ranking_avatar_path\(uuid\) to service_role/)
+})
+test('Podium gap requires beating third place including ties and supports unranked customers', () => {
+  const entries = [{ rank: 1, points: '100' }, { rank: 2, points: '90' }, { rank: 3, points: '80' }]
+  assert.equal(pointsToPodium({ entries, self_entry: null }), '81')
+  assert.equal(pointsToPodium({ entries, self_entry: { rank: 4, points: '80' } }), '1')
+  assert.equal(pointsToPodium({ entries, self_entry: entries[1] }), '0')
+  assert.equal(pointsToPodium({ entries: entries.slice(0, 2), self_entry: null }), null)
 })

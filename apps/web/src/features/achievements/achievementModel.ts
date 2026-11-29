@@ -1,15 +1,15 @@
 export const achievements = [
   {id: 'account_verified', name: 'Ya estás adentro', title: 'Recién llegado', icon: '✦', description: 'Tu cuenta confirmada y tu primera compra abren tu historia.', metric: 'visits', target: 1, points: 25, recommended: true, frame: null},
-  {id: 'first', name: 'Primera huella', title: 'Alma recién llegada', icon: '◈', description: 'Todo gran vínculo empieza por una visita.', metric: 'visits', target: 1, points: 50, recommended: true, frame: null},
-  {id: 'second_visit', name: 'Se ve que te gustó', title: 'Reincidente', icon: '↗', description: 'Ya no fue casualidad: estás de vuelta.', metric: 'visits', target: 2, points: 80, recommended: true, frame: null},
+  {id: 'first', name: 'Primera huella', title: 'Alma recién llegada', icon: '◈', description: 'Todo gran vínculo empieza por una visita.', metric: 'visits', target: 1, points: 35, recommended: true, frame: 'Cómic Pop Art'},
+  {id: 'second_visit', name: 'Se ve que te gustó', title: 'Reincidente', icon: '↗', description: 'Ya no fue casualidad: estás de vuelta.', metric: 'visits', target: 2, points: 80, recommended: true, frame: 'Perrito'},
   {id: 'three_visits', name: '¿Lo de siempre?', title: 'Habitual', icon: '✧', description: 'Empezamos a conocer tus favoritos.', metric: 'visits', target: 3, points: 90, recommended: true, frame: 'Gatito'},
   {id: 'regular', name: 'De la casa', title: 'Parte del salón', icon: '⬡', description: 'Volver convierte un lugar en tu lugar.', metric: 'visits', target: 5, points: 100, recommended: true, frame: 'Bronce'},
   {id: 'ten_visits', name: 'Ya tenés tu mesa', title: 'De la casa', icon: '◇', description: 'Tu presencia ya es parte de la identidad del lugar.', metric: 'visits', target: 10, points: 150, recommended: true, frame: 'Plata'},
   {id: 'streak_4_weeks', name: 'Asistencia perfecta', title: 'Presente, profe', icon: '▦', description: 'Cuatro semanas seguidas haciendo espacio para encontrarnos.', metric: 'weeks', target: 4, points: 180, recommended: true, frame: 'Demonio'},
   {id: 'quiet', name: 'Aliado de la calma', title: 'Guardián del encuentro', icon: '☾', description: 'Elegís los momentos en los que hay tiempo para compartir.', metric: 'quiet', target: 3, points: 80, recommended: true, frame: 'Lunático'},
   {id: 'first_redemption', name: 'La primera invita la casa… de puntos', title: 'Estrenando beneficios', icon: '✶', description: 'Disfrutá tu primer premio entregado en el comercio.', metric: 'redemptions', target: 1, points: 40, recommended: false, frame: null},
-  {id: 'follow_ig', name: 'Ahora nos seguimos', title: 'En la misma sintonía', icon: '◎', description: 'Mostrá al equipo que seguís la red oficial del local.', metric: 'manual', target: 1, points: 40, recommended: false, frame: null},
-  {id: 'story_mention', name: 'Salimos en tu historia', title: 'Cronista del salón', icon: '✺', description: 'Mostrá al equipo una historia original en la que etiquetaste al local.', metric: 'manual', target: 1, points: 100, recommended: false, frame: null},
+  {id: 'follow_ig', name: 'Ahora nos seguimos', title: 'En la misma sintonía', icon: '◎', description: 'Mostrá al equipo que seguís la red oficial del local.', metric: 'manual', target: 1, points: 40, recommended: false, frame: 'Fantasma'},
+  {id: 'story_mention', name: 'Salimos en tu historia', title: 'Cronista del salón', icon: '✺', description: 'Mostrá al equipo una historia original en la que etiquetaste al local.', metric: 'manual', target: 1, points: 100, recommended: false, frame: 'Graffiti'},
   {id: 'rank_gold', name: 'Rango Oro', title: 'Nombre conocido', icon: '♜', description: 'Una conexión que se hace notar.', metric: 'visits', target: 20, points: 200, recommended: true, frame: 'Oro'},
   {id: 'rank_platinum', name: 'Rango Platino', title: 'Referente del salón', icon: '✵', description: 'Tu constancia habla por vos.', metric: 'visits', target: 35, points: 220, recommended: true, frame: 'Platino'},
   {id: 'rank_emerald', name: 'Rango Esmeralda', title: 'Guardián de la casa', icon: '⬢', description: 'Una historia que dejó su marca.', metric: 'visits', target: 50, points: 350, recommended: true, frame: 'Esmeralda'},
@@ -17,13 +17,22 @@ export const achievements = [
   {id: 'event_new_year', name: 'Brindis de Año Nuevo', title: 'Gala Dorada', icon: '✦', description: 'Celebrá el año nuevo con una compra confirmada del 30 de diciembre al 2 de enero, inclusive, o una acreditación del equipo.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Año Nuevo'},
   {id: 'event_christmas', name: 'Espíritu Navideño', title: 'Invierno Festivo', icon: '❄', description: 'Compartí las fiestas con una compra confirmada del 23 al 26 de diciembre, inclusive, o una acreditación del equipo.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Navidad'},
   {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Neón', icon: '⚡', description: 'Participá en una noche especial y pedí al equipo que confirme tu visita.', metric: 'manual', target: 1, points: 100, recommended: true, frame: 'Noche Neón'},
+  {id: 'redemptions_3', name: 'Maestro Cervecero', title: 'Maestro Cervecero', icon: '✦', description: 'Tres premios entregados en barra.', metric: 'redemptions', target: 3, points: 0, recommended: true, frame: 'Maestro Cervecero'},
+  {id: 'redemptions_5', name: 'Modo Arcade', title: 'Jugador Arcade', icon: '✦', description: 'Cinco premios entregados en barra.', metric: 'redemptions', target: 5, points: 0, recommended: true, frame: 'Arcade'},
+  {id: 'event_sakura', name: 'Primavera en el local', title: 'Espíritu de primavera', icon: '✦', description: 'Compra del 20 al 23 de septiembre o validación presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Sakura'},
+  {id: 'event_halloween', name: 'Noche Espectral', title: 'Sombra de la noche', icon: '✦', description: 'Compra del 29 de octubre al 1 de noviembre o validación presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Noche Espectral'},
+  {id: 'event_rubi', name: 'Brindis Especial', title: 'Corazón rubí', icon: '✦', description: 'Compra el 14 de febrero o el 20 de julio o validación presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Rubí'},
+  {id: 'rank_retro', name: 'Clásico de la casa', title: 'Clásico de la casa', icon: '✦', description: 'Quince fechas distintas con compras confirmadas.', metric: 'visits', target: 15, points: 0, recommended: true, frame: 'Retrotoon'},
+  {id: 'rank_cyber', name: 'Noche Cyber', title: 'Viajero Cyber', icon: '✦', description: 'Treinta fechas distintas con compras confirmadas.', metric: 'visits', target: 30, points: 0, recommended: true, frame: 'Cyber'},
+  {id: 'rank_imperial', name: 'Edición Imperial', title: 'Honor imperial', icon: '✦', description: 'Cuarenta fechas distintas con compras confirmadas.', metric: 'visits', target: 40, points: 0, recommended: true, frame: 'Imperial'},
+  {id: 'founder_vip', name: 'Fundador', title: 'Fundador', icon: '✦', description: 'Reconocimiento presencial del comercio a clientes pioneros.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Fundador'},
 ] as const
 export type AchievementId = typeof achievements[number]['id']
 export const achievementIds = achievements.map(a => a.id)
-export const rankIds: AchievementId[] = ['regular', 'ten_visits', 'rank_gold', 'rank_platinum', 'rank_emerald', 'rank_diamond']
-export const eventIds = ['event_new_year', 'event_christmas', 'event_neon_night'] as const
+export const rankIds: AchievementId[] = ['regular', 'ten_visits', 'rank_retro', 'rank_gold', 'rank_cyber', 'rank_platinum', 'rank_imperial', 'rank_emerald', 'rank_diamond']
+export const eventIds = ['event_new_year', 'event_christmas', 'event_neon_night', 'event_sakura', 'event_halloween', 'event_rubi'] as const
 export type SeasonalAchievementId = typeof eventIds[number]
-export const manualIds = ['follow_ig', 'story_mention', ...eventIds] as const
+export const manualIds = ['follow_ig', 'story_mention', 'founder_vip', ...eventIds] as const
 export type ManualAchievementId = typeof manualIds[number]
 export type AchievementSettings = {
   enabled: boolean
@@ -46,7 +55,7 @@ export const defaultSettings: AchievementSettings = {
   quiet_days: [1, 2, 3, 4],
   quiet_start: 17,
   quiet_end: 20,
-  first_bonus: 50,
+  first_bonus: 35,
   regular_bonus: 100,
   quiet_bonus: 80,
   active_ids: achievements.filter(a => a.recommended).map(a => a.id),
@@ -143,7 +152,7 @@ export function progressOf(id: AchievementId, profile: AchievementProfile): numb
   return profile.progress?.[id] ?? (metric === 'quiet' ? profile.quiet_visits : metric === 'visits' ? profile.visits : 0)
 }
 export function progressUnit(id: AchievementId): string {
-  if (id === 'event_new_year' || id === 'event_christmas') return 'celebraciones'
+  if (isSeasonalAchievementId(id) && id !== 'event_neon_night') return 'celebraciones'
   const metric = achievements.find(a => a.id === id)!.metric
   return metric === 'weeks' ? 'semanas' : metric === 'redemptions' ? 'entregas' : metric === 'manual' ? 'validaciones' : 'días'
 }
@@ -155,11 +164,13 @@ export function conditionText(id: AchievementId, settings: AchievementSettings) 
   if (id === 'account_verified') return 'Cuenta verificada y primera compra confirmada.'
   if (id === 'event_christmas') return 'Una compra confirmada del 23 al 26 de diciembre (hora local), o validación presencial del equipo con una compra confirmada.'
   if (id === 'event_new_year') return 'Una compra confirmada del 30 de diciembre al 2 de enero (hora local), o validación presencial del equipo con una compra confirmada.'
+  if (id === 'event_sakura' || id === 'event_halloween' || id === 'event_rubi') return achievements.find(a => a.id === id)!.description + ' (hora local del comercio).'
+  if (id === 'redemptions_3' || id === 'redemptions_5') return `${goal} premios efectivamente entregados en barra.`
   if (isManualAchievementId(id)) return 'Una compra confirmada y validación presencial del equipo.'
   return `${goal} ${goal === 1 ? 'día con una compra registrada' : 'días distintos con compras registradas'}.`
 }
 export function bonusOf(id: AchievementId, settings: AchievementSettings): number {
-  if (id === 'first') return settings.first_bonus ?? 50
+  if (id === 'first') return settings.first_bonus ?? 35
   if (id === 'regular') return settings.regular_bonus ?? 100
   if (id === 'quiet') return settings.quiet_bonus ?? 80
   return achievements.find(a => a.id === id)!.points

@@ -38,11 +38,12 @@ export function ManualAchievementPanel({businessId, code, name, disabled}: {busi
       <p className="muted">Cliente: {name || 'Cuenta sin nombre'} · {readableCode(code)}. Esta aprobación no acredita puntos directamente.</p>
       <label>Logro
         <select value={id} disabled={disabled || busy} onChange={e => {if(isManualAchievementId(e.target.value)) {setId(e.target.value); setVerified(false); setMessage('')}}}>
-          <optgroup label="Redes sociales">{manualIds.filter(value => !isSeasonalAchievementId(value)).map(value => <option key={value} value={value}>{achievements.find(a => a.id === value)?.name}</option>)}</optgroup>
+          <optgroup label="Redes sociales">{manualIds.filter(value => !isSeasonalAchievementId(value) && value !== 'founder_vip').map(value => <option key={value} value={value}>{achievements.find(a => a.id === value)?.name}</option>)}</optgroup>
+          <optgroup label="Reconocimientos"><option value="founder_vip">Fundador</option></optgroup>
           <optgroup label="Eventos del comercio">{eventIds.map(value => <option key={value} value={value}>{achievements.find(a => a.id === value)?.name}</option>)}</optgroup>
         </select>
       </label>
-      <label><input type="checkbox" checked={verified} disabled={disabled || busy} onChange={e => setVerified(e.target.checked)}/> {isSeasonalAchievementId(id) ? 'Confirmo la participación presencial de este cliente en el evento.' : 'Confirmo que verifiqué la acción en el celular de este cliente.'}</label>
+      <label><input type="checkbox" checked={verified} disabled={disabled || busy} onChange={e => setVerified(e.target.checked)}/> {id === 'founder_vip' ? 'Confirmo que el comercio reconoce a este cliente como fundador.' : isSeasonalAchievementId(id) ? 'Confirmo la participación presencial de este cliente en el evento.' : 'Confirmo que verifiqué la acción en el celular de este cliente.'}</label>
       <button type="button" className="button-secondary" disabled={disabled || busy || !verified} onClick={() => void approve()}>{busy ? 'Confirmando…' : 'Aprobar logro'}</button>
       {message && <p role={failed ? 'alert' : 'status'}>{message}</p>}
       <small className="muted">Solo logros activos, una vez por comercio y cliente, con una compra confirmada.</small>

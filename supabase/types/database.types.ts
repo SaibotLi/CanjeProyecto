@@ -693,6 +693,7 @@ export type Database = {
           display_name: string | null
           id: string
           ranking_hidden: boolean
+          ranking_avatar_visible: boolean
           ranking_nick: string | null
           updated_at: string
         }
@@ -702,6 +703,7 @@ export type Database = {
           display_name?: string | null
           id: string
           ranking_hidden?: boolean
+          ranking_avatar_visible?: boolean
           ranking_nick?: string | null
           updated_at?: string
         }
@@ -711,6 +713,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           ranking_hidden?: boolean
+          ranking_avatar_visible?: boolean
           ranking_nick?: string | null
           updated_at?: string
         }

@@ -6,7 +6,7 @@ import { rankingNickMaxLength } from './rankingModel'
 
 export function RankingPrivacyForm() {
   const { store, session } = useAuth()
-  const [privacy, setPrivacy] = useState<RankingPrivacy>({ rankingNick: '', rankingHidden: false })
+  const [privacy, setPrivacy] = useState<RankingPrivacy>({ rankingNick: '', rankingHidden: false, rankingAvatarVisible: false })
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -56,7 +56,7 @@ export function RankingPrivacyForm() {
       <input
         id="ranking-nick"
         maxLength={rankingNickMaxLength}
-        placeholder="Ej. TobiL (si queda vacío se usa Nombre + inicial)"
+        placeholder="Ej. TobiL (si queda vacío se usa iniciales)"
         disabled={!loaded || busy}
         value={privacy.rankingNick}
         onChange={e => setPrivacy(p => ({ ...p, rankingNick: e.target.value }))}
@@ -66,9 +66,15 @@ export function RankingPrivacyForm() {
           type="checkbox"
           disabled={!loaded || busy}
           checked={privacy.rankingHidden}
-          onChange={e => setPrivacy(p => ({ ...p, rankingHidden: e.target.checked }))}
+          onChange={e => setPrivacy(p => ({ ...p, rankingHidden: e.target.checked, rankingAvatarVisible: e.target.checked ? false : p.rankingAvatarVisible }))}
         />
         Modo discreto: ocultar mi nombre y mostrar solo mis iniciales
+      </label>
+      <label className="admin-check">
+        <input type="checkbox" disabled={!loaded || busy || privacy.rankingHidden}
+          checked={privacy.rankingAvatarVisible}
+          onChange={e => setPrivacy(p => ({ ...p, rankingAvatarVisible: e.target.checked }))} />
+        Mostrar mi foto de perfil en el podio del ranking
       </label>
       <small className="muted">
         Si activás el modo discreto o no cargás un nickname, nunca mostramos tu apellido completo.

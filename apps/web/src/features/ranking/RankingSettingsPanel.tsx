@@ -63,7 +63,7 @@ export function RankingSettingsPanel() {
       <fieldset disabled={!loaded || busy}>
         <legend>Ranking semanal y mensual de puntos</legend>
         <p className="business-form-help">
-          Muestra el Top de clientes según puntos sumados por compras reales. Podés desactivarlo si no querés regalar premios extra.
+          Muestra el Top de clientes según puntos utilizados en canjes confirmados. Podés desactivarlo si no querés regalar premios extra.
         </p>
 
         <label className="admin-check">

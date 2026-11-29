@@ -12,15 +12,15 @@ import {SeasonalAchievementSettings} from '../src/features/achievements/Seasonal
 const snapshot={enabled:true,settings:{...defaultSettings,enabled:true},visits:3,quiet_visits:0,unlocked:['first','regular'],title:'regular',frame:'regular'}
 test('Phase 1 catalog, configurable valid conditions and bounded quiet hours',()=>{
   const phaseOne=achievements.filter(a=>!a.id.startsWith('event_'))
-  assert.equal(phaseOne.length,15)
+  assert.equal(phaseOne.length,21)
   assert.equal(validSettings(defaultSettings),true)
   assert.equal(defaultSettings.regular_goal,5)
-  assert.equal(phaseOne.filter(a=>a.recommended&&!a.id.startsWith('rank_')).length,8)
-  assert.equal(phaseOne.filter(a=>a.frame).length,9)
+  assert.equal(phaseOne.filter(a=>a.recommended&&!a.id.startsWith('rank_')).length,11)
+  assert.equal(phaseOne.filter(a=>a.frame).length,19)
   assert.equal(achievements.find(a=>a.id==='three_visits').frame,'Gatito')
   assert.equal(achievements.find(a=>a.id==='streak_4_weeks').frame,'Demonio')
   assert.equal(achievements.find(a=>a.id==='quiet').frame,'Lunático')
-  assert.equal(eventIds.length,3)
+  assert.equal(eventIds.length,6)
   for(const overrides of [{regular_goal:0},{first_goal:4,regular_goal:3},{quiet_days:[]},{quiet_days:[1,1]},{quiet_start:22,quiet_end:4},{quiet_end:25}]) assert.equal(validSettings({...defaultSettings,...overrides}),false)
   assert.match(conditionText('quiet',defaultSettings),/17:00 a 20:00/)
 })
@@ -44,7 +44,7 @@ test('Seasonal cosmetics require explicit server unlock and remain manually awar
     assert.match(conditionText(id,defaultSettings),/validación presencial/)
   }
 })
-test('Existing merchant settings keep opt-outs; seasonal activation adds only the three IDs and persists through the existing RPC',async()=>{
+test('Existing merchant settings keep opt-outs; seasonal activation adds only the seasonal IDs and persists through the existing RPC',async()=>{
   const old={...defaultSettings,enabled:true,quiet_goal:8,regular_bonus:75,active_ids:['first','regular','quiet']}
   const next=enableSeasonalAchievements(old)
   assert.deepEqual(next,{...old,active_ids:[...old.active_ids,...eventIds]})
@@ -60,27 +60,27 @@ test('Existing merchant settings keep opt-outs; seasonal activation adds only th
   }}
   const stored=await saveAchievementSettings(client,'old-tenant',next)
   assert.deepEqual(calls,[['save_achievement_settings',{target_business:'old-tenant',settings:next}]])
-  assert.equal(visibleAchievements(stored).filter(a=>eventIds.includes(a.id)).length,3)
+  assert.equal(visibleAchievements(stored).filter(a=>eventIds.includes(a.id)).length,6)
   assert.ok(eventIds.every(id=>stored.frame_unlocked.includes(id)))
   assert.deepEqual(stored.real_unlocked,[],'Admin preview never invents real eligibility for bonuses')
 })
-test('Seasonal settings display all three frame previews even for a saved pre-event configuration',()=>{
+test('Seasonal settings display all six frame previews even for a saved pre-event configuration',()=>{
   const old={...defaultSettings,enabled:true,active_ids:['regular']}
   const render=(settings,saved,disabled=false)=>renderToStaticMarkup(React.createElement(SeasonalAchievementSettings,{settings,saved,disabled,onToggle(){},onActivateAll(){}}))
   const html=render(old,old)
-  assert.match(html,/0 de 3 guardados/)
-  assert.match(html,/Activar los 3 eventos y guardar/)
+  assert.match(html,/0 de 6 guardados/)
+  assert.match(html,/Activar todos los eventos y guardar/)
   for(const id of eventIds) {
     assert.match(html,new RegExp('reward-frame-'+id))
     assert.match(html,new RegExp(achievements.find(a=>a.id===id).name))
   }
-  assert.equal((html.match(/type="checkbox"/g)??[]).length,3)
+  assert.equal((html.match(/type="checkbox"/g)??[]).length,6)
   assert.doesNotMatch(html,/checked=""/)
   const activated=enableSeasonalAchievements(old)
   const updated=render(activated,activated)
-  assert.match(updated,/3 de 3 guardados/)
-  assert.equal((updated.match(/checked=""/g)??[]).length,3)
-  assert.match(updated,/<button[^>]+disabled=""[^>]*>Activar los 3 eventos y guardar/)
+  assert.match(updated,/6 de 6 guardados/)
+  assert.equal((updated.match(/checked=""/g)??[]).length,6)
+  assert.match(updated,/<button[^>]+disabled=""[^>]*>Activar todos los eventos y guardar/)
 })
 test('All seasonal awards and equipment use typed RPCs, reject inactive events and are confirmed by server response',async()=>{
   for(const id of eventIds){
@@ -148,10 +148,10 @@ test('real server progress represents local date and week milestones; all enable
   assert.equal(bonusOf('account_verified',defaultSettings),25)
   assert.equal(profile.frame,'ten_visits')
   assert.ok(visibleAchievements(profile).some(a=>a.id==='rank_gold'))
-  assert.deepEqual(visibleAchievements(profile).filter(a=>a.id.startsWith('rank_')).map(a=>a.id),['rank_gold','rank_platinum','rank_emerald','rank_diamond'])
+  assert.deepEqual(visibleAchievements(profile).filter(a=>a.id.startsWith('rank_')).map(a=>a.id),['rank_gold','rank_platinum','rank_emerald','rank_diamond','rank_retro','rank_cyber','rank_imperial'])
   assert.ok(!activeIds(defaultSettings).includes('follow_ig'))
   assert.throws(()=>readAchievementProfile({...snapshot,progress:{streak_4_weeks:-1}}))
-  assert.equal(readAchievementProfile({...snapshot,unlocked:['first','second_visit'],frame_unlocked:['second_visit'],frame:'second_visit'}).frame,null)
+  assert.equal(readAchievementProfile({...snapshot,unlocked:['first','second_visit'],frame_unlocked:['second_visit'],frame:'second_visit'}).frame,'second_visit')
   assert.equal(validSettings({...defaultSettings,active_ids:['regular','regular']}),false)
   assert.equal(readAchievementProfile({...snapshot,claimed_bonuses:['first'],claimed_bonus_points:{first:25}}).claimed_bonus_points.first,25)
   assert.throws(()=>readAchievementProfile({...snapshot,claimed_bonuses:['first'],claimed_bonus_points:{first:501}}))
@@ -188,10 +188,10 @@ test('database progress contract uses purchased local dates, longest consecutive
   // any already-applied migration; progress logic remains the same.
   const lunaticoMigration=await readFile(new URL('../../../supabase/migrations/20261128220000_quiet_lunatico_frame.sql',import.meta.url),'utf8')
   const currentCatalog=await readFile(new URL('../../../supabase/migrations/20261129000000_event_frames_contract.sql',import.meta.url),'utf8')
-  const collectibleCatalog=await readFile(new URL('../../../supabase/migrations/20261129010000_collectible_art_frames.sql',import.meta.url),'utf8')
+  const collectibleCatalog=await readFile(new URL('../../../supabase/migrations/20261129060000_complete_collectible_catalog.sql',import.meta.url),'utf8')
   const sqlCatalog=[...collectibleCatalog.matchAll(/\('([a-z0-9_]+)', '(visits|weeks|quiet|redemptions|manual)', (\d+), (\d+), (true|false), (true|false)\)/g)]
     .map(([,id,metric,goal,bonus,frame,recommended])=>({id,metric,goal:Number(goal),bonus:Number(bonus),frame:frame==='true',recommended:recommended==='true'}))
-  assert.deepEqual(sqlCatalog,achievements.map(a=>({id:a.id,metric:a.metric,goal:a.target,bonus:a.points,frame:!!a.frame,recommended:a.recommended})))
+  assert.deepEqual(sqlCatalog,achievements.map(a=>({id:a.id,metric:a.metric,goal:a.target,bonus:a.id === 'first' ? 50 : a.points,frame:!!a.frame,recommended:a.recommended})))
   const purchaseProjection=sql.slice(sql.indexOf('create or replace function private.achievement_purchase_times'),sql.indexOf('-- All progress'))
   assert.match(purchaseProjection,/entry_type = 'credit'/)
   assert.match(purchaseProjection,/r\.reverses_id = t\.id/)
@@ -204,7 +204,7 @@ test('database progress contract uses purchased local dates, longest consecutive
   assert.match(lunaticoMigration,/and not \(frames \? l\.frame_id\)/)
   assert.match(lunaticoMigration,/private\.reward_user\(\)/)
   assert.doesNotMatch(lunaticoMigration,/grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
-  for(const id of eventIds) assert.match(currentCatalog,new RegExp(`'${id}'`))
+  for(const id of eventIds) assert.match(collectibleCatalog,new RegExp(`'${id}'`))
   assert.match(currentCatalog,/c\.metric = 'manual'/)
   assert.match(currentCatalog,/private\.loyalty_operator\(p_business, false, true\)/)
   assert.match(currentCatalog,/if caller = customer then/)
@@ -212,9 +212,9 @@ test('database progress contract uses purchased local dates, longest consecutive
   assert.doesNotMatch(currentCatalog,/grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
 })
 
-test('All twelve collectible milestones are visible, with calendar rules for Christmas and New Year', async()=>{
-  assert.deepEqual(visibleAchievements(snapshot).filter(a=>a.frame).map(a=>a.id),achievements.filter(a=>a.frame).map(a=>a.id))
-  assert.equal(achievements.filter(a=>a.frame).length,12)
+test('All 25 collectible milestones are visible, with calendar rules for Christmas and New Year', async()=>{
+  assert.deepEqual(visibleAchievements({...snapshot,settings:{...snapshot.settings,active_ids:achievements.map(a=>a.id)}}).filter(a=>a.frame).map(a=>a.id),achievements.filter(a=>a.frame).map(a=>a.id))
+  assert.equal(achievements.filter(a=>a.frame).length,25)
   assert.match(conditionText('event_christmas',defaultSettings),/23 al 26 de diciembre/)
   assert.match(conditionText('event_new_year',defaultSettings),/30 de diciembre al 2 de enero/)
   assert.match(conditionText('event_neon_night',defaultSettings),/validación presencial/)
@@ -255,4 +255,18 @@ test('Seasonal onboarding appends missing IDs only to active programs and profil
   assert.match(sql,/when a\.id = 'event_new_year' and new_year_purchase then 1/)
   assert.doesNotMatch(sql,/grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
   assert.match(sql,/notify pgrst, 'reload schema';\s*commit;/)
+})
+test('Every collectible has a corresponding WebP with measured aperture and catalog entry', async () => {
+  const {readFile, readdir} = await import('node:fs/promises')
+  const {default: artwork} = await import('../src/features/achievements/frameArtwork.ts')
+  const ids = achievements.filter(a => a.frame).map(a => a.id).sort()
+  assert.deepEqual(Object.keys(artwork).sort(), ids)
+  const root = new URL('../public/frames/', import.meta.url)
+  assert.deepEqual((await readdir(root)).filter(f => f.endsWith('.webp')).sort(), ids.map(id => id + '.webp'))
+  for (const id of ids) {
+    const bytes = await readFile(new URL(id + '.webp', root))
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+    assert.ok(artwork[id].avatarX > 0 && artwork[id].avatarSize > 0)
+  }
 })

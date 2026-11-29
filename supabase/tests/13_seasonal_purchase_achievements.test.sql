@@ -106,5 +106,17 @@ select set_config('request.jwt.claims','{"sub":"d1500000-3333-4333-8333-33333333
 set local role authenticated;
 select is((public.achievement_profile('d1600000-1111-4111-8111-111111111111')->'real_unlocked') ? 'event_christmas',false,'Disabled seasonal reward stays locked despite qualifying date');
 reset role;
+-- Expanded catalogue: calendar dates unlock cosmetic-only events without minting points.
+update public.achievement_settings set active_ids=array['event_sakura','event_halloween','event_rubi','founder_vip'] where business_id='d1600000-1111-4111-8111-111111111111';
+insert into public.point_transactions(business_id,customer_id,customer_code,actor_id,actor_role,entry_type,paid_amount,currency_per_point,points_delta,request_id,created_at)
+select 'd1600000-1111-4111-8111-111111111111',p.id,p.customer_code,'d1500000-1111-4111-8111-111111111111','admin','credit',1000,100,10,gen_random_uuid(),d.stamp at time zone 'America/Argentina/Cordoba'
+from public.profiles p cross join (values (timestamp '2025-09-20 12:00:00'),(timestamp '2025-10-31 12:00:00'),(timestamp '2025-07-20 12:00:00')) d(stamp)
+where p.id='d1500000-3333-4333-8333-333333333333';
+select set_config('request.jwt.claims','{"sub":"d1500000-3333-4333-8333-333333333333","role":"authenticated"}',true);
+set local role authenticated;
+select ok((public.achievement_profile('d1600000-1111-4111-8111-111111111111')->'frame_unlocked') ?& array['event_sakura','event_halloween','event_rubi'],'New seasonal celebrations unlock from actual confirmed local dates');
+select is(public.equip_achievement('d1600000-1111-4111-8111-111111111111','event_sakura','event_sakura')->>'frame','event_sakura','Sakura can be equipped');
+select throws_ok($$select public.claim_achievement_bonus('d1600000-1111-4111-8111-111111111111','event_sakura')$$,'PT400','bonus_disabled','New cosmetic-only reward cannot create points');
+reset role;
 select * from finish();
 rollback;

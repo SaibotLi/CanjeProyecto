@@ -103,3 +103,6 @@
 .achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) .achievement-equipped-title { font-size:clamp(.62rem,3.8cqw,1.1rem); }
 .achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) .achievement-identity-points .points-badge { font-size:clamp(.63rem,3.5cqw,.94rem); }
 .achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) > .achievement-identity-copy { gap:clamp(1px,.45cqw,4px); }
+
+.reward-frame-redemptions_5 .frame-avatar .user-avatar { border-radius:24%; }
+

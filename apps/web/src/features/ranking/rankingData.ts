@@ -11,18 +11,20 @@ import {
 export type RankingPrivacy = {
   rankingNick: string
   rankingHidden: boolean
+  rankingAvatarVisible: boolean
 }
 
 export async function readRankingPrivacy(client: AppClient, userId: string): Promise<RankingPrivacy> {
   const { data, error } = await client
     .from('profiles')
-    .select('id,ranking_nick,ranking_hidden')
+    .select('id,ranking_nick,ranking_hidden,ranking_avatar_visible')
     .eq('id', userId)
     .single()
   if (error || !data || data.id !== userId) throw new Error('No pudimos cargar tu privacidad del ranking.')
   return {
     rankingNick: data.ranking_nick ?? '',
     rankingHidden: Boolean(data.ranking_hidden),
+    rankingAvatarVisible: Boolean(data.ranking_avatar_visible),
   }
 }
 
@@ -37,14 +39,15 @@ export async function saveRankingPrivacy(
   }
   const { data, error } = await client
     .from('profiles')
-    .update({ ranking_nick: nick || null, ranking_hidden: privacy.rankingHidden })
+    .update({ ranking_nick: nick || null, ranking_hidden: privacy.rankingHidden, ranking_avatar_visible: !privacy.rankingHidden && privacy.rankingAvatarVisible })
     .eq('id', userId)
-    .select('id,ranking_nick,ranking_hidden')
+    .select('id,ranking_nick,ranking_hidden,ranking_avatar_visible')
     .single()
   if (error || !data || data.id !== userId) throw new Error('No pudimos guardar tu privacidad del ranking.')
   return {
     rankingNick: data.ranking_nick ?? '',
     rankingHidden: Boolean(data.ranking_hidden),
+    rankingAvatarVisible: Boolean(data.ranking_avatar_visible),
   }
 }
 
