@@ -16,7 +16,9 @@ test('Phase 1 catalog, configurable valid conditions and bounded quiet hours',()
   assert.equal(validSettings(defaultSettings),true)
   assert.equal(defaultSettings.regular_goal,5)
   assert.equal(phaseOne.filter(a=>a.recommended&&!a.id.startsWith('rank_')).length,8)
-  assert.equal(phaseOne.filter(a=>a.frame).length,7)
+  assert.equal(phaseOne.filter(a=>a.frame).length,9)
+  assert.equal(achievements.find(a=>a.id==='three_visits').frame,'Gatito')
+  assert.equal(achievements.find(a=>a.id==='streak_4_weeks').frame,'Demonio')
   assert.equal(achievements.find(a=>a.id==='quiet').frame,'Lunático')
   assert.equal(eventIds.length,3)
   for(const overrides of [{regular_goal:0},{first_goal:4,regular_goal:3},{quiet_days:[]},{quiet_days:[1,1]},{quiet_start:22,quiet_end:4},{quiet_end:25}]) assert.equal(validSettings({...defaultSettings,...overrides}),false)
@@ -185,7 +187,8 @@ test('database progress contract uses purchased local dates, longest consecutive
   // any already-applied migration; progress logic remains the same.
   const lunaticoMigration=await readFile(new URL('../../../supabase/migrations/20261128220000_quiet_lunatico_frame.sql',import.meta.url),'utf8')
   const currentCatalog=await readFile(new URL('../../../supabase/migrations/20261129000000_event_frames_contract.sql',import.meta.url),'utf8')
-  const sqlCatalog=[...currentCatalog.matchAll(/\('([a-z0-9_]+)', '(visits|weeks|quiet|redemptions|manual)', (\d+), (\d+), (true|false), (true|false)\)/g)]
+  const collectibleCatalog=await readFile(new URL('../../../supabase/migrations/20261129010000_collectible_art_frames.sql',import.meta.url),'utf8')
+  const sqlCatalog=[...collectibleCatalog.matchAll(/\('([a-z0-9_]+)', '(visits|weeks|quiet|redemptions|manual)', (\d+), (\d+), (true|false), (true|false)\)/g)]
     .map(([,id,metric,goal,bonus,frame,recommended])=>({id,metric,goal:Number(goal),bonus:Number(bonus),frame:frame==='true',recommended:recommended==='true'}))
   assert.deepEqual(sqlCatalog,achievements.map(a=>({id:a.id,metric:a.metric,goal:a.target,bonus:a.points,frame:!!a.frame,recommended:a.recommended})))
   const purchaseProjection=sql.slice(sql.indexOf('create or replace function private.achievement_purchase_times'),sql.indexOf('-- All progress'))

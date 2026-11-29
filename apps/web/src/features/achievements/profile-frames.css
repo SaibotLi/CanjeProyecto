@@ -18,76 +18,42 @@
 .business-theme[data-template='light'] .achievement-card { --reward-color:var(--frame-light-ink,var(--color-primary)); }
 .achievement-frame-swatch { background:linear-gradient(145deg,var(--frame-tint,transparent),var(--frame-deep,var(--color-surface))); }
 
+
+.reward-frame-three_visits { --frame-accent:#f8c7d1; --frame-highlight:#ffe4ec; --frame-light-ink:#884361; }
+.reward-frame-streak_4_weeks { --frame-accent:#ff967c; --frame-highlight:#ffe0ce; --frame-light-ink:#a33c27; }
+
 .achievement-identity .frame-avatar { position:relative; display:grid; place-items:center; flex-shrink:0; }
 .achievement-identity.achievement-identity-framed {
-  --reward-color:var(--frame-accent);
-  --ornament-size:clamp(36px,7vw,56px);
-  --ornament-offset:4px;
-  position:relative; isolation:isolate; overflow:visible;
-  border:1px solid transparent; border-radius:1.25rem;
-  background:linear-gradient(125deg,var(--frame-base),var(--frame-deep)) padding-box,
-    linear-gradient(132deg,var(--frame-metal-hi) 0%,var(--frame-metal-low) 27%,var(--frame-accent) 44%,var(--frame-metal-low) 67%,var(--frame-highlight) 100%) border-box;
-  box-shadow:0 5px 18px #0003,0 0 12px var(--frame-glow),inset 0 0 0 2px rgba(255,255,255,.07);
-  color:#fff;
+  --reward-color:var(--frame-accent,#fff);
+  display:block; position:relative; isolation:isolate; overflow:visible;
+  width:100%; aspect-ratio:var(--art-ratio); padding:0; border:0;
+  background:none; box-shadow:none; color:#fff; container-type:inline-size;
 }
-.achievement-identity-framed .frame-field { position:absolute; inset:2px; overflow:hidden; border-radius:inherit; z-index:-1; pointer-events:none; color:var(--frame-accent); background:radial-gradient(ellipse at 88% 13%,var(--frame-tint),transparent 64%),linear-gradient(125deg,var(--frame-tint),transparent 30%,var(--frame-tint) 100%); }
-.achievement-identity-framed .frame-field::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent 0%,rgba(5,10,20,.2) 34%,rgba(5,10,20,.33) 69%,transparent 100%); }
-.frame-texture { width:100%;height:100%;display:block; }
-.frame-facets { fill:var(--frame-accent); fill-opacity:.09; stroke:var(--frame-accent); stroke-opacity:.21; stroke-width:.65; }
-.frame-facet-lines { fill:none; stroke:var(--frame-highlight); stroke-opacity:.27; }
-.frame-ornaments { position:absolute; inset:0; pointer-events:none; color:var(--frame-accent); z-index:2; }
-.frame-corner { width:var(--ornament-size); height:var(--ornament-size); position:absolute; overflow:visible; opacity:.9; }
-.frame-corner-tl { top:var(--ornament-offset);left:var(--ornament-offset); }
-.frame-corner-tr { top:var(--ornament-offset);right:var(--ornament-offset);transform:scaleX(-1); }
-.frame-corner-bl { bottom:var(--ornament-offset);left:var(--ornament-offset);transform:scaleY(-1); }
-.frame-corner-br { bottom:var(--ornament-offset);right:var(--ornament-offset);transform:scale(-1); }
-.achievement-identity-framed > .frame-avatar,.achievement-identity-framed > .achievement-identity-copy { position:relative; z-index:3; }
-.achievement-identity-framed .achievement-identity-copy { text-shadow:0 1px 3px rgba(0,0,0,.65); }
-.achievement-identity-framed .achievement-user-name { color:#fff; }
-.achievement-identity-framed .achievement-equipped-title { color:var(--frame-highlight); }
-.achievement-identity-framed .achievement-identity-copy .eyebrow,.achievement-identity-framed .achievement-equipped-badge { color:#e0e5ed; }
-.achievement-identity-framed .frame-avatar .user-avatar { border-color:var(--frame-highlight); background:#17212d; color:#f5f8ff; box-shadow:0 0 0 3px var(--frame-glow); }
-
-/* Celestial metal, frosted jewels, and seasonal motifs. The body remains dark
-   even in light commerce templates so the identity text is always legible. */
-.achievement-identity.reward-frame-quiet .achievement-equipped-title { color:#fff; }
-.achievement-identity.reward-frame-quiet .frame-field { background:radial-gradient(ellipse at 80% 0%,rgba(123,90,196,.36),transparent 68%),linear-gradient(115deg,rgba(27,29,74,.24),rgba(80,45,121,.32)); }
-.achievement-identity.reward-frame-quiet .frame-ornaments { color:var(--frame-highlight); }
-.achievement-identity-crystal.achievement-identity-framed { --ornament-size:clamp(46px,8vw,64px); --ornament-offset:-9px; border-radius:1rem; box-shadow:0 6px 18px #0004,0 0 16px var(--frame-glow),inset 0 0 0 1px var(--frame-glow); }
-.frame-ornaments-crystal .frame-corner { filter:drop-shadow(0 0 4px var(--frame-glow)) drop-shadow(0 0 8px var(--frame-glow)); opacity:1; }
-.frame-crystal-shadow { fill:var(--frame-metal-low);stroke:var(--frame-accent); }
-.frame-crystal-mid { fill:var(--frame-accent);fill-opacity:.68;stroke:var(--frame-highlight); }
-.frame-crystal-light { fill:var(--frame-metal-hi);stroke:var(--frame-highlight); }
-.achievement-identity-crystal .frame-avatar { padding:3px; background:linear-gradient(135deg,var(--frame-highlight),var(--frame-metal-low) 45%,var(--frame-accent) 75%,var(--frame-highlight)); clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%); }
-.achievement-identity-crystal .frame-avatar .user-avatar { clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%); border:0; border-radius:0; box-shadow:none; }
-.achievement-identity-crystal .frame-avatar .user-avatar img { border-radius:0; }
-.achievement-identity-crystal > .frame-avatar { filter:drop-shadow(0 0 5px var(--frame-glow)); }
-.achievement-identity.reward-frame-event_new_year .frame-field { background:radial-gradient(circle at 78% 19%,#eec36638 0 10px,transparent 12px),radial-gradient(circle at 92% 62%,#eec36626 0 18px,transparent 20px),radial-gradient(circle at 12% 83%,#f7e0b02b 0 8px,transparent 11px),radial-gradient(circle at 61% 9%,#f7e0b022 0 5px,transparent 8px),linear-gradient(140deg,#97703c36,transparent 60%); }
-.achievement-identity.reward-frame-event_christmas .frame-field { background:radial-gradient(circle at 87% 14%,#f8bf6440 0 4px,transparent 8px),radial-gradient(circle at 95% 29%,#f5b57738 0 3px,transparent 7px),radial-gradient(circle at 78% 85%,#dcefff1d 0 15px,transparent 18px),linear-gradient(135deg,#487d6536,#16362c20 55%,#803b4a25); }
-.achievement-identity.reward-frame-event_neon_night .frame-field { background:linear-gradient(125deg,transparent 17%,#c95afd22 17.5%,transparent 19%,transparent 71%,#f17bdc30 72%,transparent 75%),radial-gradient(ellipse at 11% 90%,#635bff38,transparent 56%),radial-gradient(ellipse at 88% 9%,#f65ce13d,transparent 55%); }
-.frame-ornaments-neon .frame-corner { filter:drop-shadow(0 0 3px var(--frame-accent)); }
-.achievement-identity.reward-frame-rank_gold .frame-field { background:linear-gradient(132deg,transparent 8%,#f2c87926 18%,transparent 27%,transparent 64%,#eebb5e25 86%,transparent 94%); }
-.achievement-identity.reward-frame-ten_visits .frame-field { background:linear-gradient(145deg,#c8e4ff24,transparent 32%,#c8e4ff18 52%,transparent 58%,#d4e8fa26 94%); }
-.achievement-identity.reward-frame-rank_platinum .frame-field { background:linear-gradient(125deg,transparent 64%,#d4e4ff25 64.5%,transparent 65.5%,transparent 78%,#b1b8ff25 78.5%,transparent 79.5%),linear-gradient(120deg,#e8e9ff21,transparent 30%,#9aaff525 62%,#a89de82a); }
-
-/* Compact identity deliberately keeps ornaments small and clear of labels. */
-.achievement-identity-compact.achievement-identity-framed { --ornament-size:22px; --ornament-offset:1px; border-radius:.85rem; }
-.achievement-identity-compact.achievement-identity-crystal { --ornament-size:27px; --ornament-offset:-4px; }
-.achievement-identity-compact .frame-corner { opacity:.82; }
-.achievement-identity-compact.achievement-identity-crystal .frame-avatar { padding:2px; }
-.achievement-identity-compact .frame-field { inset:1px; }
-.achievement-identity-compact .achievement-identity-copy { gap:.15rem; }
-.achievement-identity-compact .achievement-equipped-title { line-height:1.25; overflow-wrap:anywhere; }
-.achievement-identity-compact .frame-ornaments .frame-corner-br,.achievement-identity-compact .frame-ornaments .frame-corner-bl { opacity:.55; }
-@media (max-width:540px) {
-  .admin-shell .header-profile-card .achievement-identity-framed { --ornament-size:14px; --ornament-offset:0px; }
-  .admin-shell .header-profile-card .achievement-identity-crystal { --ornament-size:18px; --ornament-offset:-3px; }
-  .admin-shell .header-profile-card .achievement-identity-crystal .user-avatar { width:30px; height:30px; }
+.achievement-identity-framed .frame-artwork { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+.achievement-identity-framed > .frame-avatar { position:absolute; left:var(--avatar-x); top:var(--avatar-y); width:var(--avatar-size); aspect-ratio:1; transform:translate(-50%,-50%); z-index:-1; }
+.achievement-identity-framed .frame-avatar .user-avatar { width:100%; height:100%; border:0; box-shadow:none; background:#17212d; color:#fff; }
+.achievement-identity-framed .frame-avatar .user-avatar svg { width:50%; height:50%; }
+.achievement-identity-hexagon .frame-avatar { clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%); }
+.achievement-identity-framed > .achievement-identity-copy {
+  position:absolute; inset-inline:var(--copy-x) 12%; top:50%; transform:translateY(-50%);
+  gap:clamp(1px, .7cqw, 5px); text-shadow:0 1px 4px #000,0 0 8px #000;
 }
-@media (prefers-reduced-motion:reduce) { .frame-ornaments,.frame-field { animation:none; transition:none; } }
+.achievement-identity-framed .achievement-user-name { color:#fff; font-size:clamp(.8rem,5cqw,2rem); line-height:1.08; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.achievement-identity-framed .achievement-equipped-title { color:var(--frame-highlight,#fff); font-size:clamp(.65rem,3.5cqw,1rem); line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.achievement-identity-framed .achievement-identity-copy .eyebrow,.achievement-identity-framed .achievement-equipped-badge { color:#f2f3f5; font-size:clamp(.5rem,2.2cqw,.75rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.achievement-identity-framed.achievement-identity-compact { padding:0; }
+.achievement-identity-framed.achievement-identity-compact .achievement-user-name { font-size:clamp(.72rem,6cqw,1.1rem); }
+.achievement-identity-framed.achievement-identity-compact .achievement-equipped-title { font-size:clamp(.56rem,4cqw,.8rem); }
 @media (forced-colors:active) {
-  .achievement-identity.achievement-identity-framed { background:Canvas; border-color:CanvasText; box-shadow:none; color:CanvasText; }
+  .achievement-identity.achievement-identity-framed { background:Canvas; border:1px solid CanvasText; }
   .achievement-identity-framed :is(.achievement-user-name,.achievement-equipped-title,.eyebrow,.achievement-equipped-badge) { color:CanvasText; text-shadow:none; }
-  .frame-ornaments,.frame-field { display:none; }
-  .achievement-identity-crystal .frame-avatar { background:CanvasText; }
+  .frame-artwork { display:none; }
+}
+/* The management toolbar has an existing avatar-only 44px mobile control. */
+.seasonal-achievement-preview .achievement-identity-framed { min-height:0; }
+@media (max-width:540px) {
+  .admin-shell .header-profile-card .achievement-identity-framed { display:grid; place-items:center; aspect-ratio:1; padding:0; }
+  .admin-shell .header-profile-card .achievement-identity-framed .frame-artwork { display:none; }
+  .admin-shell .header-profile-card .achievement-identity-framed > .frame-avatar { position:relative; left:auto; top:auto; transform:none; width:36px; z-index:auto; border:2px solid var(--frame-accent); border-radius:50%; }
+  .admin-shell .header-profile-card .achievement-identity-framed .user-avatar { width:100%; height:100%; }
 }

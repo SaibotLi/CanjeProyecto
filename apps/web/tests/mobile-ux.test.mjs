@@ -82,20 +82,20 @@ test('Focus and visibility notifications coalesce immediately without delaying t
   visible=true;refresh();assert.equal(calls,2)
 })
 
-test('Every cosmetic frame renders independent SVG ornaments and readable identity in both card sizes', () => {
+test('Every cosmetic frame renders optimized artwork and readable identity in both card sizes', () => {
   for(const achievement of achievements.filter(a=>a.frame)) for(const compact of [false,true]) {
     const html=renderToStaticMarkup(React.createElement(ProfileFrameCard,{frame:achievement.id,compact,avatar:React.createElement('span',{className:'user-avatar'}),name:'Nombre de cliente',title:achievement.title,business:'Cards QA'}))
     assert.ok(html.includes(`reward-frame-${achievement.id}`))
-    assert.match(html,/frame-field/)
-    assert.match(html,/frame-corner-tl/)
-    assert.match(html,/frame-corner-br/)
+    assert.match(html,/frame-artwork/)
+    assert.ok(html.includes('/frames/'+achievement.id+'.webp'))
+    const bytes=readFileSync(new URL('../public/frames/'+achievement.id+'.webp',import.meta.url)); assert.equal(bytes.toString('ascii',8,12),'WEBP'); assert.ok(bytes.length<100000)
     assert.match(html,/Nombre de cliente/)
-    assert.equal(html.includes('achievement-identity-crystal'),['rank_emerald','rank_diamond'].includes(achievement.id))
-    assert.equal(html.includes('frame-crystal-crown'),achievement.id==='rank_diamond')
+    assert.equal(html.includes('achievement-identity-hexagon'),achievement.id==='rank_diamond')
+
   }
   const css=readFileSync(new URL('../src/features/achievements/profile-frames.css',import.meta.url),'utf8')
   assert.match(css,/overflow:visible/)
-  assert.match(css,/\.frame-field[^{]*\{[^}]*overflow:hidden/)
+  assert.match(css,/\.frame-artwork[^{]*\{[^}]*object-fit:fill/)
   assert.match(css,/\.achievement-identity-framed \.achievement-user-name\s*\{\s*color:#fff/)
   assert.match(css,/forced-colors:active/)
 })
