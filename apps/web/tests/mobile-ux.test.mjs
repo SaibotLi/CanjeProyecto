@@ -92,7 +92,10 @@ test('Every cosmetic frame renders optimized artwork and readable identity in bo
     assert.ok(html.includes('/frames/'+achievement.id+'.webp'))
     const bytes=readFileSync(new URL('../public/frames/'+achievement.id+'.webp',import.meta.url)); assert.equal(bytes.toString('ascii',8,12),'WEBP'); assert.ok(bytes.length<100000)
     assert.match(html,/Nombre de cliente/)
-    assert.match(html,/achievement-equipped-title[^>]*>[^<]+<\/span><span class="achievement-identity-points">.*?150 PTS/s)
+    if(compact) {
+      assert.match(html,/achievement-identity-points-separated/)
+      assert.match(html,/achievement-equipped-title[^>]*>[^<]+<\/span><\/span><span class="achievement-identity-points">.*?150 PTS/s)
+    } else assert.match(html,/achievement-equipped-title[^>]*>[^<]+<\/span><span class="achievement-identity-points">.*?150 PTS/s)
     assert.equal(html.includes('achievement-identity-hexagon'),achievement.id==='rank_diamond')
 
   }
@@ -145,12 +148,15 @@ test('Compact achievement cards keep progress and reward labels in shared rows w
   assert.match(css,/\.achievement-equip-actions button\s*\{[^}]*min-height:44px/)
 })
 
-test('Profile header retains the original single-row layout and only the points badge is enhanced',()=>{
+test('Profile header keeps a single mobile row with dedicated upper-right balance zone',()=>{
   const css=readFileSync(new URL('../src/features/achievements/profile-frames.css',import.meta.url),'utf8')
   const layout=readFileSync(new URL('../src/features/achievements/achievements.css',import.meta.url),'utf8')
   assert.match(css,/\.app-shell:not\(\.admin-shell\) \.header-profile-card:has\(\.achievement-identity-framed\)\s*\{\s*flex-basis:54%/)
-  assert.match(css,/\.header-profile-card:has\(\.achievement-identity-framed\)\s*\{\s*flex:0 1 13\.75rem; max-width:13\.75rem/)
+  assert.match(css,/\.header-profile-card:has\(\.achievement-identity-framed\)\s*\{\s*flex:0 1 17rem; max-width:17rem/)
   assert.doesNotMatch(layout,/\.header-inner:has\([^\r\n]*achievement-identity-framed/)
   assert.match(css,/\.achievement-identity-framed\.achievement-identity-compact \.achievement-identity-points \.points-badge\s*\{[^}]*font-size:clamp\(\.58rem,3\.5cqw,\.8rem\)/)
   assert.match(css,/\.achievement-identity-points \.points-badge-bolt\s*\{\s*font-size:1em/)
+  assert.match(css,/points-separated > \.achievement-identity-points\s*\{[^}]*position:absolute; top:21%/)
+  assert.match(css,/flex-wrap:nowrap/)
+  assert.match(css,/flex-basis:22rem; max-width:22rem/)
 })
