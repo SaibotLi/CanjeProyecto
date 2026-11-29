@@ -185,8 +185,8 @@ function ProductDemo() {
         <div className="m-demo-frame">
           <img
             src="/marketing/valhalla-bebidas.webp"
-            width="250"
-            height="545"
+            width="750"
+            height="1635"
             loading="lazy"
             decoding="async"
             alt="Captura de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos." />
