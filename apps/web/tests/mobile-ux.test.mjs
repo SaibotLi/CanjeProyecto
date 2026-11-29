@@ -87,6 +87,8 @@ test('Every cosmetic frame renders optimized artwork and readable identity in bo
     const html=renderToStaticMarkup(React.createElement(ProfileFrameCard,{frame:achievement.id,compact,avatar:React.createElement('span',{className:'user-avatar'}),name:'Nombre de cliente',title:achievement.title,business:'Cards QA'}))
     assert.ok(html.includes(`reward-frame-${achievement.id}`))
     assert.match(html,/frame-artwork/)
+    assert.match(html,/width="1100" height="565"/)
+    assert.match(html,/--copy-right:6\.909%;--copy-y:51\.327%/)
     assert.ok(html.includes('/frames/'+achievement.id+'.webp'))
     const bytes=readFileSync(new URL('../public/frames/'+achievement.id+'.webp',import.meta.url)); assert.equal(bytes.toString('ascii',8,12),'WEBP'); assert.ok(bytes.length<100000)
     assert.match(html,/Nombre de cliente/)
@@ -98,6 +100,8 @@ test('Every cosmetic frame renders optimized artwork and readable identity in bo
   assert.match(css,/\.frame-artwork[^{]*\{[^}]*object-fit:fill/)
   assert.match(css,/\.achievement-identity-framed \.achievement-user-name\s*\{\s*color:#fff/)
   assert.match(css,/forced-colors:active/)
+  assert.match(css,/\.achievement-identity-framed\.achievement-identity-compact \.achievement-equipped-title\s*\{[^}]*white-space:normal/)
+  assert.match(css,/inset-inline:var\(--copy-x\) var\(--copy-right\)/)
 })
 
 test('Shared outstanding reads never reuse a different identity, client or settled data', async () => {

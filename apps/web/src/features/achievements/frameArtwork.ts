@@ -1,98 +1,124 @@
+// Normalized body: 996 × 396 within a shared 1100 × 565 canvas.
+// Apertures are measured from the original ring, preserving a uniform scale.
 export default {
   "regular": {
     "width": 1100,
-    "height": 542,
-    "avatarX": 23.57,
-    "avatarY": 50.72,
-    "avatarSize": 25.0,
-    "copyX": 44.29
+    "height": 565,
+    "avatarX": 22.121,
+    "avatarY": 51.721,
+    "avatarSize": 20.184,
+    "copyX": 36.176,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "ten_visits": {
     "width": 1100,
-    "height": 519,
-    "avatarX": 23.4,
-    "avatarY": 50.38,
-    "avatarSize": 23.4,
-    "copyX": 41.84
+    "height": 565,
+    "avatarX": 22.727,
+    "avatarY": 51.327,
+    "avatarSize": 20.693,
+    "copyX": 36.554,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "rank_gold": {
     "width": 1100,
-    "height": 486,
-    "avatarX": 18.97,
-    "avatarY": 54.69,
-    "avatarSize": 21.38,
-    "copyX": 34.48
+    "height": 565,
+    "avatarX": 21.977,
+    "avatarY": 51.814,
+    "avatarSize": 20.364,
+    "copyX": 37.636,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "rank_platinum": {
     "width": 1100,
-    "height": 451,
-    "avatarX": 19.31,
-    "avatarY": 50.42,
-    "avatarSize": 20.0,
-    "copyX": 34.83
+    "height": 565,
+    "avatarX": 21.625,
+    "avatarY": 51.566,
+    "avatarSize": 19.955,
+    "copyX": 35.269,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "rank_emerald": {
     "width": 1100,
-    "height": 505,
-    "avatarX": 23.81,
-    "avatarY": 50.37,
-    "avatarSize": 23.13,
-    "copyX": 39.46
+    "height": 565,
+    "avatarX": 21.513,
+    "avatarY": 50.252,
+    "avatarSize": 19.358,
+    "copyX": 36.777,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "rank_diamond": {
     "width": 1100,
-    "height": 501,
-    "avatarX": 18.48,
-    "avatarY": 52.17,
-    "avatarSize": 16.5,
-    "copyX": 29.37
+    "height": 565,
+    "avatarX": 19.681,
+    "avatarY": 50.788,
+    "avatarSize": 18.087,
+    "copyX": 34.713,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "quiet": {
     "width": 1100,
-    "height": 431,
-    "avatarX": 15.73,
-    "avatarY": 50.0,
-    "avatarSize": 16.78,
-    "copyX": 28.32
+    "height": 565,
+    "avatarX": 19.021,
+    "avatarY": 51.327,
+    "avatarSize": 17.305,
+    "copyX": 32.901,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "event_neon_night": {
     "width": 1100,
-    "height": 435,
-    "avatarX": 16.78,
-    "avatarY": 51.33,
-    "avatarSize": 16.08,
-    "copyX": 28.67
+    "height": 565,
+    "avatarX": 19.551,
+    "avatarY": 50.812,
+    "avatarSize": 16.775,
+    "copyX": 32.901,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "event_new_year": {
     "width": 1100,
-    "height": 441,
-    "avatarX": 16.03,
-    "avatarY": 49.57,
-    "avatarSize": 16.72,
-    "copyX": 28.57
+    "height": 565,
+    "avatarX": 19.49,
+    "avatarY": 51.58,
+    "avatarSize": 16.421,
+    "copyX": 32.313,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "event_christmas": {
     "width": 1100,
-    "height": 425,
-    "avatarX": 16.03,
-    "avatarY": 49.55,
-    "avatarSize": 16.72,
-    "copyX": 28.57
+    "height": 565,
+    "avatarX": 19.816,
+    "avatarY": 51.327,
+    "avatarSize": 16.775,
+    "copyX": 32.901,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "three_visits": {
     "width": 1100,
-    "height": 561,
-    "avatarX": 21.62,
-    "avatarY": 52.98,
-    "avatarSize": 22.3,
-    "copyX": 39.19
+    "height": 565,
+    "avatarX": 22.613,
+    "avatarY": 50.211,
+    "avatarSize": 20.542,
+    "copyX": 36.362,
+    "copyRight": 6.909,
+    "copyY": 51.327
   },
   "streak_4_weeks": {
     "width": 1100,
-    "height": 546,
-    "avatarX": 28.08,
-    "avatarY": 53.1,
-    "avatarSize": 17.81,
-    "copyX": 54.11
+    "height": 565,
+    "avatarX": 23.714,
+    "avatarY": 50.367,
+    "avatarSize": 19.103,
+    "copyX": 39.171,
+    "copyRight": 6.909,
+    "copyY": 51.327
   }
 } as const

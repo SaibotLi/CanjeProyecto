@@ -12,6 +12,8 @@ export function ProfileFrameCard({frame, compact = false, avatar, name, title, b
     '--avatar-y': art.avatarY + '%',
     '--avatar-size': art.avatarSize + '%',
     '--copy-x': art.copyX + '%',
+    '--copy-right': art.copyRight + '%',
+    '--copy-y': art.copyY + '%',
   } as CSSProperties : undefined
   return <span style={style} className={`achievement-identity${compact ? ' achievement-identity-compact' : ''} reward-frame-${frame ?? 'default'}${art ? ' achievement-identity-framed' : ''}${frame === 'rank_diamond' ? ' achievement-identity-hexagon' : ''}`}>
     {art && <img className="frame-artwork" src={`/frames/${artId}.webp`} alt="" aria-hidden="true" width={art.width} height={art.height} decoding="async"/>}
