@@ -61,11 +61,13 @@
 
 /* Frames share one body rectangle; the outer canvas reserves room for the art.
    The title wraps within this measured safe area, including long rank titles. */
-.header-profile-card:has(.achievement-identity-framed) { flex-basis:20rem; }
+.header-profile-card:has(.achievement-identity-framed) { flex:0 1 13.75rem; max-width:13.75rem; }
 @media (max-width:540px) {
-  .app-shell:not(.admin-shell) .header-profile-card:has(.achievement-identity-framed) { flex-basis:58%; }
+  .app-shell:not(.admin-shell) .header-profile-card:has(.achievement-identity-framed) { flex-basis:54%; max-width:12.5rem; }
   .admin-shell .header-profile-card:has(.achievement-identity-framed) { flex-basis:auto; }
 }
+/* Reduce only the menu header; the full profile and artwork remain unchanged. */
+.menu-app .header-inner:has(> .header-profile-card .achievement-identity-framed) { padding-block:.35rem; }
 /* The authoritative balance is part of the identity, immediately under the title. */
 .achievement-identity-points { display:flex; min-width:0; justify-content:flex-start; }
 .achievement-identity-points .points-badge { text-shadow:none; max-width:100%; font-size:.82rem; line-height:1.2; font-weight:750; padding:.18em .48em; }
