@@ -251,35 +251,6 @@ body:has(#root > .marketing) {
   color: #b7c3b5;
   margin-top: 1.2rem !important;
 }
-.m-hero-art {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  isolation: isolate;
-  padding: 3rem 1rem;
-  min-width: 0;
-  overflow: hidden;
-  background: #25392d;
-}
-.m-art-caption {
-  position: absolute;
-  right: 2rem;
-  top: 2rem;
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  color: #ccdbbd;
-}
-.m-phone {
-  position: relative;
-  width: 252px;
-  padding: 28px 9px 9px;
-  border-radius: 34px;
-  background: #0d1510;
-  transform: rotate(7deg);
-  box-shadow: 0 30px 70px #0005;
-  border: 1px solid #53684d;
-}
 .m-phone img {
   display: block;
   width: 100%;
@@ -294,36 +265,6 @@ body:has(#root > .marketing) {
   height: 5px;
   background: #39433b;
   border-radius: 9px;
-}
-.m-paper {
-  position: absolute;
-  bottom: 13%;
-  left: 2%;
-  background: var(--acid);
-  color: var(--ink);
-  padding: 1.4rem;
-  width: 180px;
-  transform: rotate(-9deg);
-  box-shadow: 0 12px 30px #0003;
-}
-.m-paper > span {
-  position: absolute;
-  right: 1rem;
-  top: 0.6rem;
-  font-size: 2rem;
-}
-.m-paper strong {
-  display: block;
-  font-size: 1.5rem;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  margin: 1.2rem 0 0.7rem;
-}
-.m-paper small {
-  display: block;
-  font-size: 0.65rem;
-  line-height: 1.5;
-  max-width: 110px;
 }
 .m-audience {
   padding: 1.6rem 4.5%;
@@ -799,21 +740,6 @@ body:has(#root > .marketing) {
   .m-hero-copy {
     padding: 3rem 1.5rem;
   }
-  .m-hero-art {
-    padding-block: 5rem;
-  }
-  .m-phone {
-    width: 205px;
-  }
-  .m-paper {
-    width: 145px;
-    padding: 1rem;
-    bottom: 9%;
-    left: 0;
-  }
-  .m-paper strong {
-    font-size: 1.3rem;
-  }
   .m-audience {
     flex-direction: column;
     align-items: flex-start;
@@ -896,24 +822,6 @@ body:has(#root > .marketing) {
   }
   .m-hero-note {
     font-size: 0.58rem;
-  }
-  .m-hero-art {
-    height: 480px;
-    padding: 1rem;
-  }
-  .m-phone {
-    width: 195px;
-    transform: rotate(6deg);
-  }
-  .m-paper {
-    left: calc(50% - 160px);
-    bottom: 8%;
-    width: 140px;
-  }
-  .m-art-caption {
-    font-size: 0.5rem;
-    top: 1rem;
-    right: 1rem;
   }
   .m-audience {
     padding: 1.5rem 6%;
@@ -1080,17 +988,6 @@ body:has(#root > .marketing) {
   max-width: 470px;
   line-height: 1.8;
 }
-.marketing-home .m-hero-art {
-  background: var(--soft);
-}
-.marketing-home .m-art-caption {
-  color: #45594e;
-}
-.marketing-home .m-paper {
-  background: var(--green);
-  color: white;
-  box-shadow: 0 12px 30px #18221e18;
-}
 .m-quiet-link {
   border: 1px solid var(--green);
   border-radius: 99px;
@@ -1224,13 +1121,6 @@ body:has(#root > .marketing) {
   .marketing-home .m-hero h1 {
     max-width: 18ch;
   }
-  .marketing-home .m-hero-art {
-    height: 460px;
-    padding-block: 1.5rem;
-  }
-  .marketing-home .m-paper {
-    left: calc(50% - 180px);
-  }
 }
 @media (max-width: 600px) {
   .marketing-home .m-hero h1 {
@@ -1250,32 +1140,6 @@ body:has(#root > .marketing) {
   .marketing-home .m-section .m-kicker {
     font-size: 0.68rem !important;
   }
-  .marketing-home .m-hero-art {
-    height: 490px;
-    padding-block: 3rem 1rem;
-  }
-  .marketing-home .m-art-caption {
-    top: 0.75rem;
-    right: 1rem;
-  }
-  .marketing-home .m-phone {
-    width: clamp(170px, 46vw, 195px);
-    transform: translate(32px, -8px) rotate(6deg);
-  }
-  .marketing-home .m-paper {
-    left: max(16px, calc(50% - 170px));
-    bottom: 23px;
-    width: 112px;
-    padding: 0.75rem;
-  }
-  .marketing-home .m-paper strong {
-    font-size: 1.05rem;
-  }
-  .marketing-home .m-paper > span {
-    font-size: 1.5rem;
-    right: 0.7rem;
-    top: 0.35rem;
-  }
   .marketing-home .m-process li {
     padding: 1.25rem;
     gap: 0 1rem;
@@ -1291,7 +1155,6 @@ body:has(#root > .marketing) {
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .m-demo-frame:hover { transform: translateY(-4px); box-shadow: 0 16px 32px #2430201c; }
 }
 @media (prefers-reduced-motion: reduce) {
   .marketing * {
@@ -1317,11 +1180,6 @@ body:has(#root > .marketing) {
   .m-associated-identity strong { font-size: 1.5rem; }
 }
 
-.m-phone-link, .m-demo-link { display: block; position: relative; cursor: pointer; text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease; }
-.m-phone-link:hover, .m-demo-link:hover { transform: translateY(-4px); }
-.m-phone-link:focus-visible, .m-demo-link:focus-visible { outline: 3px solid #f4c900; outline-offset: 6px; }
-.m-demo-pill { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); background: rgba(9, 13, 18, 0.92); color: #f4c900; border: 1px solid rgba(244, 201, 0, 0.55); padding: .42rem .9rem; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); transition: background-color 150ms, color 150ms; }
-.m-phone-link:hover .m-demo-pill, .m-demo-link:hover .m-demo-pill { background: #f4c900; color: #171910; }
 .m-hero-benefit { display: block; color: var(--ink); font-weight: 550; }
 @media (max-width: 860px) {
   .m-header { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .25rem .5rem; padding-block: .7rem .4rem; }
@@ -1335,9 +1193,125 @@ body:has(#root > .marketing) {
   .marketing-home .m-hero-copy { padding-top: 2rem; }
 }
 
-/* Keep both hero elements in normal flow, without covering the phone CTA. */
-.marketing-home .m-hero-art { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1.5rem; height:auto; min-height:0; padding:3rem 1.25rem 1.75rem; }
-.marketing-home .m-phone { transform:none; flex-shrink:0; }
-.marketing-home .m-paper { position:relative; inset:auto; transform:none; width:min(100%, 16rem); padding:1rem; align-self:center; }
-.marketing-home .m-paper strong { font-size:1.2rem; }
-@media(min-width:1100px){ .marketing-home .m-hero-art { flex-direction:row; flex-wrap:wrap; gap:1.8rem; } .marketing-home .m-paper { width:9rem; } }
+/* Editorial product showcase: every element occupies its own grid cell. */
+.marketing-home .m-hero-art {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 2.5vw, 2rem);
+  background: radial-gradient(ellipse at 45% 45%, #fff 0%, var(--soft) 75%);
+}
+.m-art-caption {
+  text-align: center;
+  color: var(--green);
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .16em;
+}
+.m-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: 100%;
+  max-width: 620px;
+}
+.m-phone-stack {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+.m-phone {
+  position: relative;
+  width: min(100%, 244px);
+  padding: 26px 8px 8px;
+  border: 1px solid #46564c;
+  border-radius: 32px;
+  background: #0d1510;
+  box-shadow: 0 18px 35px #18221e26, 0 3px 8px #18221e1c;
+}
+.m-editorial {
+  width: min(100%, 320px);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #ffffff4d;
+  border-radius: 16px;
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 10px 24px #183a2920;
+}
+.m-editorial-label {
+  display: block;
+  color: #cfebda;
+  font-size: .62rem;
+  font-weight: 650;
+  letter-spacing: .1em;
+  margin-bottom: .8rem;
+}
+.m-editorial strong {
+  display: block;
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 650;
+  line-height: 1.13;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.m-editorial p {
+  margin-top: .8rem;
+  font-size: .83rem;
+  line-height: 1.5;
+  color: #e7f3ec;
+}
+.m-editorial-detail {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-top: 1rem;
+  padding-top: .9rem;
+  border-top: 1px solid #ffffff40;
+  font-size: .72rem;
+  line-height: 1.45;
+  color: #e7f3ec;
+}
+.m-editorial-detail > span {
+  flex: 0 0 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c9efbe;
+}
+.marketing .m-live-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  padding: .65rem 1.25rem;
+  border: 1px solid var(--green);
+  border-radius: 99px;
+  text-decoration: none;
+  font-size: .85rem;
+  font-weight: 650;
+  color: var(--green);
+  background: var(--paper);
+  text-align: center;
+  transition: background-color 150ms, color 150ms;
+}
+.marketing .m-live-link:hover { background: var(--green); color: #fff; }
+.marketing .m-live-link:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.m-demo figure .m-live-link { margin: 1rem auto 0; }
+@media (min-width: 1100px), (min-width: 650px) and (max-width: 900px) {
+  .m-showcase { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .m-editorial { width: 100%; }
+}
+@media (max-width: 600px) {
+  .m-phone { width: min(100%, 228px); }
+  .m-editorial strong { font-size: 1.45rem; line-height: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing .m-live-link { transition: none; }
+}

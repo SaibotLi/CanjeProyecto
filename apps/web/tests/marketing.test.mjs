@@ -187,3 +187,17 @@ test('Measurement stays off by default; opt-in events use only approved nonperso
     else globalThis.window = previousWindow
   }
 })
+
+test('Valhalla showcase keeps editorial card and live links outside both screenshots', () => {
+  const home = renderToStaticMarkup(React.createElement(MarketingPage))
+  assert.match(home, /class="m-phone-stack"><div class="m-phone">.*?<img[^>]+valhalla-portada\.jpg[^>]*\/>\s*<\/div><a class="m-live-link" href="\/valhalla-space">Ver carta en vivo<\/a><\/div><div class="m-editorial">/s)
+  assert.match(home, /class="m-demo-frame"><img[^>]+valhalla-bebidas\.webp[^>]*\/>\s*<\/div><a class="m-live-link" href="\/valhalla-space">Abrir carta en vivo<\/a>/s)
+  const card = home.match(/class="m-editorial">([\s\S]*?)<\/div><\/div>/)?.[1]
+  assert.ok(card)
+  assert.doesNotMatch(card, /↗/)
+  const css = read('../src/marketing/marketing.css')
+  assert.doesNotMatch(css, /\.m-paper\b|\.m-demo-pill\b/)
+  assert.match(css, /\.m-showcase\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/)
+  assert.match(css, /\.m-showcase\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1\.25fr\) minmax\(0, 1fr\)/)
+  assert.doesNotMatch(css, /\.m-live-link\s*\{[^}]*position:\s*absolute/)
+})

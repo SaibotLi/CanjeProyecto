@@ -182,20 +182,16 @@ function ProductDemo() {
         </div>
       </div>
       <figure>
-        <a
-          className="m-demo-frame m-demo-link"
-          href="/valhalla-space"
-          aria-label="Abrir carta digital de Valhalla Space"
-        >
-        <img
-          src="/marketing/valhalla-bebidas.webp"
-          width="250"
-          height="545"
-          loading="lazy"
-          decoding="async"
-          alt="Captura de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos." />
-        <span className="m-demo-pill" aria-hidden="true">Abrir carta en vivo ↗</span>
-        </a>
+        <div className="m-demo-frame">
+          <img
+            src="/marketing/valhalla-bebidas.webp"
+            width="250"
+            height="545"
+            loading="lazy"
+            decoding="async"
+            alt="Captura de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos." />
+        </div>
+        <a className="m-live-link" href="/valhalla-space">Abrir carta en vivo</a>
         <figcaption>Valhalla Space · Captura de su carta digital.</figcaption>
       </figure>
     </section>
@@ -228,30 +224,25 @@ function Home() {
           aria-label="Carta digital de Valhalla Space"
         >
           <span className="m-art-caption">TU CARTA. TU IDENTIDAD.</span>
-          <a
-            className="m-phone m-phone-link"
-            href="/valhalla-space"
-            aria-label="Abrir carta digital de Valhalla Space"
-          >
-            <span className="m-phone-speaker" />
-            <img
-              src="/marketing/valhalla-portada.jpg"
-              width="660"
-              height="1467"
-              fetchPriority="high"
-              alt="Captura de la carta de Valhalla Space con su marca, cervezas, precios y puntos." />
-            <span className="m-demo-pill" aria-hidden="true">Ver carta en vivo ↗</span>
-          </a>
-          <div className="m-paper">
-            <span aria-hidden="true">↗</span>
-            <strong>
-              Actualizá.
-              <br />
-              Compartí.
-              <br />
-              Listo.
-            </strong>
-            <small>Sin volver a imprimir tu carta.</small>
+          <div className="m-showcase">
+            <div className="m-phone-stack">
+              <div className="m-phone">
+                <span className="m-phone-speaker" aria-hidden="true" />
+                <img
+                  src="/marketing/valhalla-portada.jpg"
+                  width="660"
+                  height="1467"
+                  fetchPriority="high"
+                  alt="Captura de la carta de Valhalla Space con su marca, cervezas, precios y puntos." />
+              </div>
+              <a className="m-live-link" href="/valhalla-space">Ver carta en vivo</a>
+            </div>
+            <div className="m-editorial">
+              <span className="m-editorial-label">TU NEGOCIO, A TU RITMO</span>
+              <strong>Actualizá. Compartí. Listo.</strong>
+              <p>Sin volver a imprimir tu carta.</p>
+              <div className="m-editorial-detail"><span aria-hidden="true" /> Un mismo QR, siempre actualizado.</div>
+            </div>
           </div>
         </div>
       </section>
