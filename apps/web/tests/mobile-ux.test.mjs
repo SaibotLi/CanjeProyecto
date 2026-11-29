@@ -92,10 +92,8 @@ test('Every cosmetic frame renders optimized artwork and readable identity in bo
     assert.ok(html.includes('/frames/'+achievement.id+'.webp'))
     const bytes=readFileSync(new URL('../public/frames/'+achievement.id+'.webp',import.meta.url)); assert.equal(bytes.toString('ascii',8,12),'WEBP'); assert.ok(bytes.length<100000)
     assert.match(html,/Nombre de cliente/)
-    if(compact) {
-      assert.match(html,/achievement-identity-points-separated/)
-      assert.match(html,/achievement-equipped-title[^>]*>[^<]+<\/span><\/span><span class="achievement-identity-points">.*?150 PTS/s)
-    } else assert.match(html,/achievement-equipped-title[^>]*>[^<]+<\/span><span class="achievement-identity-points">.*?150 PTS/s)
+    assert.match(html,/achievement-identity-points-separated/)
+    assert.match(html,/achievement-equipped-title[^>]*>[^<]+<\/span><\/span><span class="achievement-identity-points">.*?150 PTS/s)
     assert.equal(html.includes('achievement-identity-hexagon'),achievement.id==='rank_diamond')
 
   }

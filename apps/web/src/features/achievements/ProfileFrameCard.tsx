@@ -18,7 +18,7 @@ export function ProfileFrameCard({frame, compact = false, avatar, name, title, b
     '--copy-y': art.copyY + '%',
   } as CSSProperties : undefined
   const points = balance == null ? null : <span className="achievement-identity-points"><PointsBadge negative={balance.startsWith('-')}>{formatPoints(balance)} PTS</PointsBadge></span>
-  const separatePoints = !!art && compact && points !== null
+  const separatePoints = !!art && points !== null
   return <span style={style} className={`achievement-identity${compact ? ' achievement-identity-compact' : ''} reward-frame-${frame ?? 'default'}${art ? ' achievement-identity-framed' : ''}${frame === 'rank_diamond' ? ' achievement-identity-hexagon' : ''}${separatePoints ? ' achievement-identity-points-separated' : ''}`}>
     {art && <img className="frame-artwork" src={`/frames/${artId}.webp`} alt="" aria-hidden="true" width={art.width} height={art.height} decoding="async"/>}
     <span className="frame-avatar">{avatar}</span>

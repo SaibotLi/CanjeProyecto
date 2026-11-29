@@ -97,3 +97,9 @@
   .app-shell:not(.admin-shell) .header-inner:has(> .header-profile-card .achievement-identity-framed) > .brand-lockup { min-width:0; }
   .admin-shell .header-profile-card .achievement-identity-framed > .achievement-identity-points { display:none; }
 }
+/* The full profile and popover share the header's separate balance zone.
+   Keep their larger typography and preserve the business and achievement label. */
+.achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) .achievement-user-name { font-size:clamp(.8rem,5.8cqw,2rem); }
+.achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) .achievement-equipped-title { font-size:clamp(.62rem,3.8cqw,1.1rem); }
+.achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) .achievement-identity-points .points-badge { font-size:clamp(.63rem,3.5cqw,.94rem); }
+.achievement-identity-framed.achievement-identity-points-separated:not(.achievement-identity-compact) > .achievement-identity-copy { gap:clamp(1px,.45cqw,4px); }
