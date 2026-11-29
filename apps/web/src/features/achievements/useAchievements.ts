@@ -3,6 +3,7 @@ import {useAuth} from '../auth/authContext'
 import {readAchievements} from './achievementData'
 import type {AchievementProfile} from './achievementModel'
 import {createInflightReads} from '../../lib/inflightReads'
+import {listenForVisibleRefresh} from '../../lib/visibleRefresh'
 const eventName='canje-achievements-changed'
 const sharedRead=createInflightReads<AchievementProfile>()
 let changeEpoch=0
@@ -12,6 +13,7 @@ export function useAchievements(businessId?: string){
   const [result,setResult]=useState<{identity:string;data:AchievementProfile|null;error:string}>(),[version,setVersion]=useState(0)
   const request=useRef(0)
   const reload=useCallback(()=>notifyAchievements(),[])
+  useEffect(()=>{if(businessId&&userId&&!auth.signingOut)return listenForVisibleRefresh(()=>setVersion(v=>v+1))},[businessId,userId,auth.signingOut])
   useEffect(()=>{const changed=()=>setVersion(v=>v+1);window.addEventListener(eventName,changed);return()=>window.removeEventListener(eventName,changed)},[])
   useEffect(()=>{
     if(!businessId||!userId||auth.signingOut)return

@@ -13,11 +13,11 @@ export function SeasonalAchievementSettings({settings, saved, onToggle, onActiva
   const savedCount = saved ? eventIds.filter(id => activeIds(saved).includes(id)).length : null
   return <section className="seasonal-achievement-settings" aria-labelledby="seasonal-achievements-title">
     <div className="seasonal-achievement-heading">
-      <div><span className="eyebrow">COLECCIÓN ESTACIONAL</span><h3 id="seasonal-achievements-title">Celebraciones que dejan huella</h3>
+      <div><span className="eyebrow">COLECCIÓN ESTACIONAL</span><h3 id="seasonal-achievements-title">Eventos: Año Nuevo, Navidad y Noche Neón</h3>
         <p className="muted">Navidad y Año Nuevo se desbloquean con compras confirmadas en sus fechas o validación presencial. Noche Neón requiere validación del equipo.</p></div>
       <span className="outline-tag" role="status">{savedCount === null ? 'Sin confirmar' : `${savedCount} de 3 guardados`}</span>
     </div>
-    {saved && savedCount !== 3 && <p className="achievement-notice">Los comercios que ya tenían su configuración conservan su selección anterior. Habilitá los eventos nuevos cuando estés listo.</p>}
+    {saved && savedCount !== 3 && <p className="achievement-notice">Hay eventos que todavía no están habilitados. Activá los tres en un clic o elegí cada uno por separado.</p>}
     {saved && !saved.enabled && <p className="muted">El programa está apagado. Podés preparar los eventos, pero no se desbloquean para clientes hasta activar los logros del comercio.</p>}
     <div className="seasonal-achievement-grid">
       {achievements.filter(a => isSeasonalAchievementId(a.id)).map(a => {

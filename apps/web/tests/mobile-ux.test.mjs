@@ -84,7 +84,7 @@ test('Focus and visibility notifications coalesce immediately without delaying t
 
 test('Every cosmetic frame renders optimized artwork and readable identity in both card sizes', () => {
   for(const achievement of achievements.filter(a=>a.frame)) for(const compact of [false,true]) {
-    const html=renderToStaticMarkup(React.createElement(ProfileFrameCard,{frame:achievement.id,compact,avatar:React.createElement('span',{className:'user-avatar'}),name:'Nombre de cliente',title:achievement.title,business:'Cards QA'}))
+    const html=renderToStaticMarkup(React.createElement(ProfileFrameCard,{frame:achievement.id,compact,avatar:React.createElement('span',{className:'user-avatar'}),name:'Nombre de cliente',title:achievement.title,business:'Cards QA',balance:'150'}))
     assert.ok(html.includes(`reward-frame-${achievement.id}`))
     assert.match(html,/frame-artwork/)
     assert.match(html,/width="1100" height="565"/)
@@ -92,6 +92,7 @@ test('Every cosmetic frame renders optimized artwork and readable identity in bo
     assert.ok(html.includes('/frames/'+achievement.id+'.webp'))
     const bytes=readFileSync(new URL('../public/frames/'+achievement.id+'.webp',import.meta.url)); assert.equal(bytes.toString('ascii',8,12),'WEBP'); assert.ok(bytes.length<100000)
     assert.match(html,/Nombre de cliente/)
+    assert.match(html,/achievement-equipped-title[^>]*>[^<]+<\/span><span class="achievement-identity-points">.*?150 PTS/s)
     assert.equal(html.includes('achievement-identity-hexagon'),achievement.id==='rank_diamond')
 
   }

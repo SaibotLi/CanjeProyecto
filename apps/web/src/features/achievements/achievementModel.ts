@@ -55,6 +55,7 @@ export type AchievementProfile = {
   admin_preview?: boolean
   enabled: boolean
   claims_enabled?: boolean
+  balance?: string | null
   settings: AchievementSettings
   visits: number
   quiet_visits: number
@@ -106,6 +107,7 @@ export function readAchievementProfile(value: unknown): AchievementProfile {
     (p.admin_preview !== undefined && typeof p.admin_preview !== 'boolean')
     || typeof p.enabled !== 'boolean'
     || (p.claims_enabled !== undefined && typeof p.claims_enabled !== 'boolean')
+    || (p.balance !== undefined && p.balance !== null && (typeof p.balance !== 'string' || !/^-?[0-9]+$/.test(p.balance)))
     || !p.settings || !validSettings(p.settings)
     || !validIds(p.unlocked)
     || (p.real_unlocked !== undefined && !validIds(p.real_unlocked))

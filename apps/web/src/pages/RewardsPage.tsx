@@ -1,3 +1,4 @@
+import {notifyAchievements} from '../features/achievements/useAchievements'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {Link} from 'react-router-dom'
 import {PointsBadge} from '../components/PointsBadge'
@@ -100,6 +101,7 @@ function RewardsWorkspace() {
       } catch {
         setMessage('¡Listo! Tu ticket ya está en Mis comprobantes.')
       }
+      notifyAchievements()
       await account.refresh()
     } catch (cause) {
       if (current()) {

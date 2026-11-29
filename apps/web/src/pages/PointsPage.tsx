@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link, useSearchParams} from 'react-router-dom'
 import {PointsBadge} from '../components/PointsBadge'
+import {notifyAchievements} from '../features/achievements/useAchievements'
 import {CustomerQr} from '../features/loyalty/PersonalQrCard'
 import {RewardScanner} from '../features/loyalty/RewardScanner'
 import {claimPurchaseQr, parsePurchaseQr} from '../features/loyalty/purchaseQr'
@@ -102,6 +103,7 @@ function OwnPoints({userId}: {userId: string}) {
       const result = await claimPurchaseQr(auth.store, business.id, tokenId)
       setClaimedReceipt(result)
       setBalanceTick(t => t + 1)
+      notifyAchievements()
     } catch (cause) {
       setClaimError(cause instanceof Error ? cause.message : 'No pudimos acreditar los puntos de este QR.')
     } finally {

@@ -1,9 +1,11 @@
 import type {CSSProperties, ReactNode} from 'react'
 import type {AchievementId} from './achievementModel'
 import artwork from './frameArtwork'
+import {PointsBadge} from '../../components/PointsBadge'
+import {formatPoints} from '../loyalty/loyaltyData'
 import './profile-frames.css'
 
-export function ProfileFrameCard({frame, compact = false, avatar, name, title, business, badge}: {frame: AchievementId | null; compact?: boolean; avatar: ReactNode; name: string; title: string; business?: string; badge?: string}) {
+export function ProfileFrameCard({frame, compact = false, avatar, name, title, business, badge, balance}: {frame: AchievementId | null; compact?: boolean; avatar: ReactNode; name: string; title: string; business?: string; badge?: string; balance?: string | null}) {
   const artId = frame === 'first' ? 'regular' : frame
   const art = artId && Object.hasOwn(artwork, artId) ? artwork[artId as keyof typeof artwork] : null
   const style = art ? {
@@ -22,6 +24,7 @@ export function ProfileFrameCard({frame, compact = false, avatar, name, title, b
       {!compact && <span className="eyebrow">{business ?? 'TU CUENTA'}</span>}
       <strong className="achievement-user-name">{name}</strong>
       <span className="achievement-equipped-title">{title}</span>
+      {balance != null && <span className="achievement-identity-points"><PointsBadge negative={balance.startsWith('-')}>{formatPoints(balance)} PTS</PointsBadge></span>}
       {badge && !compact && <span className="achievement-equipped-badge">{badge}</span>}
     </span>
   </span>

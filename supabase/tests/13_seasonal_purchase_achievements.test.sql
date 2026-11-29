@@ -84,6 +84,7 @@ reset role;
 select set_config('request.jwt.claims','{"sub":"d1500000-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}',true);
 set local role authenticated;
 select is((public.achievement_profile('d1600000-1111-4111-8111-111111111111')->'real_unlocked') ? 'event_christmas',false,'Christmas local 2025-12-25 18:00:00 reversed');
+select is(public.achievement_profile('d1600000-1111-4111-8111-111111111111')->>'balance','0','Reversed purchase leaves zero balance');
 select is((public.achievement_profile('d1600000-1111-4111-8111-111111111111')->'real_unlocked') ? 'event_new_year',false,'New Year local 2025-12-25 18:00:00');
 select is((public.achievement_profile('d1600000-1111-4111-8111-111111111111')->'real_unlocked') ? 'event_neon_night',false,'Neon never unlocks from calendar purchases');
 reset role;
@@ -97,6 +98,8 @@ select set_config('request.jwt.claims','{"sub":"d1500000-2222-4222-8222-22222222
 set local role authenticated;
 select is((public.achievement_profile('d1600000-1111-4111-8111-111111111111')->'frame_unlocked') ? 'event_christmas',true,'Manual award unlocks Christmas frame');
 select is(public.equip_achievement('d1600000-1111-4111-8111-111111111111','event_christmas','event_christmas')->>'frame','event_christmas','Unlocked frame can be equipped');
+select is(public.achievement_profile('d1600000-1111-4111-8111-111111111111')->>'balance','10','Own purchase balance before seasonal claim');
+select is(public.claim_achievement_bonus('d1600000-1111-4111-8111-111111111111','event_christmas')->>'balance','110','Claimed bonus is reflected in authoritative balance');
 reset role;
 update public.achievement_settings set active_ids=array['event_new_year','event_neon_night'] where business_id='d1600000-1111-4111-8111-111111111111';
 select set_config('request.jwt.claims','{"sub":"d1500000-3333-4333-8333-333333333333","role":"authenticated"}',true);

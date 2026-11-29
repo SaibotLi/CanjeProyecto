@@ -18,7 +18,7 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
   return <ProfileFrameCard frame={data?.frame ?? null} compact={compact} avatar={<AvatarImage {...avatar}/>}
     name={auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Ingresar')}
     title={title?.title ?? (compact ? (auth.session ? 'Ver mi perfil' : 'Creá tu cuenta') : 'Tu historia empieza acá')}
-    business={business?.name} badge={title ? `${title.icon} ${title.name}` : undefined}/>
+    business={business?.name} balance={auth.session && !auth.signingOut && business?.loyaltyEnabled ? data?.balance : undefined} badge={title ? `${title.icon} ${title.name}` : undefined}/>
 }
 
 export function ProfilePopover() {

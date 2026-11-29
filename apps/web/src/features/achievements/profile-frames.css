@@ -66,3 +66,11 @@
   .app-shell:not(.admin-shell) .header-profile-card:has(.achievement-identity-framed) { flex-basis:58%; }
   .admin-shell .header-profile-card:has(.achievement-identity-framed) { flex-basis:auto; }
 }
+/* The authoritative balance is part of the identity, immediately under the title. */
+.achievement-identity-points { display:flex; min-width:0; justify-content:flex-start; }
+.achievement-identity-points .points-badge { text-shadow:none; max-width:100%; font-size:.75rem; line-height:1.2; }
+.achievement-identity-framed .achievement-identity-points .points-badge { font-size:clamp(.56rem,3cqw,.82rem); padding:.12em .4em; }
+.achievement-identity-compact .achievement-identity-points .points-badge { font-size:.65rem; }
+.achievement-identity-framed.achievement-identity-compact .achievement-identity-points .points-badge { font-size:clamp(.52rem,3.1cqw,.72rem); }
+.achievement-identity-framed.achievement-identity-compact > .achievement-identity-copy { gap:clamp(1px,.55cqw,3px); }
+.achievement-identity-framed .achievement-identity-points .points-badge > span:last-child { min-width:0; overflow-wrap:anywhere; }

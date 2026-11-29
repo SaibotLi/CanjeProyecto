@@ -50,7 +50,7 @@ export function AchievementSettingsPanel() {
       setSaved(result.settings)
       if (seasonal && !eventIds.every(id => activeIds(result.settings).includes(id))) throw Error('No pudimos confirmar los tres eventos. Revisá la selección guardada y reintentá.')
       setError(false)
-      setMessage(seasonal ? 'Los tres eventos están guardados. El equipo puede validarlos cuando el programa esté activo.' : 'Configuración de logros guardada.')
+      setMessage(seasonal ? 'Los tres eventos están guardados. Navidad y Año Nuevo tienen fechas automáticas; todos admiten validación presencial.' : 'Configuración de logros guardada.')
       notifyAchievements()
     } catch (cause) {
       setError(true)
