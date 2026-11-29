@@ -85,7 +85,7 @@
 .achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-points {
   position:absolute; top:21%; right:calc(var(--copy-right) + 2%); max-width:calc(100% - var(--copy-x) - var(--copy-right) - 2%);
 }
-.achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-copy { top:61%; gap:clamp(1px,.7cqw,4px); }
+.achievement-identity-framed.achievement-identity-points-separated > .achievement-identity-copy { top:var(--avatar-y); align-self:center; gap:clamp(1px,.7cqw,4px); }
 .achievement-identity-framed.achievement-identity-points-separated .achievement-user-name { font-size:clamp(.76rem,5.8cqw,1.45rem); font-weight:750; }
 .achievement-identity-framed.achievement-identity-points-separated .achievement-equipped-title { font-size:clamp(.57rem,3.8cqw,.95rem); line-height:1.15; }
 .achievement-identity-framed.achievement-identity-points-separated .achievement-identity-points .points-badge { font-size:clamp(.56rem,3.4cqw,.86rem); padding:.12em .42em; }

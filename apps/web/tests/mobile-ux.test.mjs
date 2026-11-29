@@ -157,6 +157,7 @@ test('Profile header keeps a single mobile row with dedicated upper-right balanc
   assert.match(css,/\.achievement-identity-framed\.achievement-identity-compact \.achievement-identity-points \.points-badge\s*\{[^}]*font-size:clamp\(\.58rem,3\.5cqw,\.8rem\)/)
   assert.match(css,/\.achievement-identity-points \.points-badge-bolt\s*\{\s*font-size:1em/)
   assert.match(css,/points-separated > \.achievement-identity-points\s*\{[^}]*position:absolute; top:21%/)
+  assert.match(css,/points-separated > \.achievement-identity-copy\s*\{[^}]*top:var\(--avatar-y\); align-self:center/)
   assert.match(css,/flex-wrap:nowrap/)
   assert.match(css,/flex-basis:22rem; max-width:22rem/)
 })
