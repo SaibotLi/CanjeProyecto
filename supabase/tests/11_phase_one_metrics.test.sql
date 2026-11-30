@@ -47,21 +47,22 @@ from public.point_transactions where business_id='d1200000-1111-4111-8111-111111
 select set_config('test.customer_code',(select customer_code from public.profiles where id='d1100000-3333-4333-8333-333333333333'),true);
 select set_config('test.staff_code',(select customer_code from public.profiles where id='d1100000-2222-4222-8222-222222222222'),true);
 -- A customer with a grandfathered quiet frame must receive it only once
--- after quiet becomes a catalog frame in the additive Lunático migration.
+-- after quiet becomes a catalog frame in the additive Lun�tico migration.
 insert into public.achievement_legacy_frames(business_id,user_id,frame_id)
 values ('d1200000-1111-4111-8111-111111111111','d1100000-3333-4333-8333-333333333333','quiet');
 select set_config('request.jwt.claims','{"sub":"d1100000-3333-4333-8333-333333333333","role":"authenticated"}',true);
 set local role authenticated;
 select is((public.achievement_profile('d1200000-1111-4111-8111-111111111111')->>'visits')::integer,5,'One local date per purchase day; reversed credit excluded');
 select is((public.achievement_profile('d1200000-1111-4111-8111-111111111111')->>'quiet_visits')::integer,5,'Real local hour and weekday determine quiet visits');
-select is((select count(*) from jsonb_array_elements_text(public.achievement_profile('d1200000-1111-4111-8111-111111111111')->'frame_unlocked') as frame(id) where frame.id='quiet'),1::bigint,'Lunático is unlocked once, including legacy frames');
-select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111','quiet','quiet')->>'frame','quiet','Lunático is equippable after qualifying quiet dates');
+select is((select count(*) from jsonb_array_elements_text(public.achievement_profile('d1200000-1111-4111-8111-111111111111')->'frame_unlocked') as frame(id) where frame.id='quiet'),1::bigint,'Lun�tico is unlocked once, including legacy frames');
+select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111','quiet','quiet')->>'frame','quiet','Lun�tico is equippable after qualifying quiet dates');
 select is((public.achievement_profile('d1200000-1111-4111-8111-111111111111')->'progress'->>'streak_4_weeks')::integer,4,'Four consecutive Monday-Sunday weeks');
 select lives_ok($$select public.claim_achievement_bonus('d1200000-1111-4111-8111-111111111111','account_verified')$$,'Account bonus after confirmed purchase');
 select lives_ok($$select public.claim_achievement_bonus('d1200000-1111-4111-8111-111111111111','account_verified')$$,'Repeated claim stays idempotent');
 select is((public.achievement_profile('d1200000-1111-4111-8111-111111111111')->>'visits')::integer,5,'Bonus does not create a purchase date');
 select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111','regular','regular')->>'frame','regular','Five dates unlock bronze');
-select throws_ok($$select public.equip_achievement('d1200000-1111-4111-8111-111111111111','first','first')$$,'PT403','reward_locked','First does not unlock a new frame');
+select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111','first','first')->>'frame','first','First unlocks comic frame');
+select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111','regular','regular')->>'frame','regular','Restore bronze');
 select throws_ok($$select public.business_metrics('d1200000-1111-4111-8111-111111111111',90)$$,'PT403','business_admin_required','Customer cannot read admin metrics');
 reset role;
 
@@ -100,7 +101,7 @@ select throws_ok($$select public.business_metrics('d1200000-1111-4111-8111-11111
 select is((public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'kpis'->>'credits')::integer,6,'Six non-reversed credits');
 select is((public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'kpis'->>'revenue')::numeric,6000::numeric,'Recorded revenue excludes reversed credit');
 select is((public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'kpis'->>'purchase_points')::integer,60,'Points from purchases only');
-select is((public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'kpis'->>'achievement_points')::integer,25,'One account bonus reported separately');
+select is((public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'kpis'->>'achievement_points')::integer,15,'One account bonus reported separately');
 select is(public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'recurrence','[0,0,1]'::jsonb,'Five purchase dates place one customer in 4+ cohort');
 select is((public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'kpis'->>'requested')::integer,2,'Both reward requests counted');
 select is((public.business_metrics('d1200000-1111-4111-8111-111111111111',90)->'loyalty'->'kpis'->>'deliveries')::integer,1,'Only actual delivery counted');
@@ -138,9 +139,8 @@ select ok(public.achievement_profile('d1200000-1111-4111-8111-111111111111')->'f
 from unnest(array['event_new_year','event_christmas','event_neon_night']) id;
 select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111',id,id)->>'frame',id,'Seasonal frame is equippable '||id)
 from unnest(array['event_new_year','event_christmas','event_neon_night']) id;
-select lives_ok($$select public.claim_achievement_bonus('d1200000-1111-4111-8111-111111111111','event_new_year')$$,'Customer claims seasonal points through existing ledger RPC');
-select lives_ok($$select public.claim_achievement_bonus('d1200000-1111-4111-8111-111111111111','event_new_year')$$,'Seasonal claim retry remains idempotent');
+select throws_ok($$select public.claim_achievement_bonus('d1200000-1111-4111-8111-111111111111','event_new_year')$$,'PT400','bonus_disabled','Seasonal cosmetic has no bonus');
 reset role;
-select is((select count(*) from public.achievement_point_claims where business_id='d1200000-1111-4111-8111-111111111111' and achievement_id='event_new_year'),1::bigint,'One seasonal points claim');
+select is((select count(*) from public.achievement_point_claims where business_id='d1200000-1111-4111-8111-111111111111' and achievement_id='event_new_year'),0::bigint,'No seasonal points claim');
 select * from finish();
 rollback;

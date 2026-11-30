@@ -17,7 +17,7 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
   const title = achievements.find(a => a.id === data?.title)
   return <ProfileFrameCard frame={data?.frame ?? null} compact={compact} avatar={<AvatarImage {...avatar}/>}
     name={auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Ingresar')}
-    title={title?.title ?? (compact ? (auth.session ? 'Ver mi perfil' : 'Creá tu cuenta') : 'Tu historia empieza acá')}
+    title={title?.title ?? (compact ? (auth.session ? 'Ver mi perfil' : 'Cre� tu cuenta') : 'Tu historia empieza ac�')}
     business={business?.name} balance={auth.session && !auth.signingOut && business?.loyaltyEnabled ? data?.balance : undefined} badge={title ? `${title.icon} ${title.name}` : undefined}/>
 }
 
@@ -38,7 +38,7 @@ export function ProfilePopover() {
         <Link to={profilePath} className="button-primary" onClick={() => dialog.current?.close()}>Personalizar perfil y ver logros</Link>
       ) : (
         <>
-          <p>Creá tu cuenta para elegir tu foto y comenzar tu historia.</p>
+          <p>Cre� tu cuenta para elegir tu foto y comenzar tu historia.</p>
           <div className="profile-popover-actions">
             <Link className="button-primary" to="/login" state={{returnTo: profilePath}} onClick={() => dialog.current?.close()}>Ingresar</Link>
             <Link className="button-secondary" to="/register" state={{returnTo: profilePath}} onClick={() => dialog.current?.close()}>Crear cuenta</Link>
@@ -53,8 +53,8 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
   const auth = useAuth(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [status, setStatus] = useState(''), inFlight = useRef(false)
   const [filter, setFilter] = useState<'all' | 'claimable' | 'completed'>('all')
-  if (!business) return <p className="muted">Abrí el perfil desde la carta de un comercio para ver sus logros.</p>
-  if (state.loading) return <p role="status">Cargando tu colección…</p>
+  if (!business) return <p className="muted">Abr� el perfil desde la carta de un comercio para ver sus logros.</p>
+  if (state.loading) return <p role="status">Cargando tu colecci�n.</p>
   if (state.error) return <div role="status"><p>{state.error}</p><button type="button" className="button-secondary" onClick={state.reload}>Reintentar logros</button></div>
   const data = state.data
   if (!data) return null
@@ -67,7 +67,7 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
       await equipAchievement(auth.store.getClient(), business.id, kind === 'title' ? value : data.title, kind === 'frame' ? value : data.frame)
       if (auth.store.getSnapshot().session?.user.id === owner) notifyAchievements()
     } catch (cause) {
-      if (auth.store.getSnapshot().session?.user.id === owner) setError(cause instanceof Error ? cause.message : 'No pudimos guardar la selección.')
+      if (auth.store.getSnapshot().session?.user.id === owner) setError(cause instanceof Error ? cause.message : 'No pudimos guardar la selecci�n.')
     } finally { inFlight.current = false; setBusy(false) }
   }
 
@@ -77,9 +77,9 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
     inFlight.current = true; setBusy(true); setError(''); setStatus('')
     try {
       const confirmed = await claimAchievementBonus(auth.store.getClient(), business.id, id)
-      if (!confirmed.claimed_bonuses?.includes(id)) throw Error('No pudimos confirmar el bonus. Actualizá tu colección e intentá de nuevo.')
+      if (!confirmed.claimed_bonuses?.includes(id)) throw Error('No pudimos confirmar el bonus. Actualiz� tu colecci�n e intent� de nuevo.')
       if (auth.store.getSnapshot().session?.user.id === owner) {
-        setStatus(`¡Bonus de +${confirmed.claimed_bonus_points?.[id] ?? points} PTS confirmado en ${business.name}!`)
+        setStatus(`�Bonus de +${confirmed.claimed_bonus_points?.[id] ?? points} PTS confirmado en ${business.name}!`)
         notifyAchievements()
       }
     } catch (cause) {
@@ -97,15 +97,15 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
     <section className="achievement-collection" aria-labelledby="collection-title" aria-busy={busy}>
       <div>
         <span className="eyebrow">TU HISTORIA EN {business.name}</span>
-        <h2 id="collection-title">{section === 'equipment' ? 'Equipá tu tarjeta' : 'Tus logros'}</h2>
-        <p className="muted">{section === 'equipment' ? 'Elegí el título y el marco que querés mostrar en este comercio.' : 'Títulos, marcos exclusivos y puntos bonus por tus visitas confirmadas.'}</p>
+        <h2 id="collection-title">{section === 'equipment' ? 'Equip� tu tarjeta' : 'Tus logros'}</h2>
+        <p className="muted">{section === 'equipment' ? 'Eleg� el t�tulo y el marco que quer�s mostrar en este comercio.' : 'T�tulos, marcos exclusivos y puntos bonus por tus visitas confirmadas.'}</p>
         <button type="button" className="button-secondary achievement-refresh" disabled={busy} onClick={state.reload}>Actualizar logros</button>
       </div>
       {data.admin_preview && (
-        <p className="achievement-notice">Vista previa de personalización para administradores: podés previsualizar títulos y marcos de tu comercio. Los puntos bonus solo se acreditan con compras reales confirmadas.</p>
+        <p className="achievement-notice">Vista previa de personalizaci�n para administradores: pod�s previsualizar t�tulos y marcos de tu comercio. Los puntos bonus solo se acreditan con compras reales confirmadas.</p>
       )}
       {!data.enabled && !data.admin_preview && (
-        <p className="achievement-notice">El comercio todavía no activó sus logros. Podés conocer los diseños; las recompensas están bloqueadas.</p>
+        <p className="achievement-notice">El comercio todav�a no activ� sus logros. Pod�s conocer los dise�os; las recompensas est�n bloqueadas.</p>
       )}
       {status && <p role="status" className="rewards-status-message">{status}</p>}
       {section !== 'equipment' && <>
@@ -139,18 +139,19 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
                 <div className="achievement-bonus-row">
                   <PointsBadge>+{bonus} PTS</PointsBadge>
                   {alreadyClaimed ? (
-                    <span className="muted">Bonus acreditado ✓</span>
+                    <span className="muted">Bonus acreditado V</span>
                   ) : claimable ? (
                     <button type="button" className="button-primary" disabled={busy} onClick={() => void claimBonus(achievement.id, bonus)}>
                       Reclamar +{bonus} PTS
                     </button>
                   ) : genuinelyUnlocked ? (
-                    <span className="muted">Acreditación de puntos pausada</span>
+                    <span className="muted">Acreditaci�n de puntos pausada</span>
                   ) : (
                     <span className="muted">Se desbloquea al completar el logro</span>
                   )}
                 </div>
               )}
+              {bonus === 0 && !alreadyClaimed && <p className="muted">{frame ? 'Marco + t�tulo' : 'T�tulo'} � Sin puntos bonus</p>}
               <div className="achievement-reward-row"><strong className="achievement-reward-title">{achievement.title}</strong>
               {frame && <p className="achievement-frame-preview"><span aria-hidden="true" className="achievement-frame-swatch"/> Marco {frame}</p>}</div>
               <p className="achievement-condition">{conditionText(achievement.id, data.settings)}</p>
@@ -158,7 +159,7 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
               <span className="muted">{Math.min(progress, goal)} / {goal} {progressUnit(achievement.id)}</span></div>
               <div className="achievement-equip-actions">
                 <button type="button" className="button-secondary" disabled={busy || !unlocked} aria-pressed={data.title === achievement.id} onClick={() => void equip('title', achievement.id)}>
-                  {data.title === achievement.id ? 'Título equipado' : 'Usar título'}
+                  {data.title === achievement.id ? 'T�tulo equipado' : 'Usar t�tulo'}
                 </button>
                 {frame && <button type="button" className="button-secondary" disabled={busy || !canEquipFrame} aria-pressed={data.frame === achievement.id} onClick={() => void equip('frame', achievement.id)}>
                   {data.frame === achievement.id ? 'Marco equipado' : 'Usar marco'}
@@ -167,31 +168,31 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
             </article>
           )
         })}
-        {catalog.length === 0 && <p className="achievement-filter-empty muted">{filter === 'claimable' ? 'No tenés bonos pendientes de reclamo.' : 'Todavía no hay logros en esta sección.'}</p>}
+        {catalog.length === 0 && <p className="achievement-filter-empty muted">{filter === 'claimable' ? 'No ten�s bonos pendientes de reclamo.' : 'Todav�a no hay logros en esta secci�n.'}</p>}
       </div>
       </>}
       {section !== 'catalog' && <><fieldset className="achievement-equipment-picker" disabled={busy}>
-        <legend>Personalizá tu tarjeta</legend>
-        <label>Título
+        <legend>Personaliz� tu tarjeta</legend>
+        <label>T�tulo
           <select value={data.title ?? ''} onChange={e => void equip('title', (e.target.value || null) as AchievementId | null)}>
-            <option value="">Sin título</option>
+            <option value="">Sin t�tulo</option>
             {achievements.filter(a => data.unlocked.includes(a.id)).map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
           </select>
         </label>
         <label>Marco
           <select value={data.frame ?? ''} onChange={e => void equip('frame', (e.target.value || null) as AchievementId | null)}>
-            <option value="">Marco clásico</option>
+            <option value="">Marco cl�sico</option>
             {data.frame_unlocked?.map(id => <option key={id} value={id}>{frameName(id)}</option>)}
           </select>
         </label>
       </fieldset>
       <div className="achievement-reset">
-        <button type="button" className="button-secondary" disabled={busy || !data.title} onClick={() => void equip('title', null)}>Sin título</button>
-        <button type="button" className="button-secondary" disabled={busy || !data.frame} onClick={() => void equip('frame', null)}>Marco clásico</button>
+        <button type="button" className="button-secondary" disabled={busy || !data.title} onClick={() => void equip('title', null)}>Sin t�tulo</button>
+        <button type="button" className="button-secondary" disabled={busy || !data.frame} onClick={() => void equip('frame', null)}>Marco cl�sico</button>
       </div>
       </>}
       {error && <p role="alert">{error}</p>}
-      <p className="muted">Cuenta como máximo una visita por día local con un consumo registrado y no anulado. El comercio confirma tus consumos.</p>
+      <p className="muted">Cuenta como m�ximo una visita por d�a local con un consumo registrado y no anulado. El comercio confirma tus consumos.</p>
     </section>
   )
 }

@@ -10,13 +10,13 @@ const request = '22222222-2222-4222-8222-222222222222'
 
 const discountVoucher = {
   id, business_id: business, offer_id: offerId,
-  reward_title: 'Descuento en tu próxima compra', reward_description: '', reward_type: 'discount',
+  reward_title: 'Descuento en tu pr�xima compra', reward_description: '', reward_type: 'discount',
   points_cost: '40', discount_amount: '1000.00', created_at: '2026-11-28T00:00:00Z',
   status: 'available', used_at: null, applied_discount: null,
 }
 const productVoucher = {
   id, business_id: business, offer_id: offerId,
-  reward_title: '50% OFF en Fernet Branca o Gin Tonic', reward_description: 'Pagás solo la mitad en barra.',
+  reward_title: '50% OFF en Fernet Branca o Gin Tonic', reward_description: 'Pag�s solo la mitad en barra.',
   reward_type: 'points_and_cash', points_cost: '400', discount_amount: null,
   created_at: '2026-11-28T00:00:00Z', status: 'available', used_at: null, applied_discount: null,
 }
@@ -63,7 +63,7 @@ test('discount voucher lookup and final use preserve exact monetary string and i
 })
 
 test('insufficient balance and missing backend never manufacture a successful voucher', async () => {
-  for (const [code, message, match] of [['PT409', 'insufficient_points', /suficientes/], ['PGRST202', 'missing rpc', /migración/]]) {
+  for (const [code, message, match] of [['PT409', 'insufficient_points', /suficientes/], ['PGRST202', 'missing rpc', /migraci�n/]]) {
     const h = harness(async () => new Response(JSON.stringify({code, message}), {status: code === 'PT409' ? 409 : 404, headers: {'Content-Type': 'application/json'}}))
     try { await assert.rejects(claimReward(h.auth, business, request, offerId), match) } finally { await h.client.auth.dispose() }
   }
@@ -116,4 +116,24 @@ test('staff inbox requests business only and validates returned customer identif
   } finally { await h.client.auth.dispose() }
   const bad = harness(async () => json({business_id: 'other', has_more: false, vouchers: []}))
   try { await assert.rejects(readRewardInbox(bad.auth, business)) } finally { await bad.client.auth.dispose() }
+})
+
+test('Valhalla recalibration retires legacy offers and creates exactly eight stable snapshot-safe offers', async () => {
+  const {readFile}=await import('node:fs/promises')
+  const sql=await readFile(new URL('../../../supabase/migrations/20261129070000_valhalla_economy_rebalance.sql',import.meta.url),'utf8')
+  const offers=[...sql.matchAll(/\('a9210000-[^']+','([^']+)','[^']+','(free_item|points_and_cash|bogo)',(\d+),(\d+)\)/g)]
+  assert.deepEqual(offers.map(m=>[m[1],m[2],Number(m[3])]),[
+    ['Agua mineral o Soda gratis','free_item',150],
+    ['50% OFF en Brahma en Lata','points_and_cash',200],
+    ['Shot de la casa','free_item',300],
+    ['50% OFF en Fernet Branca o Gin Tonic','points_and_cash',400],
+    ['2x1 en Cerveza Tirada','bogo',550],
+    ['Cerveza Tirada o Brahma Botella gratis','free_item',750],
+    ['Fernet Branca, Aperitivo o Gin Tonic gratis','free_item',950],
+    ['Ronda Valhalla: 2 Fernets o 2 Gin Tonics','free_item',1800],
+  ])
+  assert.match(sql,/update public\.reward_offers o set is_active=false/)
+  assert.match(sql,/where b\.slug='valhalla-space'\s+on conflict \(id\) do nothing/)
+  assert.doesNotMatch(sql,/\b(?:delete from|update) public\.(?:reward_redemptions|reward_redemption_uses|point_transactions|achievement_point_claims|ranking_period_awards)\b/i)
+  assert.doesNotMatch(sql,/grant\s+(?:insert|update|delete)\s+on\s+public\./i)
 })

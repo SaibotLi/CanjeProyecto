@@ -19,7 +19,7 @@ test('Phase 1 catalog, configurable valid conditions and bounded quiet hours',()
   assert.equal(phaseOne.filter(a=>a.frame).length,19)
   assert.equal(achievements.find(a=>a.id==='three_visits').frame,'Gatito')
   assert.equal(achievements.find(a=>a.id==='streak_4_weeks').frame,'Demonio')
-  assert.equal(achievements.find(a=>a.id==='quiet').frame,'Lunático')
+  assert.equal(achievements.find(a=>a.id==='quiet').frame,'Lun�tico')
   assert.equal(eventIds.length,6)
   for(const overrides of [{regular_goal:0},{first_goal:4,regular_goal:3},{quiet_days:[]},{quiet_days:[1,1]},{quiet_start:22,quiet_end:4},{quiet_end:25}]) assert.equal(validSettings({...defaultSettings,...overrides}),false)
   assert.match(conditionText('quiet',defaultSettings),/17:00 a 20:00/)
@@ -41,7 +41,7 @@ test('Seasonal cosmetics require explicit server unlock and remain manually awar
     assert.equal(readAchievementProfile(eventProfile).frame,id)
     assert.equal(readAchievementProfile({...eventProfile,unlocked:[]}).frame,null)
     assert.equal(readAchievementProfile({...eventProfile,frame_unlocked:[]}).frame,null)
-    assert.match(conditionText(id,defaultSettings),/validación presencial/)
+    assert.match(conditionText(id,defaultSettings),/validaci�n presencial/)
   }
 })
 test('Existing merchant settings keep opt-outs; seasonal activation adds only the seasonal IDs and persists through the existing RPC',async()=>{
@@ -93,7 +93,7 @@ test('All seasonal awards and equipment use typed RPCs, reject inactive events a
     assert.deepEqual(await awardManualAchievement(client,'tenant','ABCD-EFGH-JK',id),{alreadyAwarded:false})
     assert.equal((await equipAchievement(client,'tenant',id,id)).frame,id)
     assert.deepEqual(calls.map(([name])=>name),['award_manual_achievement','equip_achievement'])
-    await assert.rejects(awardManualAchievement({rpc:async()=>({data:null,error:{message:'achievement_disabled'}})},'tenant','ABCD-EFGH-JK',id),/no está activo/)
+    await assert.rejects(awardManualAchievement({rpc:async()=>({data:null,error:{message:'achievement_disabled'}})},'tenant','ABCD-EFGH-JK',id),/no est� activo/)
   }
 })
 test('equipment RPC derives user from session, never accepts a customer id or claims',async()=>{
@@ -144,8 +144,8 @@ test('real server progress represents local date and week milestones; all enable
   assert.equal(progressOf('first_redemption',profile),1)
   assert.equal(progressOf('ten_visits',profile),10)
   assert.equal(goalOf('rank_diamond',defaultSettings),75)
-  assert.equal(bonusOf('rank_diamond',defaultSettings),500)
-  assert.equal(bonusOf('account_verified',defaultSettings),25)
+  assert.equal(bonusOf('rank_diamond',defaultSettings),0)
+  assert.equal(bonusOf('account_verified',defaultSettings),15)
   assert.equal(profile.frame,'ten_visits')
   assert.ok(visibleAchievements(profile).some(a=>a.id==='rank_gold'))
   assert.deepEqual(visibleAchievements(profile).filter(a=>a.id.startsWith('rank_')).map(a=>a.id),['rank_gold','rank_platinum','rank_emerald','rank_diamond','rank_retro','rank_cyber','rank_imperial'])
@@ -175,7 +175,7 @@ test('Google Maps links are voluntary and restricted to canonical HTTPS map orig
   for(const url of ['http://maps.google.com','https://google.com/maps','https://www.google.com/search','https://www.google.com/maps-other','https://maps.google.com.example.test/','https://maps.google.com@example.test','https://example.test/maps','https://maps.google.com:443','https://www.google.com/maps/../search','https://www.google.com/maps/%2E%2e/search','https://maps.google.com/with space','https://maps.google.com/\t','https://maps.google.com/\\example.test','https://maps.google.com/'+ 'a'.repeat(2048)]) assert.equal(isGoogleMapsUrl(url),false,url)
   assert.equal(isGoogleMapsUrl('https://maps.google.com/%ZZ'),false)
   assert.equal(isGoogleMapsUrl('https://maps.google.com/a\u00a0b'),false)
-  const draft={name:'Valhalla',tagline:'',description:'',city:'Villaguay',region:'Entre Ríos',country_code:'AR',address:'',contact_phone:'',instagram_handle:'',website_url:'',google_maps_url:'https://maps.app.goo.gl/example',template:'night',accent:'amber'}
+  const draft={name:'Valhalla',tagline:'',description:'',city:'Villaguay',region:'Entre R�os',country_code:'AR',address:'',contact_phone:'',instagram_handle:'',website_url:'',google_maps_url:'https://maps.app.goo.gl/example',template:'night',accent:'amber'}
   assert.equal(presentationPayload(draft).data.google_maps_url,draft.google_maps_url)
   assert.throws(()=>presentationPayload({...draft,google_maps_url:'https://example.test/maps'}))
 })
@@ -188,10 +188,10 @@ test('database progress contract uses purchased local dates, longest consecutive
   // any already-applied migration; progress logic remains the same.
   const lunaticoMigration=await readFile(new URL('../../../supabase/migrations/20261128220000_quiet_lunatico_frame.sql',import.meta.url),'utf8')
   const currentCatalog=await readFile(new URL('../../../supabase/migrations/20261129000000_event_frames_contract.sql',import.meta.url),'utf8')
-  const collectibleCatalog=await readFile(new URL('../../../supabase/migrations/20261129060000_complete_collectible_catalog.sql',import.meta.url),'utf8')
+  const collectibleCatalog=await readFile(new URL('../../../supabase/migrations/20261129070000_valhalla_economy_rebalance.sql',import.meta.url),'utf8')
   const sqlCatalog=[...collectibleCatalog.matchAll(/\('([a-z0-9_]+)', '(visits|weeks|quiet|redemptions|manual)', (\d+), (\d+), (true|false), (true|false)\)/g)]
     .map(([,id,metric,goal,bonus,frame,recommended])=>({id,metric,goal:Number(goal),bonus:Number(bonus),frame:frame==='true',recommended:recommended==='true'}))
-  assert.deepEqual(sqlCatalog,achievements.map(a=>({id:a.id,metric:a.metric,goal:a.target,bonus:a.id === 'first' ? 50 : a.points,frame:!!a.frame,recommended:a.recommended})))
+  assert.deepEqual(sqlCatalog,achievements.map(a=>({id:a.id,metric:a.metric,goal:a.target,bonus:a.points,frame:!!a.frame,recommended:a.recommended})))
   const purchaseProjection=sql.slice(sql.indexOf('create or replace function private.achievement_purchase_times'),sql.indexOf('-- All progress'))
   assert.match(purchaseProjection,/entry_type = 'credit'/)
   assert.match(purchaseProjection,/r\.reverses_id = t\.id/)
@@ -217,7 +217,7 @@ test('All 25 collectible milestones are visible, with calendar rules for Christm
   assert.equal(achievements.filter(a=>a.frame).length,25)
   assert.match(conditionText('event_christmas',defaultSettings),/23 al 26 de diciembre/)
   assert.match(conditionText('event_new_year',defaultSettings),/30 de diciembre al 2 de enero/)
-  assert.match(conditionText('event_neon_night',defaultSettings),/validación presencial/)
+  assert.match(conditionText('event_neon_night',defaultSettings),/validaci�n presencial/)
   const {readFile}=await import('node:fs/promises')
   const sql=await readFile(new URL('../../../supabase/migrations/20261129020000_seasonal_purchase_achievements.sql',import.meta.url),'utf8')
   assert.match(sql,/security definer set search_path = ''/)
@@ -269,4 +269,9 @@ test('Every collectible has a corresponding WebP with measured aperture and cata
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
     assert.ok(artwork[id].avatarX > 0 && artwork[id].avatarSize > 0)
   }
+})
+test('Recalibrated bonus economy is 380 points total and cosmetic milestones have no points', () => {
+  const expected = {account_verified:15,first:35,second_visit:40,regular:50,quiet:60,streak_4_weeks:75,first_redemption:25,follow_ig:20,story_mention:60}
+  assert.equal(achievements.reduce((sum,a)=>sum+bonusOf(a.id,defaultSettings),0),380)
+  for(const a of achievements) assert.equal(bonusOf(a.id,defaultSettings),expected[a.id] ?? 0,a.id)
 })
