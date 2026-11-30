@@ -255,7 +255,6 @@ function RankingBoard() {
                 <div className="ranking-player">
                   <span className="ranking-player-name">
                     <span>{entry.label}</span>
-                    {entry.is_self && <span className="ranking-self-tag">Vos</span>}
                   </span>
                   <span className="ranking-player-meta">
                     {entry.visits} {entry.visits === 1 ? 'canje' : 'canjes'}
@@ -366,7 +365,6 @@ export function PodiumEntry({entry, prize, avatar, monthly = false}: {entry: Ran
     <div className="ranking-podium-identity">
       <ProfileFrameCard compact frame={isAchievementId(entry.frame) ? entry.frame : null}
         avatar={avatar} name={entry.label} title={achievements.find(a => a.id === entry.title)?.title ?? 'Socio'} />
-      {entry.is_self && <span className="ranking-self-tag">Vos</span>}
     </div>
     <div className="ranking-podium-result">
       <div className="ranking-podium-score">
