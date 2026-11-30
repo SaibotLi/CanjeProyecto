@@ -21,3 +21,8 @@
 .purchase-state-approved {background:#d1fae5;color:#065f46}
 .purchase-state-rejected,.purchase-state-spam {background:#fee2e2;color:#991b1b}
 @media(prefers-reduced-motion:reduce){.purchase-progress progress::-webkit-progress-value{transition:none}}
+
+.purchase-builder-heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.purchase-close {display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-text);font-size:1.5rem;line-height:1;cursor:pointer}
+.purchase-close:hover {background:var(--color-surface-elevated)}
+.purchase-close:focus-visible {outline:2px solid var(--color-primary);outline-offset:2px}
