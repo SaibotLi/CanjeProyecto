@@ -21,9 +21,7 @@
 }
 @media (max-width: 540px) {
   .admin-shell .header-inner, .work-shell .header-inner { flex-wrap: nowrap; padding-block: .65rem; gap: .5rem; }
-  .admin-shell .admin-header-actions { width: auto; gap: .35rem; min-width: 0; flex: 0 1 auto; }
-  .admin-shell .admin-header-actions > a { flex-shrink: 0; padding: .45rem; font-size: .72rem; }
-  .admin-shell .header-profile-card { flex: 0 0 auto; width: 44px; }
+  .admin-shell .header-profile-card { flex: 0 0 44px; width: 44px; }
   .admin-shell .header-profile-card .achievement-identity { padding: .2rem; justify-content: center; gap: 0; }
   .admin-shell .header-profile-card .user-avatar { width: 32px; height: 32px; }
   .admin-shell .header-profile-card .achievement-identity-copy { display: none; }
@@ -31,4 +29,13 @@
   .admin-shell .brand-copy > small,.work-shell .brand-copy > small { font-size: .6rem; letter-spacing: 0; line-height: 1.3; }
   .admin-shell .main-container,.work-shell .main-container { padding-top: .75rem; }
   .management-nav { margin-bottom: .85rem; }
+}
+
+/* Keep the operational identity independent of action buttons and brand width. */
+.admin-shell .header-inner, .work-shell .header-inner { flex-wrap: nowrap; }
+.admin-shell .header-inner > .header-profile-card, .work-shell .header-inner > .header-profile-card { flex: 0 1 17rem; width: 17rem; min-width: min(10rem, 40vw); max-width: 17rem; }
+.work-shell .location-label { display:none; }
+@media (max-width:540px) {
+  .admin-shell .header-inner > .header-profile-card { flex:0 0 44px; width:44px; min-width:44px; max-width:44px; }
+  .work-shell .header-inner > .header-profile-card { flex:0 1 54%; width:54%; min-width:0; max-width:12.5rem; }
 }

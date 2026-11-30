@@ -11,7 +11,7 @@ export function AdminLayout(){
   const authority=useAuthority(),{business}=useBusiness(),path=(section='')=>businessPath(business.slug,section)
   useEffect(()=>{document.title=`${business.name} · Administración`},[business.name])
   return <div className="admin-shell"><a className="skip-link" href="#main-content">Saltar al contenido</a>
-    <header className="site-header"><div className="header-inner"><BusinessBrand/><div className="admin-header-actions"><Link className="button-secondary" to={path()}>Ver carta</Link><ProfilePopover/></div></div></header>
+    <header className="site-header"><div className="header-inner"><BusinessBrand/><ProfilePopover/></div></header>
     <main id="main-content" className="main-container"><ManagementNavigation slug={business.slug} loyaltyEnabled={business.loyaltyEnabled} role="admin"/>
       {!business.isActive&&<p className="admin-readonly" role="status">Negocio inactivo · Sólo lectura. Contactá a la plataforma para reactivarlo.</p>}
       {authority.checking&&<p role="status" className="muted">Actualizando permisos…</p>}

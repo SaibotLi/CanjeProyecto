@@ -168,3 +168,11 @@ test('Points and rewards share the large balance badge; rewards strip contains o
   assert.match(rewards, /href="#my-vouchers">Mis tickets/)
   assert.doesNotMatch(rewards, /rewards-balance-detail/)
 })
+
+test('Management header reserves identity space without a separate return-to-menu button',()=>{
+ const layout=readFileSync(new URL('../src/layouts/AdminLayout.tsx',import.meta.url),'utf8')
+ const css=readFileSync(new URL('../src/features/admin/management-navigation.css',import.meta.url),'utf8')
+ assert.match(layout,/<BusinessBrand\/><ProfilePopover\/>/)
+ assert.doesNotMatch(layout,/admin-header-actions|>Ver carta</)
+ assert.match(css,/\.admin-shell \.header-inner > \.header-profile-card[^}]*min-width:44px/)
+})
