@@ -17,7 +17,7 @@ insert into public.loyalty_settings(business_id,currency_per_point,points_enable
 insert into public.business_memberships(business_id,user_id,role) values
  ('d2200000-1111-4111-8111-111111111111','d2100000-1111-4111-8111-111111111111','admin'),
  ('d2200000-1111-4111-8111-111111111111','d2100000-2222-4222-8222-222222222222','staff');
-insert into public.loyalty_ranking_settings(business_id) values ('d2200000-1111-4111-8111-111111111111');
+insert into public.loyalty_ranking_settings(business_id,weekly_enabled) values ('d2200000-1111-4111-8111-111111111111',true);
 select set_config('test.ranking_previous_week',to_char(date_trunc('week',now() at time zone 'America/Argentina/Cordoba')-interval '7 days','IYYY-"W"IW'),true);
 select set_config('test.ranking_previous_month',to_char(date_trunc('month',now() at time zone 'America/Argentina/Cordoba')-interval '1 month','YYYY-MM'),true);
 
@@ -73,6 +73,12 @@ select is(public.close_ranking_period('d2200000-1111-4111-8111-111111111111','we
 reset role;
 select is((select count(*) from public.ranking_period_awards where business_id='d2200000-1111-4111-8111-111111111111'),1::bigint,'Exactly one immutable payout remains');
 select is((select count(*) from public.ranking_period_closures where business_id='d2200000-1111-4111-8111-111111111111'),1::bigint,'Exactly one closure remains');
+update public.loyalty_ranking_settings set weekly_enabled=false where business_id='d2200000-1111-4111-8111-111111111111';
+set local role authenticated;
+select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','weekly')->'current','null'::jsonb,'Disabled week returns no leaderboard');
+select throws_ok($$select public.close_ranking_period('d2200000-1111-4111-8111-111111111111','weekly',current_setting('test.ranking_previous_week'))$$,'PT403','ranking_disabled','Disabled week cannot pay awards');
+reset role;
+update public.loyalty_ranking_settings set weekly_enabled=true where business_id='d2200000-1111-4111-8111-111111111111';
 update public.loyalty_ranking_settings set monthly_enabled=false where business_id='d2200000-1111-4111-8111-111111111111';
 set local role authenticated;
 select is(public.get_business_ranking('d2200000-1111-4111-8111-111111111111','monthly')->'current','null'::jsonb,'Disabled month returns no leaderboard');
@@ -90,7 +96,7 @@ select throws_ok($$select public.get_business_ranking('d2200000-2222-4222-8222-2
 reset role;
 update public.business_entitlements set loyalty_enabled=true where business_id='d2200000-2222-4222-8222-222222222222';
 insert into public.loyalty_settings(business_id,currency_per_point,points_enabled) values ('d2200000-2222-4222-8222-222222222222',100,true);
-insert into public.loyalty_ranking_settings(business_id) values ('d2200000-2222-4222-8222-222222222222');
+insert into public.loyalty_ranking_settings(business_id,weekly_enabled) values ('d2200000-2222-4222-8222-222222222222',true);
 insert into public.ranking_period_awards(business_id,customer_id,period_kind,period_key,rank_position,points_awarded,awarded_by)
 values ('d2200000-2222-4222-8222-222222222222','d2100000-3333-4333-8333-333333333333','weekly',current_setting('test.ranking_previous_week'),1,250,'d2100000-1111-4111-8111-111111111111');
 set local role authenticated;

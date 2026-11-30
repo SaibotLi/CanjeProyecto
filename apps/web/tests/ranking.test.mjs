@@ -14,11 +14,12 @@ import { readFileSync } from 'node:fs'
 
 const businessId = 'a11a0000-0000-4000-8000-000000000001'
 
-test('Default ranking prizes match monthly 500/250/120 and smaller weekly awards', () => {
+test('Default ranking prizes match monthly 250/150/75 and smaller weekly awards', () => {
   assert.equal(validRankingSettings(defaultRankingSettings), true)
-  assert.equal(prizeForRank(defaultRankingSettings, 'monthly', 1), 500)
-  assert.equal(prizeForRank(defaultRankingSettings, 'monthly', 2), 250)
-  assert.equal(prizeForRank(defaultRankingSettings, 'monthly', 3), 120)
+  assert.equal(defaultRankingSettings.weekly_enabled, false)
+  assert.equal(prizeForRank(defaultRankingSettings, 'monthly', 1), 250)
+  assert.equal(prizeForRank(defaultRankingSettings, 'monthly', 2), 150)
+  assert.equal(prizeForRank(defaultRankingSettings, 'monthly', 3), 75)
   assert.equal(prizeForRank(defaultRankingSettings, 'weekly', 1), 150)
   assert.equal(prizeForRank(defaultRankingSettings, 'weekly', 2), 75)
   assert.equal(prizeForRank(defaultRankingSettings, 'weekly', 3), 40)
@@ -64,7 +65,7 @@ const adminPayload = {
 }
 
 test('Disabled period selects the other enabled period; both disabled remain explicit', () => {
-  assert.equal(preferredRankingPeriod({ ...defaultRankingSettings, monthly_enabled: false }, 'monthly'), 'weekly')
+  assert.equal(preferredRankingPeriod({ ...defaultRankingSettings, monthly_enabled: false, weekly_enabled: true }, 'monthly'), 'weekly')
   assert.equal(preferredRankingPeriod({ ...defaultRankingSettings, monthly_enabled: false, weekly_enabled: false }, 'monthly'), 'monthly')
 })
 
@@ -83,7 +84,7 @@ test('Closing requires the exact verified period; lost or invalid responses do n
   assert.deepEqual(calls, [['close_ranking_period', { business_id: businessId, period_kind: 'weekly', expected_period_key: '2026-W47' }]])
   await assert.rejects(closeRankingPeriod(client, businessId, 'weekly', '2026-W46'), /verificar el cierre/)
   const uncertain = { rpc: () => ({ abortSignal: async () => ({ data: null, error: { code: 'network' } }) }) }
-  await assert.rejects(closeRankingPeriod(uncertain, businessId, 'weekly', '2026-W47'), /Actualizá el ranking/)
+  await assert.rejects(closeRankingPeriod(uncertain, businessId, 'weekly', '2026-W47'), /Actualiz� el ranking/)
 })
 
 test('Release migration keeps the payout ledger closed and period-bound', () => {
@@ -153,4 +154,14 @@ test('Ranking crown and medals are native transparent WebP resources at their or
     assert.equal((header >>> 28) & 1, 1)
     assert.ok(bytes.length < 50000)
   }
+})
+test('Weekly ranking is opt-in, falls back to monthly, and preserves already closed awards', () => {
+  assert.equal(preferredRankingPeriod(defaultRankingSettings, 'weekly'), 'monthly')
+  assert.equal(preferredRankingPeriod({...defaultRankingSettings, weekly_enabled:true}, 'weekly'), 'weekly')
+  const sql=readFileSync(new URL('../../../supabase/migrations/20261129080000_monthly_ranking_weekly_opt_in.sql',import.meta.url),'utf8')
+  assert.match(sql,/weekly_enabled set default false/)
+  assert.match(sql,/select id, false, 250,150,75/)
+  assert.match(sql,/where slug='valhalla-space'/)
+  assert.match(sql,/s\.weekly_enabled := false/)
+  assert.doesNotMatch(sql,/\b(?:update|delete from) public\.ranking_period_awards\b/i)
 })
