@@ -59,6 +59,8 @@ function RankingBoard() {
   const [awardError, setAwardError] = useState(false)
   const [confirmationKey, setConfirmationKey] = useState('')
   const awardLock = useRef(false)
+  const avatarReferences = JSON.stringify((data?.current?.entries ?? []).slice(0, 3).flatMap(entry => entry.avatar_url ? [entry.avatar_url] : []))
+  const avatars = useRankingAvatars(client, business.id, period, avatarReferences, requestKey)
 
   useEffect(() => {
     let active = true
@@ -233,7 +235,7 @@ function RankingBoard() {
         <ol className="ranking-podium" aria-label="Podio">
           {snap.entries.slice(0, 3).map(entry => <PodiumEntry key={entry.rank} entry={entry}
             prize={prizeForRank(settings, period, entry.rank)} monthly={period === 'monthly'}
-            avatar={<RankingAvatar client={client} businessId={business.id} period={period} reference={entry.avatar_url ?? null} />} />)}
+            avatar={<AvatarImage src={entry.avatar_url ? avatars.images[entry.avatar_url] || null : null} onError={() => { if (entry.avatar_url) avatars.remove(entry.avatar_url) }} />} />)}
         </ol>
       </section>}
       {snap && snap.entries.length > 3 ? (
@@ -282,9 +284,11 @@ function RankingBoard() {
 
       {data.is_admin && data.previous && (
         <section className="ranking-admin-closure">
-          <h2>Administración · Cierre anterior ({data.previous.period_label})</h2>
+          <h2>Administración · Cierre pendiente ({data.previous.period_label})</h2>
+          {!!data.pending_months?.length && <p className="muted">Meses pendientes (del más antiguo al más reciente): {data.pending_months.join(' · ')}</p>}
           {data.previous_closed === true ? (
             <>
+              {!!data.pending_months?.length && <button className="button-secondary" type="button" onClick={retryLoad}>Revisar siguiente mes pendiente</button>}
               <AuthStatus message="Cierre definitivo. Los premios acreditados se conservan en el historial, incluso si hay ajustes posteriores." />
               {data.previous_awards?.length ? <ul className="ranking-list" aria-label="Premios acreditados del cierre">
                 {data.previous_awards.map(award => <li key={award.rank} className="ranking-row">
@@ -338,21 +342,37 @@ function RankingBoard() {
   )
 }
 
-function RankingAvatar({client, businessId, period, reference}: {client: AppClient; businessId: string; period: RankingPeriodKind; reference: string | null}) {
-  const [image, setImage] = useState<{ reference: string; url: string } | null>(null)
+function useRankingAvatars(client: AppClient, businessId: string, period: RankingPeriodKind, references: string, requestKey: string) {
+  const key = JSON.stringify([businessId, period, references, requestKey])
+  const [result, setResult] = useState<{key: string; images: Record<string, string>} | null>(null)
   useEffect(() => {
-    if (!reference) return
+    const refs = JSON.parse(references) as string[]
+    if (!refs.length) return
     let active = true
-    let url: string | undefined
-    void client.functions.invoke<Blob>('ranking-avatar', { body: { business_id: businessId, period_kind: period, avatar_ref: reference } })
-      .then(({data, error}) => {
-        if (!active || error || !(data instanceof Blob)) return
-        url = URL.createObjectURL(new Blob([data], {type: 'image/webp'}))
-        setImage({reference, url})
-      }).catch(() => {})
-    return () => { active = false; if (url) URL.revokeObjectURL(url) }
-  }, [client, businessId, period, reference])
-  return <AvatarImage src={image?.reference === reference ? image.url : null} onError={() => setImage(null)} />
+    const urls: string[] = []
+    void Promise.resolve().then(async () => {
+      if (!active) return
+      const {data, error} = await client.functions.invoke<{images: Record<string, string>}>('ranking-avatar', {body: {business_id: businessId, period_kind: period, avatar_refs: refs}})
+      if (!active || error || !data?.images) return
+      const images: Record<string, string> = {}
+      for (const ref of refs) {
+        const encoded = data.images[ref]
+        if (typeof encoded !== 'string' || encoded.length > 2800000) continue
+        try {
+          const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0))
+          const url = URL.createObjectURL(new Blob([bytes], {type: 'image/webp'}))
+          urls.push(url)
+          images[ref] = url
+        } catch { /* Fall back to the default avatar. */ }
+      }
+      setResult({key, images})
+    }).catch(() => {})
+    return () => { active = false; urls.forEach(url => URL.revokeObjectURL(url)) }
+  }, [client, businessId, period, references, key])
+  return {
+    images: result?.key === key ? result.images : {},
+    remove: (ref: string) => setResult(current => current?.key === key ? {...current, images: {...current.images, [ref]: ''}} : current),
+  }
 }
 function RankingMedal({rank}: {rank: number}) {
   return rank <= 3 && rank >= 1

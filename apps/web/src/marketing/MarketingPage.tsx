@@ -42,7 +42,7 @@ const faq = [
   ],
   [
     '¿Cómo se canjean los puntos por premios?',
-    'Sí. Cada comercio configura su catálogo de premios y los clientes canjean puntos con un comprobante QR verificable por el personal. También pueden consultar sus logros y su historial.',
+    'Cada comercio configura su catálogo de premios y los clientes canjean puntos con un comprobante QR verificable por el personal. También pueden consultar sus logros y su historial.',
   ],
   [
     '¿Cómo se contrata?',
@@ -329,12 +329,11 @@ function Faq() {
       <div>
         <p className="m-kicker">ANTES DE ESCRIBIRNOS</p>
         <h2>
-          Preguntas claras.
-          <br />
-          Respuestas también.
+          Todo lo que necesitás saber.
         </h2>
+        <p className="m-faq-intro">Conocé cómo funciona Cards en tu comercio, desde la carta QR hasta los puntos y premios.</p>
       </div>
-      <div>
+      <div className="m-faq-list">
         {faq.map(([q, a]) => (
           <details key={q}>
             <summary>

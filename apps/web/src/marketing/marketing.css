@@ -1314,4 +1314,12 @@ body:has(#root > .marketing) {
 }
 @media (prefers-reduced-motion: reduce) {
   .marketing .m-live-link { transition: none; }
-}
+}/* FAQ: native, accessible disclosure. */
+.m-faq .m-faq-intro { margin-top: 1rem; color: #526153; max-width: 32ch; line-height: 1.65; }
+.m-faq .m-faq-list { display: grid; gap: .7rem; min-width: 0; }
+.m-faq .m-faq-list details { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: 0 1.15rem; transition: border-color 180ms ease, box-shadow 180ms ease; }
+.m-faq .m-faq-list details[open] { border-color: #8eaa96; box-shadow: 0 6px 24px #254c3210; }
+.m-faq .m-faq-list summary { padding: 1.1rem 0; font-size: .98rem; font-weight: 650; }
+.m-faq .m-faq-list summary > span { flex: 0 0 2rem; display: grid; place-items: center; height: 2rem; border-radius: 50%; background: #edf3ef; color: #294c34; transition: transform 180ms ease; }
+.m-faq .m-faq-list details p { padding-bottom: 1.15rem; line-height: 1.65; font-size: .92rem; }
+@media (prefers-reduced-motion: reduce) { .m-faq .m-faq-list details, .m-faq .m-faq-list summary > span { transition: none; } }

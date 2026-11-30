@@ -113,11 +113,11 @@ test('RPC failures never return local fake unlocks or false success',async()=>{
   await assert.rejects(saveAchievementSettings(client,'a',defaultSettings))
 })
 const markup=element=>renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(AuthContext.Provider,{value:{...initialAuthState,initializing:false,store:{getClient(){}}}},element)))
-test('guest account card is accessible, with login and register and default identity',()=>{
+test('guest account card is accessible and preview-only',()=>{
   const html=markup(React.createElement(ProfilePopover))
   assert.match(html,/aria-haspopup="dialog"/)
-  assert.match(html,/Crear cuenta/)
-  assert.match(html,/Ingresar/)
+  assert.doesNotMatch(html,/Crear cuenta|Ingresar|Personalizar perfil|href=/)
+  assert.match(html,/Tu tarjeta/)
   assert.match(html,/reward-frame-default/)
   assert.doesNotMatch(html,/achievement-identity-points|0 PTS/)
   assert.doesNotMatch(markup(React.createElement(ProfileIdentity)),/DESBLOQUEADO/)

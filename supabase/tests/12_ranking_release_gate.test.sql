@@ -125,5 +125,31 @@ set local role authenticated;
 select is(public.equip_achievement('d2200000-2222-4222-8222-222222222222','monthly_top_1','monthly_top_1')->>'frame','monthly_top_1','Winner equips exclusive frame');
 select throws_ok($$select public.equip_achievement('d2200000-2222-4222-8222-222222222222','monthly_top_2','monthly_top_2')$$,'PT403','reward_locked','Wrong rank remains locked');
 reset role;
+-- Historical recovery: close older months in order without duplicate awards.
+select set_config('test.ranking_oldest_month',to_char(date_trunc('month',now() at time zone 'America/Argentina/Cordoba')-interval '3 months','YYYY-MM'),true);
+select set_config('test.ranking_next_month',to_char(date_trunc('month',now() at time zone 'America/Argentina/Cordoba')-interval '2 months','YYYY-MM'),true);
+update public.loyalty_ranking_settings set monthly_top1_points=250 where business_id='d2200000-2222-4222-8222-222222222222';
+insert into public.reward_redemptions(id,business_id,customer_id,request_id,points_cost,discount_amount,created_at)
+select gen_random_uuid(),'d2200000-2222-4222-8222-222222222222','d2100000-3333-4333-8333-333333333333',gen_random_uuid(),30,100,
+ (date_trunc('month',now() at time zone 'America/Argentina/Cordoba')-n*interval '1 month') at time zone 'America/Argentina/Cordoba'
+from (values (3),(2)) as months(n);
+insert into public.reward_redemption_uses(redemption_id,business_id,actor_id,request_id,purchase_total,applied_discount,reference,created_at)
+select id,business_id,'d2100000-1111-4111-8111-111111111111',gen_random_uuid(),1000,100,'historical fixture',created_at+interval '1 hour'
+from public.reward_redemptions where business_id='d2200000-2222-4222-8222-222222222222'
+  and created_at < ((date_trunc('month',now() at time zone 'America/Argentina/Cordoba')-interval '1 month') at time zone 'America/Argentina/Cordoba');
+set local role authenticated;
+select is(public.get_business_ranking('d2200000-2222-4222-8222-222222222222','monthly')->'pending_months','[]'::jsonb,'Customer does not see historical pending months');
+reset role;
+select set_config('request.jwt.claims','{"sub":"d2100000-1111-4111-8111-111111111111","role":"authenticated"}',true);
+set local role authenticated;
+select is(jsonb_array_length(public.get_business_ranking('d2200000-2222-4222-8222-222222222222','monthly')->'pending_months'),2,'Two historical months pending');
+select is(public.get_business_ranking('d2200000-2222-4222-8222-222222222222','monthly')->'previous'->>'period_key',current_setting('test.ranking_oldest_month'),'Oldest month reviewed first');
+select throws_ok($$select public.close_ranking_period('d2200000-2222-4222-8222-222222222222','monthly',current_setting('test.ranking_next_month'))$$,'PT409','ranking_period_changed','Cannot skip the reviewed period');
+select is(public.close_ranking_period('d2200000-2222-4222-8222-222222222222','monthly',current_setting('test.ranking_oldest_month'))->>'newly_awarded','1','Historical winner awarded');
+select is(public.close_ranking_period('d2200000-2222-4222-8222-222222222222','monthly',current_setting('test.ranking_oldest_month'))->>'newly_awarded','0','Historical retry is idempotent');
+select is(public.get_business_ranking('d2200000-2222-4222-8222-222222222222','monthly')->'previous'->>'period_key',current_setting('test.ranking_next_month'),'Next pending month is available');
+select is(public.close_ranking_period('d2200000-2222-4222-8222-222222222222','monthly',current_setting('test.ranking_next_month'))->>'newly_awarded','1','Second historical winner awarded');
+reset role;
+select is((select count(*) from public.ranking_monthly_cosmetics where business_id='d2200000-2222-4222-8222-222222222222'),3::bigint,'Exactly one cosmetic per winning month');
 select * from finish();
 rollback;

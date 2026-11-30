@@ -49,6 +49,7 @@ export type BusinessRankingPayload = {
   previous?: RankingSnapshot | null
   previous_awards?: RankingAwardRecord[]
   previous_closed?: boolean
+  pending_months?: string[]
   newly_awarded?: number
 }
 
@@ -185,6 +186,8 @@ export function readBusinessRanking(raw: unknown, expectedBusinessId: string, ex
   if (d.previous_closed !== undefined && typeof d.previous_closed !== 'boolean') throw new Error('Cierre de ranking inválido.')
   if (d.newly_awarded !== undefined && (typeof d.newly_awarded !== 'number' || !Number.isInteger(d.newly_awarded) || d.newly_awarded < 0 || d.newly_awarded > 3)) throw new Error('Cierre de ranking inválido.')
 
+  const months = d.pending_months ?? []
+  if (!Array.isArray(months) || months.some(m => typeof m !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) || new Set(months).size !== months.length || (months.length > 0 && (!d.is_admin || expectedPeriod !== 'monthly'))) throw new Error('Períodos pendientes inválidos.')
   return {
     business_id: d.business_id,
     enabled: d.enabled,
@@ -193,6 +196,7 @@ export function readBusinessRanking(raw: unknown, expectedBusinessId: string, ex
     current: d.current ? parseSnapshot(d.current, expectedPeriod) : undefined,
     previous: d.previous ? parseSnapshot(d.previous, expectedPeriod) : null,
     previous_awards: awards,
+    pending_months: months as string[],
     previous_closed: typeof d.previous_closed === 'boolean' ? d.previous_closed : undefined,
     newly_awarded: typeof d.newly_awarded === 'number' ? d.newly_awarded : undefined,
   }

@@ -8,17 +8,36 @@ Deno.serve(async req => {
   const auth = req.headers.get('Authorization')
   if (!auth) return fail(401)
   try {
-    const { business_id, period_kind, avatar_ref } = await req.json()
-    if (typeof business_id !== 'string' || !['weekly', 'monthly'].includes(period_kind) || typeof avatar_ref !== 'string' || !/^ranking-avatar:[0-9a-f-]{36}$/i.test(avatar_ref)) return fail(400)
+    const { business_id, period_kind, avatar_ref, avatar_refs } = await req.json()
+    const batch = Array.isArray(avatar_refs)
+    const refs: unknown[] = batch ? avatar_refs : [avatar_ref]
+    if (typeof business_id !== 'string' || !['weekly', 'monthly'].includes(period_kind) || refs.length < 1 || refs.length > 3 ||
+      !refs.every(ref => typeof ref === 'string' && /^ranking-avatar:[0-9a-f-]{36}$/i.test(ref))) return fail(400)
     const url = Deno.env.get('SUPABASE_URL')!
     const client = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } })
     const { data: ranking, error } = await client.rpc('get_business_ranking', { business_id, period_kind })
-    if (error || !ranking?.enabled || !ranking.current?.entries?.slice(0, 3).some((row: { avatar_url?: string }) => row.avatar_url === avatar_ref)) return fail(403)
+    const allowed = ranking?.current?.entries?.slice(0, 3).map((row: { avatar_url?: string }) => row.avatar_url) ?? []
+    if (error || !ranking?.enabled || !refs.every(ref => allowed.includes(ref))) return fail(403)
     const service = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
-    const { data: path, error: pathError } = await service.rpc('ranking_avatar_path', { avatar_id: avatar_ref.slice('ranking-avatar:'.length) })
-    if (pathError || !path) return fail(404)
-    const { data: blob, error: downloadError } = await service.storage.from('user-avatars').download(path)
-    if (downloadError || !blob) return fail(404)
-    return new Response(blob, { headers: { ...cors, 'Content-Type': 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' } })
+    const download = async (ref: string) => {
+      const { data: path, error: pathError } = await service.rpc('ranking_avatar_path', { avatar_id: ref.slice('ranking-avatar:'.length) })
+      if (pathError || !path) return null
+      const { data: blob, error: downloadError } = await service.storage.from('user-avatars').download(path)
+      if (downloadError || !blob || blob.size > 2 * 1024 * 1024) return null
+      return blob
+    }
+    if (!batch) {
+      const blob = await download(refs[0] as string)
+      return blob ? new Response(blob, { headers: { ...cors, 'Content-Type': 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' } }) : fail(404)
+    }
+    const images = await Promise.all([...new Set(refs as string[])].map(async ref => {
+      const blob = await download(ref)
+      if (!blob) return null
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      let binary = ''
+      for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192))
+      return [ref, btoa(binary)] as const
+    }))
+    return Response.json({ images: Object.fromEntries(images.filter(entry => entry !== null)) }, { headers: cors })
   } catch { return fail(400) }
 })

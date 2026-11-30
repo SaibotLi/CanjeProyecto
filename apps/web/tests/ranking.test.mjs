@@ -165,3 +165,12 @@ test('Weekly ranking is opt-in, falls back to monthly, and preserves already clo
   assert.match(sql,/s\.weekly_enabled := false/)
   assert.doesNotMatch(sql,/\b(?:update|delete from) public\.ranking_period_awards\b/i)
 })
+
+test('Historical pending months are admin-only, monthly, and valid', () => {
+  const payload = { business_id: businessId, enabled: true, is_admin: true, settings: defaultRankingSettings, pending_months: ['2026-08','2026-09'] }
+  assert.deepEqual(readBusinessRanking(payload, businessId, 'monthly').pending_months, ['2026-08','2026-09'])
+  assert.throws(() => readBusinessRanking({...payload,is_admin:false}, businessId, 'monthly'))
+  assert.throws(() => readBusinessRanking(payload, businessId, 'weekly'))
+  assert.throws(() => readBusinessRanking({...payload,pending_months:['2026-99']}, businessId, 'monthly'))
+  assert.throws(() => readBusinessRanking({...payload,pending_months:['2026-08','2026-08']}, businessId, 'monthly'))
+})

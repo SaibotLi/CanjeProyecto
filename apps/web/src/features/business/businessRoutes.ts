@@ -1,4 +1,4 @@
-export const reservedSlugs = new Set(['admin','api','assets','auth','billing','contact','contacto','icons','login','negocios','onboarding','planes','platform','points','precios','pricing','privacidad','profile','ranking','register','rewards','settings','terms','www','operar'])
+export const reservedSlugs = new Set(['admin','api','assets','frames','marketing','menu-library','auth','billing','contact','contacto','icons','login','negocios','onboarding','planes','platform','points','precios','pricing','privacidad','profile','ranking','register','rewards','settings','terms','www','operar'])
 export function isBusinessSlug(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 80 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) && !reservedSlugs.has(value)
 }

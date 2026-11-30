@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { readPublicMenu } from './publicMenu'
 import type { MenuState } from './menuState'
-import { useAuth } from '../auth/authContext'
 
 export function usePublicMenu(slug: string) {
-  const { revision: authRevision, initializing } = useAuth()
   const [state, setState] = useState<MenuState>({ status: 'loading' })
   const [revision, setRevision] = useState(0)
   const retry = useCallback(() => {
@@ -12,7 +10,6 @@ export function usePublicMenu(slug: string) {
     setRevision(value => value + 1)
   }, [])
   useEffect(() => {
-    if (initializing) return
     const controller = new AbortController()
     const load = async () => {
       try {
@@ -29,6 +26,6 @@ export function usePublicMenu(slug: string) {
     }
     void load()
     return () => controller.abort()
-  }, [revision, authRevision, initializing, slug])
+  }, [revision, slug])
   return { state, retry }
 }

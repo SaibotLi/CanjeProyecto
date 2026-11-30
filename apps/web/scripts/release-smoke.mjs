@@ -38,6 +38,12 @@ export async function smokeRelease(origin, slug, request = fetch) {
       return b[0]===255 && b[1]===216 && b[2]===255
     }},
   ]
+  for (const path of ['/frames/first.webp', '/frames/monthly_top_1.webp', '/frames/monthly_top_2.webp', '/frames/monthly_top_3.webp', '/ranking/crown.webp', '/ranking/medal-1.webp', '/ranking/medal-2.webp', '/ranking/medal-3.webp']) {
+    checks.push({path,label:'WebP '+path,type:'image/webp',check:async r=>{
+      const b=new Uint8Array(await r.arrayBuffer())
+      return b.length>=12 && String.fromCharCode(...b.slice(0,4))==='RIFF' && String.fromCharCode(...b.slice(8,12))==='WEBP'
+    }})
+  }
   const report=[]
   for(const check of checks) {
     try {

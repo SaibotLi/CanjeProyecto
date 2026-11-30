@@ -106,3 +106,7 @@ test('Global authority reader never chooses a business even with multiple member
   const client=createClient('http://127.0.0.1:54321','unit-public-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:async url=>new Response(JSON.stringify(String(url).includes('/rpc/')?false:[membership('A','staff'),membership('B','admin')]),{headers:{'Content-Type':'application/json'}})}})
   const data=await readAuthority(client,'self');assert.equal(data.tenant,null);assert.equal(data.operatorBusinesses.length,2);await client.auth.dispose()
 })
+
+test('Static asset directories cannot resolve as business slugs', () => {
+  for (const slug of ['frames','ranking','menu-library','marketing','assets','icons']) assert.equal(isBusinessSlug(slug),false)
+})

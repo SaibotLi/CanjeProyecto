@@ -21,7 +21,7 @@ function simulatedRelease(transform=(_,r)=>r) {
       case '/sw.js':r=response('precache app.html','application/javascript',{'cache-control':'no-cache, max-age=0'});break
       case '/auth/callback':r=response(shell,'text/html',{'cache-control':'private, no-store'});break
       case '/marketing/valhalla-portada.jpg':r=response(new Uint8Array([255,216,255]),'image/jpeg');break
-      default:r=response(shell,'text/html')
+      default:r=url.pathname.endsWith('.webp')?response(new Uint8Array([82,73,70,70,4,0,0,0,87,69,66,80]),'image/webp'):response(shell,'text/html')
     }
     return transform(url.pathname,r)
   }
@@ -35,7 +35,7 @@ test('release smoke validates explicit origin, never forwards credentials, and u
   assert.throws(()=>releaseTarget('https://cards.example','../admin'))
   const h=simulatedRelease()
   const result=await smokeRelease('https://cards.example','valhalla-space',h.fetch)
-  assert.equal(result.ok,true);assert.equal(h.calls.length,6)
+  assert.equal(result.ok,true);assert.equal(h.calls.length,14)
   for(const [url,options] of h.calls){
     assert.equal(url.origin,'https://cards.example')
     assert.equal(options.method,'GET');assert.equal(options.credentials,'omit')
@@ -49,13 +49,14 @@ test('release smoke fails closed for an obsolete shell, asset MIME mismatch, sta
     if(path==='/')return response('<title>Connected</title>','text/html')
     if(path==='/auth/callback')return response('<div id="root"></div>','text/html',{'cache-control':'public, max-age=3600'})
     if(path==='/marketing/valhalla-portada.jpg')return response('<html>not an image</html>','text/html')
+    if(path==='/ranking/crown.webp')return response('<html>SPA fallback</html>','text/html')
     if(path==='/valhalla-space')return Response.redirect('https://other.example')
     return r
   })
   const result=await smokeRelease('https://cards.example','valhalla-space',h.fetch)
   assert.equal(result.ok,false)
-  assert.equal(result.checks.filter(c=>!c.ok).length,4)
-  assert.equal(h.calls.length,6)
+  assert.equal(result.checks.filter(c=>!c.ok).length,5)
+  assert.equal(h.calls.length,14)
 })
 
 test('DB operational diagnostics are bounded and explicitly read-only',()=>{

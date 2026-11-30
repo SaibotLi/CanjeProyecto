@@ -1,11 +1,9 @@
 import {useRef, useState} from 'react'
-import {Link} from 'react-router-dom'
 import {PointsBadge} from '../../components/PointsBadge'
 import {useAuth} from '../auth/authContext'
 import {AvatarImage} from '../auth/UserAvatar'
 import {useAvatar} from '../auth/useAvatar'
 import {useBusinessOptional} from '../business/businessContext'
-import {businessPath} from '../business/businessRoutes'
 import {achievements, bonusOf, conditionText, goalOf, progressOf, progressUnit, frameName, visibleAchievements, type AchievementId} from './achievementModel'
 import {useAchievements, notifyAchievements} from './useAchievements'
 import {claimAchievementBonus, equipAchievement} from './achievementData'
@@ -16,35 +14,23 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
   const auth = useAuth(), avatar = useAvatar(), business = useBusinessOptional()?.business, {data} = useAchievements(business?.id)
   const title = achievements.find(a => a.id === data?.title)
   return <ProfileFrameCard frame={data?.frame ?? null} compact={compact} avatar={<AvatarImage {...avatar}/>}
-    name={auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Ingresar')}
-    title={title?.title ?? (compact ? (auth.session ? 'Ver mi perfil' : 'Creá tu cuenta') : 'Tu historia empieza acá')}
+    name={auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Invitado')}
+    title={title?.title ?? (auth.session ? 'Socio' : 'Tu historia empieza acá')}
     business={business?.name} balance={auth.session && !auth.signingOut && business?.loyaltyEnabled ? data?.balance : undefined}/>
 }
 
 export function ProfilePopover() {
-  const auth = useAuth(), business = useBusinessOptional()?.business, dialog = useRef<HTMLDialogElement>(null)
-  const profilePath = business ? businessPath(business.slug, 'profile') : '/profile'
+  const dialog = useRef<HTMLDialogElement>(null)
   return <>
     <button type="button" className="header-profile-card" aria-label="Abrir tarjeta de perfil" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       <ProfileIdentity compact />
     </button>
     <dialog ref={dialog} className="profile-popover" aria-labelledby="profile-popover-title" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close() }}>
       <div className="profile-popover-heading">
-        <h2 id="profile-popover-title">Tu espacio</h2>
+        <h2 id="profile-popover-title">Tu tarjeta</h2>
         <button type="button" className="button-secondary" aria-label="Cerrar tarjeta de perfil" onClick={() => dialog.current?.close()}>Cerrar</button>
       </div>
       <ProfileIdentity />
-      {auth.session ? (
-        <Link to={profilePath} className="button-primary" onClick={() => dialog.current?.close()}>Personalizar perfil y ver logros</Link>
-      ) : (
-        <>
-          <p>Creá tu cuenta para elegir tu foto y comenzar tu historia.</p>
-          <div className="profile-popover-actions">
-            <Link className="button-primary" to="/login" state={{returnTo: profilePath}} onClick={() => dialog.current?.close()}>Ingresar</Link>
-            <Link className="button-secondary" to="/register" state={{returnTo: profilePath}} onClick={() => dialog.current?.close()}>Crear cuenta</Link>
-          </div>
-        </>
-      )}
     </dialog>
   </>
 }
