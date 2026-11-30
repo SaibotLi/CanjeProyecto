@@ -83,7 +83,7 @@ test('Closing requires the exact verified period; lost or invalid responses do n
   assert.deepEqual(calls, [['close_ranking_period', { business_id: businessId, period_kind: 'weekly', expected_period_key: '2026-W47' }]])
   await assert.rejects(closeRankingPeriod(client, businessId, 'weekly', '2026-W46'), /verificar el cierre/)
   const uncertain = { rpc: () => ({ abortSignal: async () => ({ data: null, error: { code: 'network' } }) }) }
-  await assert.rejects(closeRankingPeriod(uncertain, businessId, 'weekly', '2026-W47'), /Actualiz� el ranking/)
+  await assert.rejects(closeRankingPeriod(uncertain, businessId, 'weekly', '2026-W47'), /Actualizá el ranking/)
 })
 
 test('Release migration keeps the payout ledger closed and period-bound', () => {

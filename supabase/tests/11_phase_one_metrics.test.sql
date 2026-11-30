@@ -47,15 +47,15 @@ from public.point_transactions where business_id='d1200000-1111-4111-8111-111111
 select set_config('test.customer_code',(select customer_code from public.profiles where id='d1100000-3333-4333-8333-333333333333'),true);
 select set_config('test.staff_code',(select customer_code from public.profiles where id='d1100000-2222-4222-8222-222222222222'),true);
 -- A customer with a grandfathered quiet frame must receive it only once
--- after quiet becomes a catalog frame in the additive Lun�tico migration.
+-- after quiet becomes a catalog frame in the additive Lunático migration.
 insert into public.achievement_legacy_frames(business_id,user_id,frame_id)
 values ('d1200000-1111-4111-8111-111111111111','d1100000-3333-4333-8333-333333333333','quiet');
 select set_config('request.jwt.claims','{"sub":"d1100000-3333-4333-8333-333333333333","role":"authenticated"}',true);
 set local role authenticated;
 select is((public.achievement_profile('d1200000-1111-4111-8111-111111111111')->>'visits')::integer,5,'One local date per purchase day; reversed credit excluded');
 select is((public.achievement_profile('d1200000-1111-4111-8111-111111111111')->>'quiet_visits')::integer,5,'Real local hour and weekday determine quiet visits');
-select is((select count(*) from jsonb_array_elements_text(public.achievement_profile('d1200000-1111-4111-8111-111111111111')->'frame_unlocked') as frame(id) where frame.id='quiet'),1::bigint,'Lun�tico is unlocked once, including legacy frames');
-select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111','quiet','quiet')->>'frame','quiet','Lun�tico is equippable after qualifying quiet dates');
+select is((select count(*) from jsonb_array_elements_text(public.achievement_profile('d1200000-1111-4111-8111-111111111111')->'frame_unlocked') as frame(id) where frame.id='quiet'),1::bigint,'Lunático is unlocked once, including legacy frames');
+select is(public.equip_achievement('d1200000-1111-4111-8111-111111111111','quiet','quiet')->>'frame','quiet','Lunático is equippable after qualifying quiet dates');
 select is((public.achievement_profile('d1200000-1111-4111-8111-111111111111')->'progress'->>'streak_4_weeks')::integer,4,'Four consecutive Monday-Sunday weeks');
 select lives_ok($$select public.claim_achievement_bonus('d1200000-1111-4111-8111-111111111111','account_verified')$$,'Account bonus after confirmed purchase');
 select lives_ok($$select public.claim_achievement_bonus('d1200000-1111-4111-8111-111111111111','account_verified')$$,'Repeated claim stays idempotent');

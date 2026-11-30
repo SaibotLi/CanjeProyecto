@@ -10,13 +10,13 @@ const request = '22222222-2222-4222-8222-222222222222'
 
 const discountVoucher = {
   id, business_id: business, offer_id: offerId,
-  reward_title: 'Descuento en tu pr�xima compra', reward_description: '', reward_type: 'discount',
+  reward_title: 'Descuento en tu próxima compra', reward_description: '', reward_type: 'discount',
   points_cost: '40', discount_amount: '1000.00', created_at: '2026-11-28T00:00:00Z',
   status: 'available', used_at: null, applied_discount: null,
 }
 const productVoucher = {
   id, business_id: business, offer_id: offerId,
-  reward_title: '50% OFF en Fernet Branca o Gin Tonic', reward_description: 'Pag�s solo la mitad en barra.',
+  reward_title: '50% OFF en Fernet Branca o Gin Tonic', reward_description: 'Pagás solo la mitad en barra.',
   reward_type: 'points_and_cash', points_cost: '400', discount_amount: null,
   created_at: '2026-11-28T00:00:00Z', status: 'available', used_at: null, applied_discount: null,
 }
@@ -63,7 +63,7 @@ test('discount voucher lookup and final use preserve exact monetary string and i
 })
 
 test('insufficient balance and missing backend never manufacture a successful voucher', async () => {
-  for (const [code, message, match] of [['PT409', 'insufficient_points', /suficientes/], ['PGRST202', 'missing rpc', /migraci�n/]]) {
+  for (const [code, message, match] of [['PT409', 'insufficient_points', /suficientes/], ['PGRST202', 'missing rpc', /migración/]]) {
     const h = harness(async () => new Response(JSON.stringify({code, message}), {status: code === 'PT409' ? 409 : 404, headers: {'Content-Type': 'application/json'}}))
     try { await assert.rejects(claimReward(h.auth, business, request, offerId), match) } finally { await h.client.auth.dispose() }
   }

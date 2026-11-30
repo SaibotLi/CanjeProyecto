@@ -48,9 +48,9 @@ export function AchievementSettingsPanel() {
       if (auth.store.getSnapshot().session?.user.id !== owner) return
       setSettings({...defaultSettings, ...result.settings})
       setSaved(result.settings)
-      if (seasonal && !eventIds.every(id => activeIds(result.settings).includes(id))) throw Error('No pudimos confirmar todos los eventos. Revis� la selecci�n guardada y reintent�.')
+      if (seasonal && !eventIds.every(id => activeIds(result.settings).includes(id))) throw Error('No pudimos confirmar todos los eventos. Revisá la selección guardada y reintentá.')
       setError(false)
-      setMessage(seasonal ? 'Todos los eventos est�n guardados. Los eventos de calendario tienen fechas autom�ticas; todos admiten validaci�n presencial.' : 'Configuraci�n de logros guardada.')
+      setMessage(seasonal ? 'Todos los eventos están guardados. Los eventos de calendario tienen fechas automáticas; todos admiten validación presencial.' : 'Configuración de logros guardada.')
       notifyAchievements()
     } catch (cause) {
       setError(true)
@@ -69,10 +69,10 @@ export function AchievementSettingsPanel() {
     <section className="admin-editor achievement-settings" aria-labelledby="achievement-settings-title">
       <h2 id="achievement-settings-title">Logros y puntos bonus</h2>
       <p className="muted">
-        T�tulos, marcos y puntos extra (se acreditan una �nica vez tras compras reales confirmadas). Recomendado mantener los bonus por debajo del primer premio para proteger tu caja.
+        Títulos, marcos y puntos extra (se acreditan una única vez tras compras reales confirmadas). Recomendado mantener los bonus por debajo del primer premio para proteger tu caja.
       </p>
       {!business.loyaltyEnabled && (
-        <p className="achievement-notice">Para registrar progreso necesit�s el servicio de fidelizaci�n activo. Pod�s preparar las condiciones y mantener los logros apagados.</p>
+        <p className="achievement-notice">Para registrar progreso necesitás el servicio de fidelización activo. Podés preparar las condiciones y mantener los logros apagados.</p>
       )}
       <form className="admin-form" onSubmit={e => void save(e)}>
         <fieldset disabled={disabled}>
@@ -87,11 +87,11 @@ export function AchievementSettingsPanel() {
             Activar logros en este comercio
           </label>
           <SeasonalAchievementSettings settings={settings} saved={saved} disabled={disabled || !business.loyaltyEnabled} onToggle={toggle} onActivateAll={() => void persist(enableSeasonalAchievements(settings),true)}/>
-          <p className="muted">Ocho logros esenciales y rangos de fidelidad recomendados. Activ� los sociales solo si tu equipo puede verificarlos en barra.</p>
+          <p className="muted">Ocho logros esenciales y rangos de fidelidad recomendados. Activá los sociales solo si tu equipo puede verificarlos en barra.</p>
           <div className="achievement-toggle-grid">
             {achievements.filter(a => !isSeasonalAchievementId(a.id)).map(a => <label key={a.id} className="achievement-toggle">
               <input type="checkbox" checked={activeIds(settings).includes(a.id)} onChange={e => toggle(a.id,e.target.checked)}/>
-              <span><strong>{a.name}</strong><small>{a.frame ? `Marco ${a.frame} � ` : ''}{a.metric === 'manual' ? 'Validaci�n manual � ' : ''}{bonusOf(a.id, settings)>0 ? `+${bonusOf(a.id, settings)} PTS` : a.frame ? 'Marco + t�tulo' : 'T�tulo'}</small></span>
+              <span><strong>{a.name}</strong><small>{a.frame ? `Marco ${a.frame} · ` : ''}{a.metric === 'manual' ? 'Validación manual · ' : ''}{bonusOf(a.id, settings)>0 ? `+${bonusOf(a.id, settings)} PTS` : a.frame ? 'Marco + título' : 'Título'}</small></span>
             </label>)}
           </div>
           <details className="achievement-advanced">
@@ -100,17 +100,17 @@ export function AchievementSettingsPanel() {
               const a = achievements.find(item => item.id === id)!
               const goal = `${id}_goal` as const, bonus = `${id}_bonus` as const
               return <div key={id} className="achievement-admin-row">
-                <label>{a.name}: d�as necesarios
+                <label>{a.name}: días necesarios
                   <input type="number" min={1} max={365} required value={settings[goal]} onChange={e => setSettings(s => ({...s, [goal]: Number(e.target.value)}))}/>
                 </label>
-                <label>Bonus (0-500 PTS)
+                <label>Bonus (0–500 PTS)
                   <input type="number" min={0} max={500} required value={bonusOf(id, settings)} onChange={e => setSettings(s => ({...s, [bonus]: Number(e.target.value)}))}/>
                 </label>
               </div>
             })}
           </details>
           <fieldset>
-            <legend>Aliado de la calma: d�as a potenciar</legend>
+            <legend>Aliado de la calma: días a potenciar</legend>
             <div className="achievement-weekdays">
               {weekdayLabels.map((day, index) => (
                 <label key={day}>
@@ -135,21 +135,21 @@ export function AchievementSettingsPanel() {
             Hasta (hora local, excluida)
             <input type="number" min={1} max={24} required value={settings.quiet_end} onChange={e => setSettings(s => ({...s, quiet_end: Number(e.target.value)}))} />
           </label>
-          <p className="muted">Zona: {business.timezone}. Eleg� un intervalo dentro del mismo d�a.</p>
+          <p className="muted">Zona: {business.timezone}. Elegí un intervalo dentro del mismo día.</p>
         </fieldset>
         <div className="achievement-rule-preview">
           {achievements.filter(a => activeIds(settings).includes(a.id)).map(a => (
             <p key={a.id}>
-              <strong>{a.name} ({bonusOf(a.id, settings)>0 ? `+${bonusOf(a.id, settings)} PTS` : a.frame ? 'Marco + t�tulo' : 'T�tulo'}):</strong> {conditionText(a.id, settings)}
+              <strong>{a.name} ({bonusOf(a.id, settings)>0 ? `+${bonusOf(a.id, settings)} PTS` : a.frame ? 'Marco + título' : 'Título'}):</strong> {conditionText(a.id, settings)}
             </p>
           ))}
         </div>
         {message && <p role={error ? 'alert' : 'status'}>{message}</p>}
         {!loaded ? (
-          <button type="button" className="button-secondary" onClick={() => setRevision(r => r + 1)}>Reintentar configuraci�n</button>
+          <button type="button" className="button-secondary" onClick={() => setRevision(r => r + 1)}>Reintentar configuración</button>
         ) : (
           <button type="submit" className="button-primary" disabled={disabled}>
-            {busy ? 'Guardando.' : 'Guardar logros'}
+            {busy ? 'Guardando…' : 'Guardar logros'}
           </button>
         )}
       </form>
@@ -159,5 +159,5 @@ export function AchievementSettingsPanel() {
 
 export function AchievementSettingsPage() {
   const auth = useAuth(), {business} = useBusiness()
-  return <section className="admin-workspace"><p className="eyebrow">{business.name} � FIDELIZACI�N</p><h1>Logros</h1><p className="muted">Eleg� qu� reconocimientos y marcos estar�n disponibles en tu comercio.</p><AchievementSettingsPanel key={`${business.id}:${auth.session?.user.id}`}/></section>
+  return <section className="admin-workspace"><p className="eyebrow">{business.name} · FIDELIZACIÓN</p><h1>Logros</h1><p className="muted">Elegí qué reconocimientos y marcos estarán disponibles en tu comercio.</p><AchievementSettingsPanel key={`${business.id}:${auth.session?.user.id}`}/></section>
 }

@@ -19,7 +19,7 @@ test('Phase 1 catalog, configurable valid conditions and bounded quiet hours',()
   assert.equal(phaseOne.filter(a=>a.frame).length,19)
   assert.equal(achievements.find(a=>a.id==='three_visits').frame,'Gatito')
   assert.equal(achievements.find(a=>a.id==='streak_4_weeks').frame,'Demonio')
-  assert.equal(achievements.find(a=>a.id==='quiet').frame,'Lun�tico')
+  assert.equal(achievements.find(a=>a.id==='quiet').frame,'Lunático')
   assert.equal(eventIds.length,6)
   for(const overrides of [{regular_goal:0},{first_goal:4,regular_goal:3},{quiet_days:[]},{quiet_days:[1,1]},{quiet_start:22,quiet_end:4},{quiet_end:25}]) assert.equal(validSettings({...defaultSettings,...overrides}),false)
   assert.match(conditionText('quiet',defaultSettings),/17:00 a 20:00/)
@@ -41,7 +41,7 @@ test('Seasonal cosmetics require explicit server unlock and remain manually awar
     assert.equal(readAchievementProfile(eventProfile).frame,id)
     assert.equal(readAchievementProfile({...eventProfile,unlocked:[]}).frame,null)
     assert.equal(readAchievementProfile({...eventProfile,frame_unlocked:[]}).frame,null)
-    assert.match(conditionText(id,defaultSettings),/validaci�n presencial/)
+    assert.match(conditionText(id,defaultSettings),/validación presencial/)
   }
 })
 test('Existing merchant settings keep opt-outs; seasonal activation adds only the seasonal IDs and persists through the existing RPC',async()=>{
@@ -93,7 +93,7 @@ test('All seasonal awards and equipment use typed RPCs, reject inactive events a
     assert.deepEqual(await awardManualAchievement(client,'tenant','ABCD-EFGH-JK',id),{alreadyAwarded:false})
     assert.equal((await equipAchievement(client,'tenant',id,id)).frame,id)
     assert.deepEqual(calls.map(([name])=>name),['award_manual_achievement','equip_achievement'])
-    await assert.rejects(awardManualAchievement({rpc:async()=>({data:null,error:{message:'achievement_disabled'}})},'tenant','ABCD-EFGH-JK',id),/no est� activo/)
+    await assert.rejects(awardManualAchievement({rpc:async()=>({data:null,error:{message:'achievement_disabled'}})},'tenant','ABCD-EFGH-JK',id),/no está activo/)
   }
 })
 test('equipment RPC derives user from session, never accepts a customer id or claims',async()=>{
@@ -175,7 +175,7 @@ test('Google Maps links are voluntary and restricted to canonical HTTPS map orig
   for(const url of ['http://maps.google.com','https://google.com/maps','https://www.google.com/search','https://www.google.com/maps-other','https://maps.google.com.example.test/','https://maps.google.com@example.test','https://example.test/maps','https://maps.google.com:443','https://www.google.com/maps/../search','https://www.google.com/maps/%2E%2e/search','https://maps.google.com/with space','https://maps.google.com/\t','https://maps.google.com/\\example.test','https://maps.google.com/'+ 'a'.repeat(2048)]) assert.equal(isGoogleMapsUrl(url),false,url)
   assert.equal(isGoogleMapsUrl('https://maps.google.com/%ZZ'),false)
   assert.equal(isGoogleMapsUrl('https://maps.google.com/a\u00a0b'),false)
-  const draft={name:'Valhalla',tagline:'',description:'',city:'Villaguay',region:'Entre R�os',country_code:'AR',address:'',contact_phone:'',instagram_handle:'',website_url:'',google_maps_url:'https://maps.app.goo.gl/example',template:'night',accent:'amber'}
+  const draft={name:'Valhalla',tagline:'',description:'',city:'Villaguay',region:'Entre Ríos',country_code:'AR',address:'',contact_phone:'',instagram_handle:'',website_url:'',google_maps_url:'https://maps.app.goo.gl/example',template:'night',accent:'amber'}
   assert.equal(presentationPayload(draft).data.google_maps_url,draft.google_maps_url)
   assert.throws(()=>presentationPayload({...draft,google_maps_url:'https://example.test/maps'}))
 })
@@ -217,7 +217,7 @@ test('All 25 collectible milestones are visible, with calendar rules for Christm
   assert.equal(achievements.filter(a=>a.frame).length,25)
   assert.match(conditionText('event_christmas',defaultSettings),/23 al 26 de diciembre/)
   assert.match(conditionText('event_new_year',defaultSettings),/30 de diciembre al 2 de enero/)
-  assert.match(conditionText('event_neon_night',defaultSettings),/validaci�n presencial/)
+  assert.match(conditionText('event_neon_night',defaultSettings),/validación presencial/)
   const {readFile}=await import('node:fs/promises')
   const sql=await readFile(new URL('../../../supabase/migrations/20261129020000_seasonal_purchase_achievements.sql',import.meta.url),'utf8')
   assert.match(sql,/security definer set search_path = ''/)

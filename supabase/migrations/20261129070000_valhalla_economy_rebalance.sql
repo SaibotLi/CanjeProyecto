@@ -31,12 +31,12 @@ insert into public.reward_offers (id,business_id,title,description,reward_type,p
 select v.id::uuid,b.id,v.title,v.description,v.reward_type,v.points_cost,null,v.display_order,true
 from public.businesses b cross join (values
  ('a9210000-0000-4000-8000-000000000001','Agua mineral o Soda gratis','Una botella de agua mineral o soda sin cargo.','free_item',150,10),
- ('a9210000-0000-4000-8000-000000000002','50% OFF en Brahma en Lata','Pag�s la mitad del precio vigente de una Brahma en lata en barra.','points_and_cash',200,20),
+ ('a9210000-0000-4000-8000-000000000002','50% OFF en Brahma en Lata','Pagás la mitad del precio vigente de una Brahma en lata en barra.','points_and_cash',200,20),
  ('a9210000-0000-4000-8000-000000000003','Shot de la casa','Un shot de la casa sin cargo.','free_item',300,30),
- ('a9210000-0000-4000-8000-000000000004','50% OFF en Fernet Branca o Gin Tonic','Pag�s la mitad del precio vigente de una bebida elegida en barra.','points_and_cash',400,40),
+ ('a9210000-0000-4000-8000-000000000004','50% OFF en Fernet Branca o Gin Tonic','Pagás la mitad del precio vigente de una bebida elegida en barra.','points_and_cash',400,40),
  ('a9210000-0000-4000-8000-000000000005','2x1 en Cerveza Tirada','Dos cervezas tiradas al precio de una.','bogo',550,50),
  ('a9210000-0000-4000-8000-000000000006','Cerveza Tirada o Brahma Botella gratis','Una cerveza tirada o una Brahma botella sin cargo.','free_item',750,60),
- ('a9210000-0000-4000-8000-000000000007','Fernet Branca, Aperitivo o Gin Tonic gratis','Una bebida a elecci�n entre estas tres opciones sin cargo.','free_item',950,70),
+ ('a9210000-0000-4000-8000-000000000007','Fernet Branca, Aperitivo o Gin Tonic gratis','Una bebida a elección entre estas tres opciones sin cargo.','free_item',950,70),
  ('a9210000-0000-4000-8000-000000000008','Ronda Valhalla: 2 Fernets o 2 Gin Tonics','Dos Fernets o dos Gin Tonics sin cargo.','free_item',1800,80)
 ) v(id,title,description,reward_type,points_cost,display_order)
 where b.slug='valhalla-space'
