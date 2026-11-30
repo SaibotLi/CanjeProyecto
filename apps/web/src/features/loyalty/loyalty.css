@@ -118,3 +118,17 @@
 .purchase-scan-card { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); display: grid; gap: .7rem; }
 .purchase-scan-card h2 { font-size: 1.25rem; }
 @media (min-width: 640px) { .credit-mode-actions { grid-template-columns: 1fr 1fr; } }
+/* Available balance: solid charcoal and gold, independent of merchant palette. */
+.points-workspace .balance-rewards-card { background:#181d24; border-color:#343c47; border-radius:1.25rem; box-shadow:0 6px 18px #00000012; }
+.points-workspace .balance-rewards-card .eyebrow { color:#e4e8ed; letter-spacing:.1em; }
+.points-workspace .balance-rewards-card .balance-number { margin-top:.7rem; }
+.points-workspace .balance-rewards-card .balance-number > .points-badge { --badge-bg:#ffd447; --badge-ink:#241c09; --badge-border:#ffd447; border-radius:.85rem; padding:.35em .55em; font-size:clamp(2rem,6vw,3rem); font-weight:800; box-shadow:none; }
+.points-workspace .balance-rewards-card .balance-number .points-badge > span { color:inherit; }
+.points-workspace .balance-rewards-card > .button-secondary { background:#272e38; color:#f3f5f7; border-color:#596473; }
+.points-workspace .balance-rewards-card > .button-secondary:hover { background:#343e4c; }
+.points-workspace .balance-rewards-card .balance-unavailable { color:#e4e8ed; }
+.points-workspace .balance-rewards-footer { border-color:#39424e; }
+.points-workspace .balance-rewards-footer .button-primary { background:#ffd447; color:#241c09; border:1px solid #ffd447; border-radius:.75rem; }
+.points-workspace .balance-rewards-footer .button-primary:hover { background:#ffe17a; border-color:#ffe17a; }
+.points-workspace .balance-rewards-card :focus-visible { outline:3px solid #fff; outline-offset:4px; }
+@media(forced-colors:active) { .points-workspace .balance-rewards-card,.points-workspace .balance-rewards-card .balance-number > .points-badge,.points-workspace .balance-rewards-card > .button-secondary,.points-workspace .balance-rewards-footer .button-primary { background:Canvas; color:CanvasText; border-color:CanvasText; } }
