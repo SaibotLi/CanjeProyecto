@@ -10,7 +10,7 @@ import {formatPoints} from './loyaltyData'
 import {safeCents} from './quickBarModel'
 import type {MenuItem} from '../menu/types'
 import {PointsBadge} from '../../components/PointsBadge'
-import {nextReward} from './purchaseRequestModel'
+import {nextReward,rewardProgress} from './purchaseRequestModel'
 import './purchaseRequests.css'
 
 type Row={id:string;customer_id:string;display_name?:string;status:'pending'|'approved'|'rejected'|'expired'|'spam';total:number;points:number;items:{item_id:string;name:string;quantity:number;price:number}[]}
@@ -20,8 +20,9 @@ const money=(n:number)=>new Intl.NumberFormat('es-AR',{style:'currency',currency
 export function RewardProgress({offers,balance,estimate=0n}:{offers:RewardOffer[];balance:bigint;estimate?:bigint}){
  const next=nextReward(offers,balance)
  if(!next)return null
- const cost=BigInt(next.points_cost), missing=cost-balance, percent=Number((balance>0n?balance:0n)*100n/cost)
- return <aside className="purchase-progress"><strong>{estimate>=missing?'Con este pedido confirmado podrías canjear':'Te faltan '+formatPoints(String(missing))+' PTS para'} {next.title}</strong><progress max={100} value={percent}/></aside>
+ const {missing,percent}=rewardProgress(BigInt(next.points_cost),balance,estimate)
+ const message=estimate>0n?(missing===0n?'¡Con este pedido ya desbloqueás '+next.title+'!':'Con este pedido te faltan '+formatPoints(String(missing))+' PTS para '+next.title):'Te faltan '+formatPoints(String(missing))+' PTS para '+next.title
+ return <aside className="purchase-progress" aria-live="polite"><strong>{message}</strong><progress max={100} value={percent} aria-label={'Progreso hacia '+next.title}/><small>{percent}%{estimate>0n?' · estimado, sujeto a aprobación':''}</small></aside>
 }
 export function OwnRewardProgress({estimate=0n}:{estimate?:bigint}){
  const auth=useAuth(),{business}=useBusiness()
@@ -56,7 +57,7 @@ export function PurchaseBuilder({items,divisor}:{items:MenuItem[];divisor:number
  const [open,setOpen]=useState(()=>Object.keys(cart).length>0)
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false)
  const request=useRef<string|null>(null)
- const available=items.filter(i=>i.isAvailable&&i.price>0)
+ const available=items.filter(i=>i.isAvailable&&i.price>0).sort((a,b)=>a.name.localeCompare(b.name,'es-AR'))
  const selected=available.filter(i=>(cart[i.id]??0)>0)
  const total=selected.reduce((sum,i)=>sum+safeCents(String(i.price))*BigInt(cart[i.id]),0n)
  const rate=safeCents(String(divisor)),points=rate>0n?total/rate:0n
@@ -73,9 +74,14 @@ export function PurchaseBuilder({items,divisor}:{items:MenuItem[];divisor:number
  setMessage(labels[row.status]);setCart({});sessionStorage.removeItem(key);request.current=null
  }catch{setMessage('No pudimos confirmar el envío. Reintentá la misma solicitud.')}finally{setBusy(false)}
  }
- return <section className="purchase-panel"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<><div className="purchase-items">{available.map(i=><div key={i.id} className="purchase-line"><span>{i.name} · {money(i.price)}</span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}<button className="button-primary" disabled={busy||!selected.length} onClick={()=>void send()}>{busy?'Enviando…':'Enviar solicitud'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
+ return <section className="purchase-panel"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<><div className="purchase-items">{available.map(i=><div key={i.id} className={'purchase-line'+((cart[i.id]??0)>0?' purchase-line-selected':'')}><span>{i.name} · {money(i.price)}</span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}<button className="button-primary purchase-send" disabled={busy||!selected.length} onClick={()=>void send()}>{busy?'Enviando…':'Enviar solicitud'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
 }
-function OwnOrders(){const orders=useOrders(false);return <div>{orders.data?.rows.slice(0,5).map(r=><p key={r.id}>{labels[r.status]} · {money(r.total)}</p>)}</div>}
+const shortLabels={pending:'Pendiente',approved:'Aprobada',rejected:'Rechazada',expired:'Vencida',spam:'Spam'}
+function OwnOrders(){
+ const orders=useOrders(false)
+ const latest=orders.data?.rows[0]
+ return latest?<div className="purchase-last-order"><span>Última solicitud</span><span className={'purchase-state purchase-state-'+latest.status}>{shortLabels[latest.status]}</span><strong>{money(latest.total)}</strong></div>:null
+}
 export function PurchaseInbox({disabled,onApproved}:{disabled:boolean;onApproved:()=>void}){
  const auth=useAuth(),{business}=useBusiness(),orders=useOrders(true)
  const [busy,setBusy]=useState(false),[error,setError]=useState(false),[spam,setSpam]=useState(false)

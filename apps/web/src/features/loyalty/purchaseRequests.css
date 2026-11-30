@@ -1,7 +1,23 @@
 .purchase-panel {display:grid;gap:.7rem;padding:1rem;border:1px solid var(--color-border);border-radius:1rem;margin-block:.8rem;background:var(--color-surface)}
 .purchase-shortcut {text-decoration:none;color:inherit}
-.purchase-items {max-height:24rem;overflow:auto}
-.purchase-line {display:grid;grid-template-columns:minmax(0,1fr) 2.6rem 2rem 2.6rem;align-items:center;gap:.3rem;padding:.5rem 0}
-.purchase-line button {min-height:44px}
+.purchase-items {max-height:24rem;overflow:auto;display:grid;gap:.3rem;padding:.25rem}
+.purchase-line {display:grid;grid-template-columns:minmax(0,1fr) 36px 2rem 36px;align-items:center;gap:.4rem;padding:.45rem;border:1px solid transparent;border-radius:8px}
+.purchase-line-selected {background:color-mix(in srgb,var(--color-primary) 9%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 25%,var(--color-border))}
+.purchase-line > span:nth-child(3) {text-align:center;font-variant-numeric:tabular-nums;font-weight:650}
+.purchase-line button {display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text);font-size:1.2rem;line-height:1}
+.purchase-line button:focus-visible {outline:2px solid var(--color-primary);outline-offset:2px;box-shadow:none}
+.purchase-line button:disabled {opacity:.45}
 .purchase-progress {display:grid;gap:.5rem;padding:.75rem;border-radius:.75rem;background:var(--color-surface-elevated)}
-.purchase-progress progress {width:100%;accent-color:var(--color-primary)}
+.purchase-progress progress {appearance:none;width:100%;height:12px;border:0;border-radius:999px;overflow:hidden;background:#7775;accent-color:#e8a817}
+.purchase-progress progress::-webkit-progress-bar {background:#7775;border-radius:999px}
+.purchase-progress progress::-webkit-progress-value {background:#e8a817;border-radius:999px;transition:width .2s ease}
+.purchase-progress progress::-moz-progress-bar {background:#e8a817;border-radius:999px}
+.purchase-progress small {font-size:.75rem;color:var(--color-text-muted)}
+.purchase-send {width:100%}
+.purchase-last-order {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .55rem;padding:.5rem .65rem;border:1px solid var(--color-border);border-radius:.65rem;font-size:.76rem}
+.purchase-last-order strong {margin-left:auto}
+.purchase-state {padding:.2rem .5rem;border-radius:999px;font-size:.72rem;font-weight:700;background:#e5e7eb;color:#374151}
+.purchase-state-pending {background:#fff0c2;color:#754900}
+.purchase-state-approved {background:#d1fae5;color:#065f46}
+.purchase-state-rejected,.purchase-state-spam {background:#fee2e2;color:#991b1b}
+@media(prefers-reduced-motion:reduce){.purchase-progress progress::-webkit-progress-value{transition:none}}

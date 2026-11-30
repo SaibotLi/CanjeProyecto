@@ -140,3 +140,12 @@ test('Next reward skips disabled and already affordable rewards',()=>{
  assert.equal(nextReward(offers,100n).points_cost,'200')
  assert.equal(nextReward(offers,300n),undefined)
 })
+
+import {rewardProgress} from '../src/features/loyalty/purchaseRequestModel.ts'
+test('Reward progress includes estimated order points without changing the target',()=>{
+ assert.deepEqual(rewardProgress(150n,0n,60n),{missing:90n,percent:40})
+ assert.deepEqual(rewardProgress(150n,40n,110n),{missing:0n,percent:100})
+ assert.deepEqual(rewardProgress(150n,40n,200n),{missing:0n,percent:100})
+ assert.deepEqual(rewardProgress(150n,30n),{missing:120n,percent:20})
+ assert.deepEqual(rewardProgress(150n,-10n,0n),{missing:160n,percent:0})
+})
