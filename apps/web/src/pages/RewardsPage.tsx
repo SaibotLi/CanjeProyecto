@@ -157,7 +157,6 @@ function RewardsWorkspace() {
             Tu saldo <PointsBadge large>{formatPoints(account.data.balance)} PTS</PointsBadge>
           </p>
           <a className="button-secondary" href="#my-vouchers">Mis tickets {availableVouchers.length > 0 && `(${availableVouchers.length})`}</a>
-          <div className="rewards-balance-detail"><span className="muted">1 punto cada {formatPaid(account.data.currency_per_point)}</span><strong>{account.error ? 'Última lectura · reintentá actualizar' : account.busy ? 'Actualizando saldo…' : `${affordableCount} ${affordableCount === 1 ? 'premio disponible' : 'premios disponibles'} para vos`}</strong></div>
         </div>
       )}
 

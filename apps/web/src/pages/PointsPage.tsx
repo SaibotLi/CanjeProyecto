@@ -196,7 +196,7 @@ function PointBalance({result, businessName}: {result: ReturnType<typeof useHist
         <div>
           <p className="eyebrow">SALDO DISPONIBLE · {businessName}</p>
           <p className="balance-number" aria-live="polite">
-            {result.data?.balance != null ? <><strong>{formatPoints(result.data.balance)}</strong><span className="balance-unit">PTS</span></> : <span className="balance-unavailable">{result.busy ? 'Consultando…' : 'Sin lectura'}</span>}
+            {result.data?.balance != null ? <PointsBadge large>{formatPoints(result.data.balance)} PTS</PointsBadge> : <span className="balance-unavailable">{result.busy ? 'Consultando…' : 'Sin lectura'}</span>}
           </p>
         </div>
         <button type="button" className="button-secondary" disabled={result.busy} onClick={() => { void result.refresh() }}>

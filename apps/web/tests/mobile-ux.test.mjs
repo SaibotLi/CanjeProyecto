@@ -159,3 +159,12 @@ test('Profile header keeps a single mobile row with balance in an independent up
   assert.match(css,/flex-wrap:nowrap/)
   assert.match(css,/flex-basis:22rem; max-width:22rem/)
 })
+
+test('Points and rewards share the large balance badge; rewards strip contains only balance and tickets', () => {
+  const points = readFileSync(new URL('../src/pages/PointsPage.tsx',import.meta.url),'utf8')
+  const rewards = readFileSync(new URL('../src/pages/RewardsPage.tsx',import.meta.url),'utf8')
+  assert.match(points, /className="balance-number"[^>]*>[\s\S]*?<PointsBadge large>\{formatPoints\(result\.data\.balance\)\} PTS<\/PointsBadge>/)
+  assert.match(rewards, /Tu saldo <PointsBadge large>/)
+  assert.match(rewards, /href="#my-vouchers">Mis tickets/)
+  assert.doesNotMatch(rewards, /rewards-balance-detail/)
+})
