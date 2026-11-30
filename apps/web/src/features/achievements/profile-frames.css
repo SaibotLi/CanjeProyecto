@@ -177,3 +177,6 @@
     -webkit-line-clamp: 1;
   }
 }
+/* Keep unframed account cards aligned with the framed identity layout. */
+.achievement-identity:not(.achievement-identity-framed) .achievement-identity-points { justify-content:flex-end; }
+.achievement-identity:not(.achievement-identity-framed) > .achievement-identity-copy { flex:1; }

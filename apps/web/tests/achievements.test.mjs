@@ -284,3 +284,11 @@ test('Monthly podium cosmetics use immutable finalized rank awards, never manual
   assert.match(sql,/r\.period_kind='monthly'/)
   for(const a of achievements.filter(a=>a.id.startsWith('monthly_top_'))){assert.equal(a.metric,'ranking');assert.equal(a.points,0);assert.equal(isManualAchievementId(a.id),false)}
 })
+test('Framed and default cards place balance before identity text, including zero',async()=>{
+ const {ProfileFrameCard}=await import('../src/features/achievements/ProfileFrameCard.tsx')
+ for(const frame of [null,'first'])for(const compact of [false,true]){
+ const html=renderToStaticMarkup(React.createElement(ProfileFrameCard,{frame,compact,avatar:null,name:'Customer',title:'Recién llegado',balance:'0'}))
+ assert.ok(html.indexOf('achievement-identity-points')<html.indexOf('achievement-user-name'))
+ assert.equal((html.match(/0 PTS/g)||[]).length,1)
+ }
+})

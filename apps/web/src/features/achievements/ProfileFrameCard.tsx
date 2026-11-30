@@ -23,11 +23,10 @@ export function ProfileFrameCard({frame, compact = false, avatar, name, title, b
     {art && <img className="frame-artwork" src={`/frames/${artId}.webp`} alt="" aria-hidden="true" width={art.width} height={art.height} decoding="async"/>}
     <span className="frame-avatar">{avatar}</span>
     <span className="achievement-identity-copy">
-      {separatePoints && points}
+      {points}
       {!compact && <span className="eyebrow">{business ?? 'TU CUENTA'}</span>}
       <strong className="achievement-user-name">{name}</strong>
       <span className="achievement-equipped-title">{title}</span>
-      {!separatePoints && points}
       {badge && !compact && <span className="achievement-equipped-badge">{badge}</span>}
     </span>
   </span>
