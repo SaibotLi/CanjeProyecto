@@ -1,3 +1,4 @@
+import {PurchaseBuilder,StaffShortcut} from '../features/loyalty/PurchaseRequests'
 import { Fragment, lazy, Suspense, useState } from 'react'
 import { usePublicMenu } from '../features/menu/usePublicMenu'
 import type { MenuCategory } from '../features/menu/types'
@@ -38,6 +39,7 @@ export function MenuPage() {
     {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
+    {pointsEnabled&&menu&&<><StaffShortcut/><PurchaseBuilder key={business.id} items={menu.items} divisor={menu.previewCurrencyPerPoint}/></>}
     <MenuLoadState status={state.status} onRetry={retry} />
     {state.status === 'success' && <CategoryNavigation categories={categories} activeSlug={activeSlug} onSelect={selectCategory} navRef={navRef} />}
     {categories.map((category, index) => <Fragment key={category.id}>
@@ -48,3 +50,4 @@ export function MenuPage() {
     {business.presentation.google_maps_url && isGoogleMapsUrl(business.presentation.google_maps_url) && <footer className="menu-review"><a className="button-secondary" href={business.presentation.google_maps_url} target="_blank" rel="noopener noreferrer">Dejanos tu reseña en Google Maps</a></footer>}
   </div>
 }
+

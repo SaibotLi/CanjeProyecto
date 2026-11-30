@@ -134,3 +134,9 @@ test('purchase QR status RPC verifies token identity even within the same commer
   try {await assert.rejects(getPurchaseClaimStatus(h.auth,business,tokenId),/estado de este QR/)}
   finally {await h.client.auth.dispose()}
 })
+import {nextReward} from '../src/features/loyalty/purchaseRequestModel.ts'
+test('Next reward skips disabled and already affordable rewards',()=>{
+ const offers=[{enabled:true,points_cost:'100'},{enabled:false,points_cost:'110'},{enabled:true,points_cost:'300'},{enabled:true,points_cost:'200'}]
+ assert.equal(nextReward(offers,100n).points_cost,'200')
+ assert.equal(nextReward(offers,300n),undefined)
+})

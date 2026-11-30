@@ -1,0 +1,7 @@
+.purchase-panel {display:grid;gap:.7rem;padding:1rem;border:1px solid var(--color-border);border-radius:1rem;margin-block:.8rem;background:var(--color-surface)}
+.purchase-shortcut {text-decoration:none;color:inherit}
+.purchase-items {max-height:24rem;overflow:auto}
+.purchase-line {display:grid;grid-template-columns:minmax(0,1fr) 2.6rem 2rem 2.6rem;align-items:center;gap:.3rem;padding:.5rem 0}
+.purchase-line button {min-height:44px}
+.purchase-progress {display:grid;gap:.5rem;padding:.75rem;border-radius:.75rem;background:var(--color-surface-elevated)}
+.purchase-progress progress {width:100%;accent-color:var(--color-primary)}

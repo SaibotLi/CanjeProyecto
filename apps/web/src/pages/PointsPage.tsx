@@ -1,3 +1,4 @@
+import {OwnRewardProgress} from '../features/loyalty/PurchaseRequests'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link, useSearchParams} from 'react-router-dom'
 import {PointsBadge} from '../components/PointsBadge'
@@ -155,6 +156,7 @@ function OwnPoints({userId}: {userId: string}) {
       )}
 
       <PointBalance result={history} businessName={business.name} />
+      <OwnRewardProgress/>
 
       <div className="points-actions-heading"><h2>Sumá puntos</h2><a className="text-link" href="#point-movements">Ver movimientos</a></div>
 
@@ -226,3 +228,4 @@ function PointMovements({result}: {result: ReturnType<typeof useHistory>}) {
       </p>
     </section>
 }
+

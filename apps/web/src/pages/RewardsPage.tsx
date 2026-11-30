@@ -1,3 +1,4 @@
+import {RewardProgress} from '../features/loyalty/PurchaseRequests'
 import {notifyAchievements} from '../features/achievements/useAchievements'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {Link} from 'react-router-dom'
@@ -160,6 +161,7 @@ function RewardsWorkspace() {
         </div>
       )}
 
+      {account.data&&<RewardProgress offers={offers} balance={balance}/>}
       {pending && (
         <section className="rewards-preview-notice">
           <div>
@@ -338,3 +340,4 @@ function VoucherCard({voucher: v}: {voucher: Voucher}) {
     </article>
   )
 }
+

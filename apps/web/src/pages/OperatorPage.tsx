@@ -1,3 +1,4 @@
+import {PurchaseInbox} from '../features/loyalty/PurchaseRequests'
 import {ManualAchievementPanel} from '../features/achievements/ManualAchievementPanel'
 import {RewardValidation} from '../features/loyalty/RewardValidation'
 import {QuickBarCalculator} from '../features/loyalty/QuickBarCalculator'
@@ -457,6 +458,7 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
         </section>
       )}
 
+      <PurchaseInbox disabled={!allowed || locked} onApproved={()=>{void refreshHistory()}}/>
       <RewardValidation disabled={!allowed || locked} onUsed={() => { void refreshHistory() }} />
 
       <section id="operational-history">
@@ -493,3 +495,4 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
     </div>
   )
 }
+

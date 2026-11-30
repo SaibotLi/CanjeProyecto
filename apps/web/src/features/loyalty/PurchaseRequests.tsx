@@ -1,0 +1,86 @@
+import {useCallback,useEffect,useRef,useState} from 'react'
+import {Link,useNavigate} from 'react-router-dom'
+import {useAuth} from '../auth/authContext'
+import {useAuthority} from '../authority/authorityContext'
+import {useBusiness} from '../business/businessContext'
+import {businessPath} from '../business/businessRoutes'
+import {useLoyaltyRead} from './useLoyaltyRead'
+import {readRewards,type RewardOffer} from './rewardData'
+import {formatPoints} from './loyaltyData'
+import {safeCents} from './quickBarModel'
+import type {MenuItem} from '../menu/types'
+import {PointsBadge} from '../../components/PointsBadge'
+import {nextReward} from './purchaseRequestModel'
+import './purchaseRequests.css'
+
+type Row={id:string;customer_id:string;display_name?:string;status:'pending'|'approved'|'rejected'|'expired'|'spam';total:number;points:number;items:{item_id:string;name:string;quantity:number;price:number}[]}
+type Inbox={rows:Row[];pending:number;rewards:number}
+const labels={pending:'Pendiente de aceptación en barra',approved:'Aprobada',rejected:'Rechazada',expired:'Vencida',spam:'Bloqueada temporalmente'}
+const money=(n:number)=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(n)
+export function RewardProgress({offers,balance,estimate=0n}:{offers:RewardOffer[];balance:bigint;estimate?:bigint}){
+ const next=nextReward(offers,balance)
+ if(!next)return null
+ const cost=BigInt(next.points_cost), missing=cost-balance, percent=Number((balance>0n?balance:0n)*100n/cost)
+ return <aside className="purchase-progress"><strong>{estimate>=missing?'Con este pedido confirmado podrías canjear':'Te faltan '+formatPoints(String(missing))+' PTS para'} {next.title}</strong><progress max={100} value={percent}/></aside>
+}
+export function OwnRewardProgress({estimate=0n}:{estimate?:bigint}){
+ const auth=useAuth(),{business}=useBusiness()
+ const load=useCallback(()=>readRewards(auth.store,business.id),[auth.store,business.id])
+ const account=useLoyaltyRead(load,auth.revision)
+ return account.data?<RewardProgress offers={account.data.offers} balance={BigInt(account.data.balance)} estimate={estimate}/>:null
+}
+function useOrders(staff:boolean){
+ const auth=useAuth(),{business}=useBusiness()
+ const load=useCallback(async()=>{
+ const {data,error}=await auth.store.getClient().rpc('list_purchase_requests',{business_id:business.id,staff})
+ if(error)throw error
+ return data as unknown as Inbox
+ },[auth.store,business.id,staff])
+ const state=useLoyaltyRead(load,auth.revision)
+ const {refresh}=state
+ useEffect(()=>{const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh()},15000);return()=>clearInterval(timer)},[refresh])
+ return state
+}
+export function StaffShortcut(){
+ const authority=useAuthority(),{business}=useBusiness()
+ return authority.status==='ready'&&!authority.checking&&authority.data?.operatorTenant?.id===business.id?<StaffCount/>:null
+}
+function StaffCount(){
+ const {business}=useBusiness(),orders=useOrders(true)
+ return <Link className="purchase-panel purchase-shortcut" to={businessPath(business.slug,'operar')+'#purchase-inbox'}><strong>Bandeja de barra</strong><span>{orders.data?orders.data.pending+orders.data.rewards:'…'} solicitudes y canjes pendientes →</span></Link>
+}
+export function PurchaseBuilder({items,divisor}:{items:MenuItem[];divisor:number}){
+ const auth=useAuth(),{business}=useBusiness(),navigate=useNavigate()
+ const key='cards-order-'+business.id
+ const [cart,setCart]=useState<Record<string,number>>(()=>{try{return JSON.parse(sessionStorage.getItem(key)??'{}')}catch{return {}}})
+ const [open,setOpen]=useState(()=>Object.keys(cart).length>0)
+ const [message,setMessage]=useState(''),[busy,setBusy]=useState(false)
+ const request=useRef<string|null>(null)
+ const available=items.filter(i=>i.isAvailable&&i.price>0)
+ const selected=available.filter(i=>(cart[i.id]??0)>0)
+ const total=selected.reduce((sum,i)=>sum+safeCents(String(i.price))*BigInt(cart[i.id]),0n)
+ const rate=safeCents(String(divisor)),points=rate>0n?total/rate:0n
+ function change(id:string,delta:number){const next={...cart,[id]:Math.min(99,Math.max(0,(cart[id]??0)+delta))};setCart(next);sessionStorage.setItem(key,JSON.stringify(next));request.current=null}
+ async function send(){
+ if(!auth.session){navigate('/login',{state:{returnTo:businessPath(business.slug)}});return}
+ if(busy||!selected.length)return
+ setBusy(true);setMessage('')
+ try{
+ request.current??=crypto.randomUUID()
+ const {data,error}=await auth.store.getClient().rpc('submit_purchase_request',{business_id:business.id,request_id:request.current,items:selected.map(i=>({item_id:i.id,quantity:cart[i.id]}))})
+ if(error)throw error
+ const row=data as unknown as Row
+ setMessage(labels[row.status]);setCart({});sessionStorage.removeItem(key);request.current=null
+ }catch{setMessage('No pudimos confirmar el envío. Reintentá la misma solicitud.')}finally{setBusy(false)}
+ }
+ return <section className="purchase-panel"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<><div className="purchase-items">{available.map(i=><div key={i.id} className="purchase-line"><span>{i.name} · {money(i.price)}</span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}<button className="button-primary" disabled={busy||!selected.length} onClick={()=>void send()}>{busy?'Enviando…':'Enviar solicitud'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
+}
+function OwnOrders(){const orders=useOrders(false);return <div>{orders.data?.rows.slice(0,5).map(r=><p key={r.id}>{labels[r.status]} · {money(r.total)}</p>)}</div>}
+export function PurchaseInbox({disabled,onApproved}:{disabled:boolean;onApproved:()=>void}){
+ const auth=useAuth(),{business}=useBusiness(),orders=useOrders(true)
+ const [busy,setBusy]=useState(false),[error,setError]=useState(false),[spam,setSpam]=useState(false)
+ async function decide(id:string,accept:boolean){if(disabled||busy)return;setBusy(true);setError(false);try{const {error}=await auth.store.getClient().rpc('decide_purchase_request',{business_id:business.id,order_id:id,accept});if(error)throw error;await orders.refresh();onApproved()}catch{setError(true)}finally{setBusy(false)}}
+ return <section id="purchase-inbox" className="purchase-panel"><h2>Solicitudes de compra</h2><button type="button" className="button-secondary" onClick={()=>setSpam(v=>!v)}>{spam?'Ver pendientes':'Ver spam'}</button>{error&&<p role="alert">No se pudo confirmar. Actualizá y reintentá.</p>}{orders.error&&<p role="alert">No se pudo cargar la bandeja.</p>}{orders.data?.rows.filter(r=>r.status===(spam?'spam':'pending')).map(r=><article key={r.id} className="purchase-panel"><strong>{r.display_name??'Cliente'}</strong><p>{r.items.map(i=>i.quantity+' × '+i.name).join(' · ')}</p><p>{money(r.total)} · {r.points} PTS</p>{!spam&&<><button className="button-primary" disabled={disabled||busy||r.customer_id===auth.session?.user.id} onClick={()=>void decide(r.id,true)}>Aceptar pago y acreditar</button><button className="button-secondary" disabled={disabled||busy} onClick={()=>void decide(r.id,false)}>Rechazar</button></>}</article>)}</section>
+}
+
+
