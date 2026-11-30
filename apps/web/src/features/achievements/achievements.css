@@ -139,3 +139,4 @@
   .achievement-card-top h3 { flex:1 1 60%; }
   .achievement-card-top .achievement-state { margin-left:auto; }
 }
+.achievement-claim-button { display:inline-flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.5rem; }

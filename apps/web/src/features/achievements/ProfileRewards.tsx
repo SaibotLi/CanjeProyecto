@@ -138,12 +138,12 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
               {achievement.metric === 'ranking' && <ProfileFrameCard compact frame={achievement.id} avatar={<AvatarImage src={null} onError={() => {}} />} name="Tu perfil" title={achievement.title} />}
               {bonus > 0 && (
                 <div className="achievement-bonus-row">
-                  <PointsBadge>+{bonus} PTS</PointsBadge>
+                  {(!claimable || alreadyClaimed) && <PointsBadge>+{bonus} PTS</PointsBadge>}
                   {alreadyClaimed ? (
                     <span className="muted">Bonus acreditado V</span>
                   ) : claimable ? (
-                    <button type="button" className="button-primary" disabled={busy} onClick={() => void claimBonus(achievement.id, bonus)}>
-                      Reclamar +{bonus} PTS
+                    <button type="button" className="button-primary achievement-claim-button" disabled={busy} onClick={() => void claimBonus(achievement.id, bonus)}>
+                      Reclamar <PointsBadge>+{bonus} PTS</PointsBadge>
                     </button>
                   ) : genuinelyUnlocked ? (
                     <span className="muted">Acreditación de puntos pausada</span>
