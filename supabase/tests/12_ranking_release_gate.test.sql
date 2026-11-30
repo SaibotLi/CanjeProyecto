@@ -109,5 +109,21 @@ select is(public.get_business_ranking('d2200000-2222-4222-8222-222222222222','we
 select is(public.close_ranking_period('d2200000-2222-4222-8222-222222222222','weekly',current_setting('test.ranking_previous_week'))->>'newly_awarded','0','Legacy payout is not retried');
 reset role;
 select is((select count(*) from public.ranking_period_awards where business_id='d2200000-2222-4222-8222-222222222222'),1::bigint,'Legacy award remains exactly once');
+-- A monthly winner receives the collectible even when the monetary points prize is zero.
+update public.loyalty_ranking_settings set monthly_top1_points=0,monthly_top2_points=0,monthly_top3_points=0 where business_id='d2200000-2222-4222-8222-222222222222';
+insert into public.reward_redemptions(id,business_id,customer_id,request_id,points_cost,discount_amount,created_at)
+values ('d2300000-1111-4111-8111-111111111111','d2200000-2222-4222-8222-222222222222','d2100000-3333-4333-8333-333333333333',gen_random_uuid(),30,100,(date_trunc('month',now() at time zone 'America/Argentina/Cordoba')-interval '1 month') at time zone 'America/Argentina/Cordoba');
+insert into public.reward_redemption_uses(redemption_id,business_id,actor_id,request_id,purchase_total,applied_discount,reference,created_at)
+select id,business_id,'d2100000-1111-4111-8111-111111111111',gen_random_uuid(),1000,100,'monthly fixture',created_at+interval '1 hour' from public.reward_redemptions where id='d2300000-1111-4111-8111-111111111111';
+set local role authenticated;
+select is(public.close_ranking_period('d2200000-2222-4222-8222-222222222222','monthly',current_setting('test.ranking_previous_month'))->>'newly_awarded','0','Zero point month closes without minting points');
+select is(public.close_ranking_period('d2200000-2222-4222-8222-222222222222','monthly',current_setting('test.ranking_previous_month'))->>'newly_awarded','0','Retry remains idempotent');
+reset role;
+select is((select count(*) from public.ranking_monthly_cosmetics where business_id='d2200000-2222-4222-8222-222222222222'),1::bigint,'One monthly collectible awarded');
+select set_config('request.jwt.claims','{"sub":"d2100000-3333-4333-8333-333333333333","role":"authenticated"}',true);
+set local role authenticated;
+select is(public.equip_achievement('d2200000-2222-4222-8222-222222222222','monthly_top_1','monthly_top_1')->>'frame','monthly_top_1','Winner equips exclusive frame');
+select throws_ok($$select public.equip_achievement('d2200000-2222-4222-8222-222222222222','monthly_top_2','monthly_top_2')$$,'PT403','reward_locked','Wrong rank remains locked');
+reset role;
 select * from finish();
 rollback;

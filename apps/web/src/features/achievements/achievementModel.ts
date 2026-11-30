@@ -1,31 +1,34 @@
 export const achievements = [
-  {id: 'account_verified', name: 'Ya estás adentro', title: 'Recién llegado', icon: '✦', description: 'Tu cuenta confirmada y tu primera compra abren tu historia.', metric: 'visits', target: 1, points: 15, recommended: true, frame: null},
-  {id: 'first', name: 'Primera huella', title: 'Alma recién llegada', icon: '◈', description: 'Todo gran vínculo empieza por una visita.', metric: 'visits', target: 1, points: 35, recommended: true, frame: 'Cómic Pop Art'},
-  {id: 'second_visit', name: 'Se ve que te gustó', title: 'Reincidente', icon: '↗', description: 'Ya no fue casualidad: estás de vuelta.', metric: 'visits', target: 2, points: 40, recommended: true, frame: 'Perrito'},
-  {id: 'three_visits', name: '¿Lo de siempre?', title: 'Habitual', icon: '✧', description: 'Empezamos a conocer tus favoritos.', metric: 'visits', target: 3, points: 0, recommended: true, frame: 'Gatito'},
-  {id: 'regular', name: 'De la casa', title: 'Parte del salón', icon: '⬡', description: 'Volver convierte un lugar en tu lugar.', metric: 'visits', target: 5, points: 50, recommended: true, frame: 'Bronce'},
-  {id: 'ten_visits', name: 'Ya tenés tu mesa', title: 'De la casa', icon: '◇', description: 'Tu presencia ya es parte de la identidad del lugar.', metric: 'visits', target: 10, points: 0, recommended: true, frame: 'Plata'},
-  {id: 'streak_4_weeks', name: 'Asistencia perfecta', title: 'Presente, profe', icon: '▦', description: 'Cuatro semanas seguidas haciendo espacio para encontrarnos.', metric: 'weeks', target: 4, points: 75, recommended: true, frame: 'Demonio'},
-  {id: 'quiet', name: 'Aliado de la calma', title: 'Guardián del encuentro', icon: '☾', description: 'Elegís los momentos en los que hay tiempo para compartir.', metric: 'quiet', target: 3, points: 60, recommended: true, frame: 'Lunático'},
-  {id: 'first_redemption', name: 'La primera invita la casa… de puntos', title: 'Estrenando beneficios', icon: '✶', description: 'Disfrutá tu primer premio entregado en el comercio.', metric: 'redemptions', target: 1, points: 25, recommended: false, frame: null},
-  {id: 'follow_ig', name: 'Ahora nos seguimos', title: 'En la misma sintonía', icon: '◎', description: 'Mostrá al equipo que seguís la red oficial del local.', metric: 'manual', target: 1, points: 20, recommended: false, frame: 'Fantasma'},
-  {id: 'story_mention', name: 'Salimos en tu historia', title: 'Cronista del salón', icon: '✺', description: 'Mostrá al equipo una historia original en la que etiquetaste al local.', metric: 'manual', target: 1, points: 60, recommended: false, frame: 'Graffiti'},
-  {id: 'rank_gold', name: 'Rango Oro', title: 'Nombre conocido', icon: '♜', description: 'Una conexión que se hace notar.', metric: 'visits', target: 20, points: 0, recommended: true, frame: 'Oro'},
-  {id: 'rank_platinum', name: 'Rango Platino', title: 'Referente del salón', icon: '✵', description: 'Tu constancia habla por vos.', metric: 'visits', target: 35, points: 0, recommended: true, frame: 'Platino'},
-  {id: 'rank_emerald', name: 'Rango Esmeralda', title: 'Guardián de la casa', icon: '⬢', description: 'Una historia que dejó su marca.', metric: 'visits', target: 50, points: 0, recommended: true, frame: 'Esmeralda'},
-  {id: 'rank_diamond', name: 'Rango Diamante', title: 'Leyenda de la casa', icon: '✷', description: 'El máximo reconocimiento a tu fidelidad.', metric: 'visits', target: 75, points: 0, recommended: true, frame: 'Diamante'},
-  {id: 'event_new_year', name: 'Brindis de Año Nuevo', title: 'Gala Dorada', icon: '✦', description: 'Celebrá el año nuevo con una compra confirmada del 30 de diciembre al 2 de enero, inclusive, o una acreditación del equipo.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Año Nuevo'},
-  {id: 'event_christmas', name: 'Espíritu Navideño', title: 'Invierno Festivo', icon: '❄', description: 'Compartí las fiestas con una compra confirmada del 23 al 26 de diciembre, inclusive, o una acreditación del equipo.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Navidad'},
-  {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Neón', icon: '⚡', description: 'Participá en una noche especial y pedí al equipo que confirme tu visita.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Noche Neón'},
-  {id: 'redemptions_3', name: 'Maestro Cervecero', title: 'Maestro Cervecero', icon: '✦', description: 'Tres premios entregados en barra.', metric: 'redemptions', target: 3, points: 0, recommended: true, frame: 'Maestro Cervecero'},
-  {id: 'redemptions_5', name: 'Modo Arcade', title: 'Jugador Arcade', icon: '✦', description: 'Cinco premios entregados en barra.', metric: 'redemptions', target: 5, points: 0, recommended: true, frame: 'Arcade'},
-  {id: 'event_sakura', name: 'Primavera en el local', title: 'Espíritu de primavera', icon: '✦', description: 'Compra del 20 al 23 de septiembre o validación presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Sakura'},
-  {id: 'event_halloween', name: 'Noche Espectral', title: 'Sombra de la noche', icon: '✦', description: 'Compra del 29 de octubre al 1 de noviembre o validación presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Noche Espectral'},
-  {id: 'event_rubi', name: 'Brindis Especial', title: 'Corazón rubí', icon: '✦', description: 'Compra el 14 de febrero o el 20 de julio o validación presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Rubí'},
-  {id: 'rank_retro', name: 'Clásico de la casa', title: 'Clásico de la casa', icon: '✦', description: 'Quince fechas distintas con compras confirmadas.', metric: 'visits', target: 15, points: 0, recommended: true, frame: 'Retrotoon'},
-  {id: 'rank_cyber', name: 'Noche Cyber', title: 'Viajero Cyber', icon: '✦', description: 'Treinta fechas distintas con compras confirmadas.', metric: 'visits', target: 30, points: 0, recommended: true, frame: 'Cyber'},
-  {id: 'rank_imperial', name: 'Edición Imperial', title: 'Honor imperial', icon: '✦', description: 'Cuarenta fechas distintas con compras confirmadas.', metric: 'visits', target: 40, points: 0, recommended: true, frame: 'Imperial'},
-  {id: 'founder_vip', name: 'Fundador', title: 'Fundador', icon: '✦', description: 'Reconocimiento presencial del comercio a clientes pioneros.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Fundador'},
+  {id: 'account_verified', name: 'Ya est�s adentro', title: 'Reci�n llegado', icon: '?', description: 'Tu cuenta confirmada y tu primera compra abren tu historia.', metric: 'visits', target: 1, points: 15, recommended: true, frame: null},
+  {id: 'first', name: 'Primera huella', title: 'Alma reci�n llegada', icon: '?', description: 'Todo gran v�nculo empieza por una visita.', metric: 'visits', target: 1, points: 35, recommended: true, frame: 'C�mic Pop Art'},
+  {id: 'second_visit', name: 'Se ve que te gust�', title: 'Reincidente', icon: '?', description: 'Ya no fue casualidad: est�s de vuelta.', metric: 'visits', target: 2, points: 40, recommended: true, frame: 'Perrito'},
+  {id: 'three_visits', name: '�Lo de siempre?', title: 'Habitual', icon: '?', description: 'Empezamos a conocer tus favoritos.', metric: 'visits', target: 3, points: 0, recommended: true, frame: 'Gatito'},
+  {id: 'regular', name: 'De la casa', title: 'Parte del sal�n', icon: '?', description: 'Volver convierte un lugar en tu lugar.', metric: 'visits', target: 5, points: 50, recommended: true, frame: 'Bronce'},
+  {id: 'ten_visits', name: 'Ya ten�s tu mesa', title: 'De la casa', icon: '?', description: 'Tu presencia ya es parte de la identidad del lugar.', metric: 'visits', target: 10, points: 0, recommended: true, frame: 'Plata'},
+  {id: 'streak_4_weeks', name: 'Asistencia perfecta', title: 'Presente, profe', icon: '?', description: 'Cuatro semanas seguidas haciendo espacio para encontrarnos.', metric: 'weeks', target: 4, points: 75, recommended: true, frame: 'Demonio'},
+  {id: 'quiet', name: 'Aliado de la calma', title: 'Guardi�n del encuentro', icon: '?', description: 'Eleg�s los momentos en los que hay tiempo para compartir.', metric: 'quiet', target: 3, points: 60, recommended: true, frame: 'Lun�tico'},
+  {id: 'first_redemption', name: 'La primera invita la casa. de puntos', title: 'Estrenando beneficios', icon: '?', description: 'Disfrut� tu primer premio entregado en el comercio.', metric: 'redemptions', target: 1, points: 25, recommended: false, frame: null},
+  {id: 'follow_ig', name: 'Ahora nos seguimos', title: 'En la misma sinton�a', icon: '?', description: 'Mostr� al equipo que segu�s la red oficial del local.', metric: 'manual', target: 1, points: 20, recommended: false, frame: 'Fantasma'},
+  {id: 'story_mention', name: 'Salimos en tu historia', title: 'Cronista del sal�n', icon: '?', description: 'Mostr� al equipo una historia original en la que etiquetaste al local.', metric: 'manual', target: 1, points: 60, recommended: false, frame: 'Graffiti'},
+  {id: 'rank_gold', name: 'Rango Oro', title: 'Nombre conocido', icon: '?', description: 'Una conexi�n que se hace notar.', metric: 'visits', target: 20, points: 0, recommended: true, frame: 'Oro'},
+  {id: 'rank_platinum', name: 'Rango Platino', title: 'Referente del sal�n', icon: '?', description: 'Tu constancia habla por vos.', metric: 'visits', target: 35, points: 0, recommended: true, frame: 'Platino'},
+  {id: 'rank_emerald', name: 'Rango Esmeralda', title: 'Guardi�n de la casa', icon: '?', description: 'Una historia que dej� su marca.', metric: 'visits', target: 50, points: 0, recommended: true, frame: 'Esmeralda'},
+  {id: 'rank_diamond', name: 'Rango Diamante', title: 'Leyenda de la casa', icon: '?', description: 'El m�ximo reconocimiento a tu fidelidad.', metric: 'visits', target: 75, points: 0, recommended: true, frame: 'Diamante'},
+  {id: 'event_new_year', name: 'Brindis de A�o Nuevo', title: 'Gala Dorada', icon: '?', description: 'Celebr� el a�o nuevo con una compra confirmada del 30 de diciembre al 2 de enero, inclusive, o una acreditaci�n del equipo.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'A�o Nuevo'},
+  {id: 'event_christmas', name: 'Esp�ritu Navide�o', title: 'Invierno Festivo', icon: '?', description: 'Compart� las fiestas con una compra confirmada del 23 al 26 de diciembre, inclusive, o una acreditaci�n del equipo.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Navidad'},
+  {id: 'event_neon_night', name: 'Aniversario del Local', title: 'Noche Ne�n', icon: '?', description: 'Particip� en una noche especial y ped� al equipo que confirme tu visita.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Noche Ne�n'},
+  {id: 'redemptions_3', name: 'Maestro Cervecero', title: 'Maestro Cervecero', icon: '?', description: 'Tres premios entregados en barra.', metric: 'redemptions', target: 3, points: 0, recommended: true, frame: 'Maestro Cervecero'},
+  {id: 'redemptions_5', name: 'Modo Arcade', title: 'Jugador Arcade', icon: '?', description: 'Cinco premios entregados en barra.', metric: 'redemptions', target: 5, points: 0, recommended: true, frame: 'Arcade'},
+  {id: 'event_sakura', name: 'Primavera en el local', title: 'Esp�ritu de primavera', icon: '?', description: 'Compra del 20 al 23 de septiembre o validaci�n presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Sakura'},
+  {id: 'event_halloween', name: 'Noche Espectral', title: 'Sombra de la noche', icon: '?', description: 'Compra del 29 de octubre al 1 de noviembre o validaci�n presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Noche Espectral'},
+  {id: 'event_rubi', name: 'Brindis Especial', title: 'Coraz�n rub�', icon: '?', description: 'Compra el 14 de febrero o el 20 de julio o validaci�n presencial.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Rub�'},
+  {id: 'rank_retro', name: 'Cl�sico de la casa', title: 'Cl�sico de la casa', icon: '?', description: 'Quince fechas distintas con compras confirmadas.', metric: 'visits', target: 15, points: 0, recommended: true, frame: 'Retrotoon'},
+  {id: 'rank_cyber', name: 'Noche Cyber', title: 'Viajero Cyber', icon: '?', description: 'Treinta fechas distintas con compras confirmadas.', metric: 'visits', target: 30, points: 0, recommended: true, frame: 'Cyber'},
+  {id: 'rank_imperial', name: 'Edici�n Imperial', title: 'Honor imperial', icon: '?', description: 'Cuarenta fechas distintas con compras confirmadas.', metric: 'visits', target: 40, points: 0, recommended: true, frame: 'Imperial'},
+  {id: 'founder_vip', name: 'Fundador', title: 'Fundador', icon: '?', description: 'Reconocimiento presencial del comercio a clientes pioneros.', metric: 'manual', target: 1, points: 0, recommended: true, frame: 'Fundador'},
+  {id: 'monthly_top_1', name: 'Campe�n mensual', title: 'Campe�n del mes', icon: '??', description: 'Finaliz� primero en el ranking mensual del comercio.', metric: 'ranking', target: 1, points: 0, recommended: true, frame: 'Campe�n mensual'},
+  {id: 'monthly_top_2', name: 'Subcampe�n mensual', title: 'Subcampe�n del mes', icon: '??', description: 'Finaliz� segundo en el ranking mensual del comercio.', metric: 'ranking', target: 1, points: 0, recommended: true, frame: 'Subcampe�n mensual'},
+  {id: 'monthly_top_3', name: 'Podio mensual', title: 'Tercer puesto del mes', icon: '??', description: 'Finaliz� tercero en el ranking mensual del comercio.', metric: 'ranking', target: 1, points: 0, recommended: true, frame: 'Podio mensual'},
 ] as const
 export type AchievementId = typeof achievements[number]['id']
 export const achievementIds = achievements.map(a => a.id)
@@ -110,7 +113,7 @@ export function enableSeasonalAchievements(settings: AchievementSettings): Achie
   return {...settings, active_ids: [...new Set([...activeIds(settings), ...eventIds])]}
 }
 export function readAchievementProfile(value: unknown): AchievementProfile {
-  if (!value || typeof value !== 'object') throw Error('Respuesta de logros inválida.')
+  if (!value || typeof value !== 'object') throw Error('Respuesta de logros inv�lida.')
   const p = value as AchievementProfile
   if (
     (p.admin_preview !== undefined && typeof p.admin_preview !== 'boolean')
@@ -125,7 +128,7 @@ export function readAchievementProfile(value: unknown): AchievementProfile {
     || ![p.visits, p.quiet_visits].every(natural)
     || (p.progress !== undefined && (!p.progress || typeof p.progress !== 'object' || Array.isArray(p.progress) || !Object.entries(p.progress).every(([id, n]) => isAchievementId(id) && natural(n))))
     || (p.claimed_bonus_points !== undefined && (!p.claimed_bonus_points || typeof p.claimed_bonus_points !== 'object' || Array.isArray(p.claimed_bonus_points) || !Object.entries(p.claimed_bonus_points).every(([id, n]) => isAchievementId(id) && natural(n) && n > 0 && n <= 500 && p.claimed_bonuses?.includes(id))))
-  ) throw Error('Respuesta de logros inválida.')
+  ) throw Error('Respuesta de logros inv�lida.')
   const unlocked = (p.enabled || p.admin_preview === true) ? p.unlocked : []
   // Old servers exposed three cosmetic frames; a Phase 1 server authorizes them independently.
   const frames = (p.frame_unlocked ?? p.unlocked.filter(id => id === 'regular' || (['first', 'quiet'].includes(id) && p.frame === id)))
@@ -140,7 +143,7 @@ export function readAchievementProfile(value: unknown): AchievementProfile {
     frame: frames.includes(p.frame as AchievementId) ? p.frame : null,
   }
 }
-export const weekdayLabels = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+export const weekdayLabels = ['Dom', 'Lun', 'Mar', 'Mi�', 'Jue', 'Vie', 'S�b']
 export function goalOf(id: AchievementId, settings: AchievementSettings): number {
   if (id === 'first') return settings.first_goal
   if (id === 'regular') return settings.regular_goal
@@ -154,20 +157,22 @@ export function progressOf(id: AchievementId, profile: AchievementProfile): numb
 export function progressUnit(id: AchievementId): string {
   if (isSeasonalAchievementId(id) && id !== 'event_neon_night') return 'celebraciones'
   const metric = achievements.find(a => a.id === id)!.metric
-  return metric === 'weeks' ? 'semanas' : metric === 'redemptions' ? 'entregas' : metric === 'manual' ? 'validaciones' : 'días'
+  if (metric === 'ranking') return 'podios confirmados'
+  return metric === 'weeks' ? 'semanas' : metric === 'redemptions' ? 'entregas' : metric === 'manual' ? 'validaciones' : 'd�as'
 }
 export function conditionText(id: AchievementId, settings: AchievementSettings) {
   const goal = goalOf(id, settings)
-  if (id === 'quiet') return `${goal} días con una compra registrada, ${settings.quiet_days.map(d => weekdayLabels[d]).join(', ')} de ${settings.quiet_start}:00 a ${settings.quiet_end}:00.`
+  if (id.startsWith('monthly_top_')) return 'Finaliz� en el puesto ' + id.slice(-1) + ' del ranking mensual y esper� el cierre oficial.'
+  if (id === 'quiet') return `${goal} d�as con una compra registrada, ${settings.quiet_days.map(d => weekdayLabels[d]).join(', ')} de ${settings.quiet_start}:00 a ${settings.quiet_end}:00.`
   if (id === 'streak_4_weeks') return 'Compras en cuatro semanas consecutivas (lunes a domingo).'
   if (id === 'first_redemption') return 'Un premio efectivamente entregado en barra.'
   if (id === 'account_verified') return 'Cuenta verificada y primera compra confirmada.'
-  if (id === 'event_christmas') return 'Una compra confirmada del 23 al 26 de diciembre (hora local), o validación presencial del equipo con una compra confirmada.'
-  if (id === 'event_new_year') return 'Una compra confirmada del 30 de diciembre al 2 de enero (hora local), o validación presencial del equipo con una compra confirmada.'
+  if (id === 'event_christmas') return 'Una compra confirmada del 23 al 26 de diciembre (hora local), o validaci�n presencial del equipo con una compra confirmada.'
+  if (id === 'event_new_year') return 'Una compra confirmada del 30 de diciembre al 2 de enero (hora local), o validaci�n presencial del equipo con una compra confirmada.'
   if (id === 'event_sakura' || id === 'event_halloween' || id === 'event_rubi') return achievements.find(a => a.id === id)!.description + ' (hora local del comercio).'
   if (id === 'redemptions_3' || id === 'redemptions_5') return `${goal} premios efectivamente entregados en barra.`
-  if (isManualAchievementId(id)) return 'Una compra confirmada y validación presencial del equipo.'
-  return `${goal} ${goal === 1 ? 'día con una compra registrada' : 'días distintos con compras registradas'}.`
+  if (isManualAchievementId(id)) return 'Una compra confirmada y validaci�n presencial del equipo.'
+  return `${goal} ${goal === 1 ? 'd�a con una compra registrada' : 'd�as distintos con compras registradas'}.`
 }
 export function bonusOf(id: AchievementId, settings: AchievementSettings): number {
   if (id === 'first') return settings.first_bonus ?? 35
@@ -176,7 +181,7 @@ export function bonusOf(id: AchievementId, settings: AchievementSettings): numbe
   return achievements.find(a => a.id === id)!.points
 }
 export function frameName(id: AchievementId) {
-  return achievements.find(a => a.id === id)?.frame ?? (id === 'first' ? 'Cobre (clásico)' : id === 'quiet' ? 'Aurora (clásico)' : null)
+  return achievements.find(a => a.id === id)?.frame ?? (id === 'first' ? 'Cobre (cl�sico)' : id === 'quiet' ? 'Aurora (cl�sico)' : null)
 }
 export function visibleAchievements(profile: AchievementProfile) {
   const active = activeIds(profile.settings)

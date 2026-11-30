@@ -30,7 +30,7 @@
 
 /* A crowned vertical board; the art, score and prize occupy separate layout cells. */
 .ranking-podium-board {
-  position: relative; isolation: isolate; margin-top: 2.2rem;
+  position: relative; isolation: isolate; margin-top: 3rem;
   padding: clamp(.65rem, 2.5vw, 1.4rem); padding-top: 3.4rem;
   border: 2px solid color-mix(in srgb, #b88738 60%, var(--color-border));
   border-radius: 1.4rem; background: var(--color-surface);
@@ -113,3 +113,4 @@
 @media (max-width: 650px) {
   .ranking-podium-prize .points-badge { font-size: clamp(.9rem, 3.7vw, 1.1rem); }
 }
+.ranking-collectible-label { color: var(--color-text); font-size: .72rem; font-weight: 700; text-align: center; }
