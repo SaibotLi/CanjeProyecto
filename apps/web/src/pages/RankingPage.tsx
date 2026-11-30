@@ -109,7 +109,7 @@ function RankingBoard() {
       setAwardMessage(
         count > 0
           ? `Se acreditaron puntos a ${count} ${count === 1 ? 'ganador' : 'ganadores'} del cierre.`
-          : period === 'monthly' ? 'Cierre mensual confirmado. Los marcos de los ganadores quedan registrados aunque no haya premios en puntos.' : 'El per�odo est� cerrado. No se acreditaron premios adicionales.',
+          : period === 'monthly' ? 'Cierre mensual confirmado. Los marcos de los ganadores quedan registrados aunque no haya premios en puntos.' : 'El período está cerrado. No se acreditaron premios adicionales.',
       )
     } catch (cause) {
       setAwardError(true)
@@ -127,7 +127,7 @@ function RankingBoard() {
     return (
       <div className="ranking-workspace">
         <PageHeading eyebrow={business.name} title="Ranking de puntos" description="Cargando tabla de posiciones." />
-        <AuthStatus message="Consultando posiciones del per�odo." />
+        <AuthStatus message="Consultando posiciones del período." />
       </div>
     )
   }
@@ -145,22 +145,22 @@ function RankingBoard() {
     return (
       <section className="auth-panel">
         <h1>Ranking desactivado</h1>
-        <p className="muted">Este comercio opt� por no mostrar un ranking p�blico de puntos.</p>
+        <p className="muted">Este comercio optó por no mostrar un ranking público de puntos.</p>
         <Link className="button-primary" to={businessPath(business.slug, 'points')}>Volver a mis puntos</Link>
       </section>
     )
   }
 
   const snap = data.current
-  if (snap && snap.metric !== 'redeemed_points') return <section className="auth-panel"><h1>Ranking en actualizaci�n</h1><p>El ranking por canjes estar� disponible cuando se actualice el servidor.</p></section>
+  if (snap && snap.metric !== 'redeemed_points') return <section className="auth-panel"><h1>Ranking en actualización</h1><p>El ranking por canjes estará disponible cuando se actualice el servidor.</p></section>
   const podiumGap = snap ? pointsToPodium(snap) : null
   const settings = data.settings
   const confirmationPending = confirmationKey === `${requestKey}:${data.previous?.period_key}`
 
   if (!rankingPeriodEnabled(settings, period)) {
     return <section className="auth-panel">
-      <h1>Ranking sin per�odos activos</h1>
-      <p className="muted">El comercio todav�a no habilit� un ranking semanal o mensual.</p>
+      <h1>Ranking sin períodos activos</h1>
+      <p className="muted">El comercio todavía no habilitó un ranking semanal o mensual.</p>
       <Link className="button-primary" to={businessPath(business.slug, data.is_admin ? 'admin/settings' : 'points')}>{data.is_admin ? 'Configurar ranking' : 'Volver a mis puntos'}</Link>
     </section>
   }
@@ -170,14 +170,14 @@ function RankingBoard() {
       <PageHeading
         eyebrow={business.name}
         title="Ranking de puntos"
-        description="Compet� con los puntos usados en premios confirmados. Tu saldo permanece privado."
+        description="Competí con los puntos usados en premios confirmados. Tu saldo permanece privado."
       />
 
       {!data.enabled && data.is_admin && (
-        <AuthStatus message="El ranking est� desactivado para clientes. Solo vos lo ves como Admin; pod�s activarlo en Mi comercio." />
+        <AuthStatus message="El ranking está desactivado para clientes. Solo vos lo ves como Admin; podés activarlo en Mi comercio." />
       )}
 
-      <div className="ranking-tabs" role="tablist" aria-label="Per�odo del ranking">
+      <div className="ranking-tabs" role="tablist" aria-label="Período del ranking">
         {settings.monthly_enabled && (
           <button
             type="button"
@@ -204,7 +204,7 @@ function RankingBoard() {
         )}
       </div>
 
-      <section className="ranking-prize-banner" aria-label="Premios del per�odo">
+      <section className="ranking-prize-banner" aria-label="Premios del período">
         <h2>{snap?.period_label ?? (period === 'weekly' ? 'Ranking semanal' : 'Ranking mensual')}</h2>
         <div className="ranking-prize-chips">
           {[1, 2, 3].map(rank => <span key={rank} className={`ranking-prize-chip ranking-place-${rank}`}>
@@ -214,15 +214,15 @@ function RankingBoard() {
         </div>
       </section>
 
-      {period === 'monthly' && <p className="context-note">Los tres primeros del mes desbloquean un marco exclusivo y un t�tulo al confirmar el cierre oficial.</p>}
+      {period === 'monthly' && <p className="context-note">Los tres primeros del mes desbloquean un marco exclusivo y un título al confirmar el cierre oficial.</p>}
       <section className="ranking-self-card" aria-label="Tu marca actual">
         <div>
-          <strong>{snap?.self_entry ? '#' + snap.self_entry.rank : 'Sin posici�n todav�a'}</strong>
+          <strong>{snap?.self_entry ? '#' + snap.self_entry.rank : 'Sin posición todavía'}</strong>
           <div>Tu marca: {formatPoints(snap?.self_entry?.points ?? '0')} PTS usados</div>
         </div>
-        <p>{snap?.self_entry && snap.self_entry.rank <= 3 ? '�Est�s en el Top 3!' :
+        <p>{snap?.self_entry && snap.self_entry.rank <= 3 ? '¡Estás en el Top 3!' :
           podiumGap !== null ? 'Te faltan ' + formatPoints(podiumGap) + ' PTS para superar el tercer puesto.' :
-          'Hay lugar en el podio: confirm� tu primer canje.'}</p>
+          'Hay lugar en el podio: confirmá tu primer canje.'}</p>
       </section>
       {!!snap?.entries.length && <section className="ranking-podium-board" aria-labelledby="ranking-podium-title">
         <img className="ranking-crown" src="/ranking/crown.webp" width={184} height={146} alt="" aria-hidden="true" />
@@ -237,7 +237,7 @@ function RankingBoard() {
         </ol>
       </section>}
       {snap && snap.entries.length > 3 ? (
-        <ol className="ranking-list" start={4} aria-label="Puestos 4 a 10 del per�odo">
+        <ol className="ranking-list" start={4} aria-label="Puestos 4 a 10 del período">
           {snap.entries.slice(3).map(entry => {
             const prize = prizeForRank(settings, period, entry.rank)
             return (
@@ -259,7 +259,7 @@ function RankingBoard() {
                   </span>
                   <span className="ranking-player-meta">
                     {entry.visits} {entry.visits === 1 ? 'canje' : 'canjes'}
-                    {prize > 0 ? ` � Premio Top ${entry.rank}: +${formatPoints(String(prize))} PTS` : ''}
+                    {prize > 0 ? ` · Premio Top ${entry.rank}: +${formatPoints(String(prize))} PTS` : ''}
                   </span>
                 </div>
                 <div className="ranking-score">
@@ -272,31 +272,31 @@ function RankingBoard() {
         </ol>
       ) : !snap?.entries.length ? (
         <section className="admin-card">
-          <p className="muted">A�n no hay canjes confirmados en este per�odo.</p>
+          <p className="muted">Aún no hay canjes confirmados en este período.</p>
         </section>
       ) : null}
 
       <p className="context-note">
-        �Quer�s cambiar tu apodo o mostrar solo iniciales? Configuralo en{' '}
+        ¿Querés cambiar tu apodo o mostrar solo iniciales? Configuralo en{' '}
         <Link className="text-link" to={businessPath(business.slug, 'profile')}>Mi perfil</Link>.
       </p>
 
       {data.is_admin && data.previous && (
         <section className="ranking-admin-closure">
-          <h2>Administraci�n � Cierre anterior ({data.previous.period_label})</h2>
+          <h2>Administración · Cierre anterior ({data.previous.period_label})</h2>
           {data.previous_closed === true ? (
             <>
               <AuthStatus message="Cierre definitivo. Los premios acreditados se conservan en el historial, incluso si hay ajustes posteriores." />
               {data.previous_awards?.length ? <ul className="ranking-list" aria-label="Premios acreditados del cierre">
                 {data.previous_awards.map(award => <li key={award.rank} className="ranking-row">
                   <span className="ranking-rank-badge"><RankingMedal rank={award.rank} /></span>
-                  <span>Premio acreditado � Puesto {award.rank}</span>
+                  <span>Premio acreditado · Puesto {award.rank}</span>
                   <PointsBadge>+{formatPoints(award.points_awarded)} PTS</PointsBadge>
                 </li>)}
               </ul> : <p className="muted">No se emitieron puntos por este cierre.</p>}
             </>
           ) : data.previous.entries.length === 0 ? (
-            <p className="muted">No hubo canjes en el per�odo anterior cerrado.</p>
+            <p className="muted">No hubo canjes en el período anterior cerrado.</p>
           ) : (
             <>
               <ol className="ranking-list">
@@ -327,8 +327,8 @@ function RankingBoard() {
                 >
                   {awardBusy ? 'Confirmando.' : confirmationPending ? `Confirmar cierre ${data.previous.period_key}` : 'Revisar cierre y acreditar premios'}
                 </button>
-                {confirmationPending && <><p className="muted">El cierre usa los canjes confirmados al confirmar. Los premios no pueden volver a emitirse ni modificarse; tu propia posici�n no recibe puntos.</p><button type="button" className="button-secondary" disabled={awardBusy} onClick={() => setConfirmationKey('')}>Cancelar</button></>}
-                {data.previous_closed === undefined && <p className="muted">La acreditaci�n del cierre estar� disponible despu�s de actualizar el servidor.</p>}
+                {confirmationPending && <><p className="muted">El cierre usa los canjes confirmados al confirmar. Los premios no pueden volver a emitirse ni modificarse; tu propia posición no recibe puntos.</p><button type="button" className="button-secondary" disabled={awardBusy} onClick={() => setConfirmationKey('')}>Cancelar</button></>}
+                {data.previous_closed === undefined && <p className="muted">La acreditación del cierre estará disponible después de actualizar el servidor.</p>}
               </div>
             </>
           )}
@@ -379,7 +379,7 @@ export function PodiumEntry({entry, prize, avatar, monthly = false}: {entry: Ran
       <div className="ranking-podium-prize">
         <span className="ranking-podium-prize-label">Premio</span>
         {prize > 0 ? <PointsBadge large>+{formatPoints(String(prize))} PTS</PointsBadge> : <strong>Reconocimiento</strong>}
-        {monthly && <small className="ranking-collectible-label">Marco exclusivo + t�tulo</small>}
+        {monthly && <small className="ranking-collectible-label">Marco exclusivo + título</small>}
       </div>
     </div>
   </li>
