@@ -1,3 +1,4 @@
+import {PurchaseSettingsPanel} from '../features/loyalty/PurchaseSettingsPanel'
 import {Link} from 'react-router-dom'
 import {businessPath} from '../features/business/businessRoutes'
 import {RankingSettingsPanel} from '../features/ranking/RankingSettingsPanel'
@@ -47,6 +48,7 @@ function SettingsForm(){
       {business.presentation.logo_path&&<label className="admin-check"><input type="checkbox" checked={removeLogo} onChange={e=>{setRemoveLogo(e.target.checked);setFile(null);setAsset(null)}}/>Quitar logo personalizado de la carta</label>}
       {asset&&<p role="status">Logo subido pendiente de confirmar. El reintento reutiliza ese archivo.</p>}
     </fieldset>{message&&<AuthStatus error={failed} message={message}/>}<button className="button-primary" type="submit" disabled={disabled||busy}>{busy?'Guardando…':'Guardar cambios'}</button></form>
+  <PurchaseSettingsPanel disabled={disabled}/>
   <AdminRewardsPanel key={`rewards:${business.id}`}/>
   <section className="admin-card"><h2>Logros y marcos</h2><p className="muted">Configurá tus reconocimientos, eventos y puntos extra en su propio espacio.</p><Link className="button-secondary" to={businessPath(business.slug,'admin/achievements')}>Administrar logros</Link></section>
   <RankingSettingsPanel key={`ranking:${business.id}`}/></section>
