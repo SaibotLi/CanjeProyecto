@@ -17,7 +17,7 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
   const title = achievements.find(a => a.id === data?.title)
   return <ProfileFrameCard frame={data?.frame ?? null} compact={compact} avatar={<AvatarImage {...avatar}/>}
     name={auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Invitado')}
-    title={title?.title ?? (auth.session ? 'Socio' : 'Tu historia empieza acá')}
+    title={title?.title ?? (auth.session ? 'Socio' : 'Tocá acá para ingresar o crear cuenta')}
     business={business?.name} balance={auth.session && !auth.signingOut && business?.loyaltyEnabled ? data?.balance : undefined}/>
 }
 
@@ -37,8 +37,9 @@ export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
       </div>
       {open&&(editable&&auth.session&&!auth.signingOut?<Suspense fallback={<p role="status">Cargando tu tarjeta…</p>}><QuickProfileEditor key={auth.session.user.id} onClose={close}/></Suspense>:<ProfileIdentity />)}
       {open&&!auth.session&&!auth.initializing&&!auth.signingOut&&<div className="profile-popover-actions">
-        <Link className="button-primary" to="/register" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Crear mi perfil</Link>
-        <Link className="button-secondary" to="/login" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Iniciar sesión</Link>
+        <p className="muted" style={{margin:0,flexBasis:'100%'}}>¿Todavía no tenés cuenta? Creá una nueva o ingresá con la que ya tenías para sumar puntos.</p>
+        <Link className="button-primary" to="/register" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Creá una cuenta nueva</Link>
+        <Link className="button-secondary" to="/login" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Ingresar a mi cuenta</Link>
       </div>}
     </dialog>
   </>
