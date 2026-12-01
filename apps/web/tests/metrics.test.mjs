@@ -66,9 +66,26 @@ test('SVG dashboard renders actual data and accessible labels without invalid ch
   assert.doesNotMatch(html,/NaN|Infinity|undefined/)
 })
 
-test('Purchase audit validates decisions and nonblocking server signals',async()=>{
+test('Purchase reconciliation accepts missing legacy data, validates totals and keeps decisions',async()=>{
  const {readPurchaseAudit}=await import('../src/features/metrics/metricsData.ts')
- const data={decisions:[{id:'p',decided_by_name:'Operador',status:'approved',decided_at:'2026-12-01T00:00:00Z'}],alerts:[{id:'a',operator_name:'Operador',kind:'concentration',points:100}]}
+ const decisions=[{id:'p',decided_by_name:'Operador',status:'approved',decided_at:'2026-12-01T00:00:00Z'}]
+ const row={operator_name:'Operador',qr_revenue:1200.50,qr_credits:2,request_revenue:300.25,request_credits:1,total_revenue:1500.75}
+ assert.deepEqual(readPurchaseAudit({decisions,alerts:[]}),{decisions})
+ assert.deepEqual(readPurchaseAudit({decisions,reconciliation:[]}),{decisions,reconciliation:[]})
+ const data={decisions,reconciliation:[row]}
  assert.deepEqual(readPurchaseAudit(data),data)
- assert.throws(()=>readPurchaseAudit({...data,alerts:[{...data.alerts[0],points:-1}]}))
+ assert.deepEqual(readPurchaseAudit({decisions,reconciliation:[{...row,total_revenue:1600}]}).reconciliation[0].total_revenue,1600)
+ for(const invalid of [{...row,qr_credits:1.5},{...row,request_revenue:-1},{...row,total_revenue:1500},{...row,operator_name:''}])
+  assert.throws(()=>readPurchaseAudit({decisions,reconciliation:[invalid]}))
+ const raw=fixture();raw.loyalty.purchase_audit=data
+ const parsed=readMetricsResponse(raw,'business-a',7)
+ assert.deepEqual(parsed.loyalty.purchase_audit,data)
+ const html=renderToStaticMarkup(React.createElement(LoyaltyDashboard,{data:parsed.loyalty,currency:parsed.currency}))
+ assert.match(html,/Conciliación por operador/)
+ assert.match(html,/QR presencial/)
+ assert.match(html,/Solicitudes remotas/)
+ assert.match(html,/Total acreditado/)
+ assert.match(html,/Historial de decisiones/)
+ assert.match(html,/Operador/)
+ assert.doesNotMatch(html,/Concentración de puntos|Volumen inusual|Sin señales/)
 })

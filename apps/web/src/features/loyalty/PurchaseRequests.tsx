@@ -10,7 +10,7 @@ import {formatPoints} from './loyaltyData'
 import {safeCents} from './quickBarModel'
 import type {MenuItem} from '../menu/types'
 import {PointsBadge} from '../../components/PointsBadge'
-import {nextReward,rewardProgress} from './purchaseRequestModel'
+import {nextReward,rewardProgress,readPurchaseDraft,serializePurchaseDraft,purchaseDraftKey,emptyPurchaseDraft,type PurchaseDraft} from './purchaseRequestModel'
 import {parsePurchaseInbox,parsePurchaseSettings,parsePurchaseRow,purchaseError,purchasePollDelay,shouldPollPurchases} from './purchaseRequestData'
 import './purchaseRequests.css'
 
@@ -74,24 +74,25 @@ function ConfiguredBuilder({items,divisor}:{items:MenuItem[];divisor:number}){
  const load=useCallback(async()=>{const {data,error}=await auth.store.getClient().rpc('get_purchase_settings',{business_id:business.id});if(error)throw error;return parsePurchaseSettings(data)},[auth.store,business.id])
  const settings=useLoyaltyRead(load)
  if(!settings.data?.enabled)return null
- return <CustomerPurchaseBuilder items={items.filter(i=>settings.data!.item_ids.includes(i.id))} divisor={divisor} requireTable={settings.data.require_table}/>
+ return <CustomerPurchaseBuilder key={business.id} items={items.filter(i=>settings.data!.item_ids.includes(i.id))} divisor={divisor} requireTable={settings.data.require_table}/>
 }
 function CustomerPurchaseBuilder({items,divisor,requireTable}:{items:MenuItem[];divisor:number;requireTable:boolean}){
- const [name,setName]=useState(''),[table,setTable]=useState('')
  const auth=useAuth(),{business}=useBusiness(),navigate=useNavigate()
  const money=usePurchaseMoney(business.currency)
- const key='cards-order-'+business.id
- const [cart,setCart]=useState<Record<string,number>>(()=>{try{return JSON.parse(sessionStorage.getItem(key)??'{}')}catch{return {}}})
- const [open,setOpen]=useState(()=>Object.keys(cart).length>0)
+ const key=purchaseDraftKey(business.id)
+ const [draft,setDraft]=useState<PurchaseDraft>(()=>{try{return readPurchaseDraft(sessionStorage.getItem(key))}catch{return emptyPurchaseDraft()}})
+ const {cart,name,table}=draft
+ const [open,setOpen]=useState(()=>Object.keys(cart).length>0||!!name||!!table)
+ function saveDraft(next:PurchaseDraft){setDraft(next);try{sessionStorage.setItem(key,serializePurchaseDraft(next));return true}catch{return false}}
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false)
  const request=useRef<string|null>(null)
  const available=useMemo(()=>items.filter(i=>i.isAvailable&&i.price>0).sort((a,b)=>a.name.localeCompare(b.name,'es-AR')),[items])
  const selected=available.filter(i=>(cart[i.id]??0)>0)
  const total=selected.reduce((sum,i)=>sum+safeCents(String(i.price))*BigInt(cart[i.id]),0n)
  const rate=safeCents(String(divisor)),points=rate>0n?total/rate:0n
- function change(id:string,delta:number){const next={...cart,[id]:Math.min(99,Math.max(0,(cart[id]??0)+delta))};setCart(next);sessionStorage.setItem(key,JSON.stringify(next));request.current=null}
+ function change(id:string,delta:number){const next={...cart,[id]:Math.min(99,Math.max(0,(cart[id]??0)+delta))};saveDraft({...draft,cart:next});request.current=null}
  async function send(){
- if(!auth.session){navigate('/login',{state:{returnTo:businessPath(business.slug)}});return}
+ if(!auth.session){if(!saveDraft(draft)){setMessage('No pudimos guardar tu selección en este navegador. Revisá el almacenamiento antes de continuar.');return}navigate('/login',{state:{returnTo:businessPath(business.slug)}});return}
  if(busy||!selected.length||name.trim().length<2||(requireTable&&!/^[1-9][0-9]{0,3}$/.test(table)))return
  setBusy(true);setMessage('')
  try{
@@ -99,10 +100,10 @@ function CustomerPurchaseBuilder({items,divisor,requireTable}:{items:MenuItem[];
  const {data,error}=await auth.store.getClient().rpc('submit_purchase_request',{business_id:business.id,request_id:request.current,customer_name:name.trim(),table_number:requireTable?Number(table):null,items:selected.map(i=>({item_id:i.id,quantity:cart[i.id]}))})
  if(error)throw error
  const row=parsePurchaseRow(data)
- setMessage(labels[row.status]);setCart({});sessionStorage.removeItem(key);request.current=null;window.dispatchEvent(new Event('cards-purchase-submitted'))
+ setMessage(labels[row.status]);setDraft(emptyPurchaseDraft());try{sessionStorage.removeItem(key)}catch{/* The confirmed order must not be retried. */}request.current=null;window.dispatchEvent(new Event('cards-purchase-submitted'))
  }catch(error){const failure=purchaseError(error);if(failure.resetRequest)request.current=crypto.randomUUID();setMessage(failure.message);window.dispatchEvent(new Event('cards-purchase-submitted'))}finally{setBusy(false)}
  }
- return <section className="purchase-panel"><div className="purchase-builder-heading"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<button type="button" className="purchase-close" aria-label="Cerrar armador de pedidos" onClick={()=>setOpen(false)}>×</button>}</div>{open&&<><label className="purchase-field">Nombre para el pedido<input placeholder="Ej. Lucía" autoComplete="name" required maxLength={80} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>{requireTable&&<label className="purchase-field">Número de mesa<input placeholder="Ej. 4" required inputMode="numeric" maxLength={4} value={table} disabled={busy} onChange={e=>setTable(e.target.value)}/></label>}<div className="purchase-items">{available.map(i=><div key={i.id} className={'purchase-line'+((cart[i.id]??0)>0?' purchase-line-selected':'')}><span className="purchase-product"><strong>{i.name}</strong><small>{money(i.price)}</small></span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}<button className="button-primary purchase-send" disabled={busy||!selected.length||name.trim().length<2||(requireTable&&!/^[1-9][0-9]{0,3}$/.test(table))} onClick={()=>void send()}>{busy?'Enviando…':'Enviar solicitud'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
+ return <section className="purchase-panel"><div className="purchase-builder-heading"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<button type="button" className="purchase-close" aria-label="Cerrar armador de pedidos" onClick={()=>setOpen(false)}>×</button>}</div>{open&&<><label className="purchase-field">Nombre para el pedido<input placeholder="Ej. Lucía" autoComplete="name" required maxLength={80} value={name} disabled={busy} onChange={e=>saveDraft({...draft,name:e.target.value})}/></label>{requireTable&&<label className="purchase-field">Número de mesa<input placeholder="Ej. 4" required inputMode="numeric" maxLength={4} value={table} disabled={busy} onChange={e=>saveDraft({...draft,table:e.target.value})}/></label>}<div className="purchase-items">{available.map(i=><div key={i.id} className={'purchase-line'+((cart[i.id]??0)>0?' purchase-line-selected':'')}><span className="purchase-product"><strong>{i.name}</strong><small>{money(i.price)}</small></span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}{!auth.session&&<p className="purchase-guest-notice" role="note">Creá tu cuenta o iniciá sesión para enviar tu solicitud y sumar puntos. Tu selección queda guardada.</p>}<button className="button-primary purchase-send" disabled={busy||(!!auth.session&&(!selected.length||name.trim().length<2||(requireTable&&!/^[1-9][0-9]{0,3}$/.test(table))))} onClick={()=>void send()}>{busy?'Enviando…' :auth.session?'Enviar solicitud':'Crear cuenta o ingresar para enviar'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
 }
 const shortLabels={pending:'Pendiente',approved:'Aprobada',rejected:'Rechazada',expired:'Vencida',spam:'Spam'}
 function OwnOrders(){

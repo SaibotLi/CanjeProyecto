@@ -14,7 +14,14 @@ export type HeatCell = {day: number; hour: number; credits: number}
 export type RewardMetric = {name: string; requested: number; delivered: number}
 export type OperatorMetric = {name: string; credits: number; deliveries: number}
 export type QrMetrics = {generated: number; claimed: number; cancelled: number; expired: number}
-export type PurchaseAudit = {decisions:{id:string;decided_by_name:string;status:"approved"|"rejected";decided_at:string}[]; alerts:{id:string;operator_name:string;kind:"concentration"|"shift_volume";points:number}[]}
+export type OperatorReconciliation = {
+  operator_name: string; qr_revenue: number; qr_credits: number;
+  request_revenue: number; request_credits: number; total_revenue: number
+}
+export type PurchaseAudit = {
+  decisions: {id: string; decided_by_name: string; status: 'approved' | 'rejected'; decided_at: string}[];
+  reconciliation?: OperatorReconciliation[]
+}
 export type LoyaltyMetrics = {
   kpis: ExecutiveMetrics; previous: PeriodTotals; recurrence: number[]; daily: DailyMetric[];
   weekdays: number[]; heatmap: HeatCell[]; rewards: RewardMetric[]; operators: OperatorMetric[]; qr: QrMetrics; purchase_audit?: PurchaseAudit
@@ -55,9 +62,27 @@ function periodTotals(value: unknown): PeriodTotals {
   if (totals.repeat_clients > totals.clients || totals.clients > totals.credits) throw invalid()
   return totals
 }
-export function readPurchaseAudit(value:unknown):PurchaseAudit{
- const r=record(value)
- return {decisions:array(r.decisions,item=>{const v=record(item);const status=v.status;if(status!=='approved'&&status!=='rejected')throw invalid();const decided_at=string(v.decided_at);if(!Number.isFinite(Date.parse(decided_at)))throw invalid();return {id:string(v.id),decided_by_name:string(v.decided_by_name),status,decided_at}},100),alerts:array(r.alerts,item=>{const v=record(item);const kind=v.kind;if(kind!=='concentration'&&kind!=='shift_volume')throw invalid();return {id:string(v.id),operator_name:string(v.operator_name),kind,points:count(v.points)}},100)}
+export function readPurchaseAudit(value:unknown):PurchaseAudit {
+  const r=record(value)
+  const decisions=array<PurchaseAudit["decisions"][number]>(r.decisions,item=>{
+    const v=record(item), status=v.status
+    if(status!=='approved'&&status!=='rejected')throw invalid()
+    const decided_at=string(v.decided_at)
+    if(!Number.isFinite(Date.parse(decided_at)))throw invalid()
+    return {id:string(v.id),decided_by_name:string(v.decided_by_name),status,decided_at}
+  },100)
+  // Legacy alerts are intentionally ignored. Missing reconciliation is not zero activity.
+  if(r.reconciliation==null)return {decisions}
+  const reconciliation=array(r.reconciliation,item=>{
+    const v=record(item)
+    const row={operator_name:string(v.operator_name),qr_revenue:amount(v.qr_revenue),qr_credits:count(v.qr_credits),
+      request_revenue:amount(v.request_revenue),request_credits:count(v.request_credits),total_revenue:amount(v.total_revenue)}
+    // Total may include other confirmed channels; allow only floating-point rounding noise.
+    const subtotal=row.qr_revenue+row.request_revenue
+    if(!Number.isFinite(subtotal)||subtotal-row.total_revenue>Number.EPSILON*Math.max(1,subtotal,row.total_revenue)*4)throw invalid()
+    return row
+  },100)
+  return {decisions,reconciliation}
 }
 export function isMetricPeriod(value: unknown): value is MetricPeriod { return metricPeriods.includes(value as MetricPeriod) }
 export function readMetricsResponse(value: unknown, businessId: string, days: MetricPeriod): BusinessMetrics {

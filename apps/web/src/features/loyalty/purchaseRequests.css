@@ -33,3 +33,5 @@
 .purchase-product {display:grid;gap:.15rem;min-width:0;overflow-wrap:anywhere}
 .purchase-product strong {font-weight:600}
 .purchase-product small {white-space:nowrap;color:var(--color-text-muted)}
+
+.purchase-guest-notice {margin:0;padding:.7rem .8rem;border:1px solid var(--color-border);border-radius:.65rem;background:var(--color-surface);color:var(--color-text);font-size:.85rem;line-height:1.45}

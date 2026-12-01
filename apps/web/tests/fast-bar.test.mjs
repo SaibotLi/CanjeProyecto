@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createClient} from '@supabase/supabase-js'
@@ -189,4 +190,18 @@ test('Purchase audit fields are optional and validated; idle customers stop poll
  assert.equal(shouldPollPurchases(false,{rows:[row],pending:0,rewards:0}),false)
  assert.equal(shouldPollPurchases(false,{rows:[{...row,status:'pending'}],pending:1,rewards:0}),true)
  assert.equal(shouldPollPurchases(true,null),true)
+})
+
+test('Guest draft preserves quantities, name and table across auth redirects and accepts legacy carts',async()=>{
+ const {readPurchaseDraft,serializePurchaseDraft,purchaseDraftKey,emptyPurchaseDraft}=await import('../src/features/loyalty/purchaseRequestModel.ts')
+ const draft={cart:{beer:2},name:'Lucía',table:'12'}
+ assert.deepEqual(readPurchaseDraft(serializePurchaseDraft(draft)),draft)
+ assert.deepEqual(readPurchaseDraft('{"beer":2}'),{cart:{beer:2},name:'',table:''})
+ assert.deepEqual(readPurchaseDraft('{"beer":-1,"bad":1.5,"zero":0}'),emptyPurchaseDraft())
+ assert.deepEqual(readPurchaseDraft('malformed'),emptyPurchaseDraft())
+ assert.notEqual(purchaseDraftKey('a'),purchaseDraftKey('b'))
+ const source=readFileSync(new URL('../src/features/loyalty/PurchaseRequests.tsx',import.meta.url),'utf8')
+ assert.match(source,/Crear cuenta o ingresar para enviar/)
+ assert.match(source,/Tu selección queda guardada/)
+ assert.match(source,/navigate\('\/login',\{state:\{returnTo:businessPath\(business.slug\)\}\}\)/)
 })
