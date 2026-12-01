@@ -157,4 +157,3 @@
 @media(max-width:360px){.quick-profile-equipment{grid-template-columns:1fr}}
 .quick-profile-editor .achievement-identity-framed .frame-artwork {z-index:2;pointer-events:none}
 .quick-profile-editor .achievement-identity-framed > .achievement-identity-copy {z-index:3}
-

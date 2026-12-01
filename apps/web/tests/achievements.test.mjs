@@ -304,19 +304,17 @@ test('Quick profile editor is loaded only from the menu card and keeps ordinary 
  assert.match(editor,/Ir a mi perfil y ver logros/)
 })
 
-test('Admin podium frames appear in the existing picker without becoming earned equipment',async()=>{
-  const {selectableFrames,isPodiumPreview}=await import('../src/features/achievements/podiumPreview.ts')
+test('Monthly podium equipment is authorized for admins but genuine wins remain award-based',async()=>{
+  const sql=readFileSync(new URL('../../../supabase/migrations/20261201110000_admin_monthly_podium_equipment.sql',import.meta.url),'utf8')
+  assert.match(sql,/admin_preview := b\.is_active and private\.is_business_admin\(p_business\)/)
+  assert.match(sql,/if \(admin_preview and \(cfg->'active_ids'\) \? a\.id\) or real_unlocked \? a\.id then/)
+  assert.match(sql,/a\.metric = 'ranking'[\s\S]*current_progress >= current_goal[\s\S]*real_unlocked :=/)
+  assert.match(sql,/security definer set search_path = ''/)
+  assert.doesNotMatch(sql,/grant\s+(?:select|insert|update|delete)\s+on\s+public\./i)
   const ids=['monthly_top_1','monthly_top_2','monthly_top_3']
-  const admin=readAchievementProfile({...snapshot,admin_preview:true})
-  const customer=readAchievementProfile(snapshot)
-  for(const id of ids){
-    assert.ok(selectableFrames(admin).includes(id))
-    assert.equal(admin.frame_unlocked.includes(id),false)
-    assert.equal(isPodiumPreview(admin,id),true)
-    assert.equal(selectableFrames(customer).includes(id),false)
-    assert.equal(isPodiumPreview(customer,id),false)
-  }
-  const winner=readAchievementProfile({...snapshot,unlocked:[...snapshot.unlocked,ids[0]],frame_unlocked:['regular',ids[0]]})
-  assert.ok(selectableFrames(winner).includes(ids[0]))
-  assert.equal(isPodiumPreview(winner,ids[0]),false)
+  const admin=readAchievementProfile({...snapshot,admin_preview:true,unlocked:[...snapshot.unlocked,...ids],frame_unlocked:['regular',...ids],real_unlocked:[],frame:ids[0]})
+  assert.equal(admin.frame,ids[0])
+  assert.ok(ids.every(id=>admin.frame_unlocked.includes(id)))
+  assert.equal(admin.real_unlocked.length,0)
+  assert.equal(readAchievementProfile({...snapshot,frame:ids[0]}).frame,null)
 })

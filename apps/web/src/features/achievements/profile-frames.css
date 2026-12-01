@@ -180,3 +180,12 @@
 /* Keep unframed account cards aligned with the framed identity layout. */
 .achievement-identity:not(.achievement-identity-framed) .achievement-identity-points { justify-content:flex-end; }
 .achievement-identity:not(.achievement-identity-framed) > .achievement-identity-copy { flex:1; }
+
+/* Podium apertures are circular and measured: render the actual photo above
+   the decorative WebP so its alpha edge cannot interfere with image sampling. */
+.achievement-identity-framed:is(.reward-frame-monthly_top_1,.reward-frame-monthly_top_2,.reward-frame-monthly_top_3) > .frame-avatar {
+  z-index:3; border-radius:50%; overflow:hidden;
+}
+.achievement-identity-framed:is(.reward-frame-monthly_top_1,.reward-frame-monthly_top_2,.reward-frame-monthly_top_3) .frame-avatar .user-avatar img {
+  image-rendering:auto; filter:none; opacity:1; mix-blend-mode:normal;
+}
