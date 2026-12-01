@@ -150,3 +150,13 @@ test('New presets persist optional finishes in the same authorized presentation 
     await assert.rejects(()=>saveBusinessTheme(h.auth,{reload(){throw Error('Unexpected read')}},businessId,{...preset,radius:'invalid'}),/apariencia válida/)
   } finally {await h.client.auth.dispose()}
 })
+
+test('BusinessSettingsPage reuses ThemeAppearanceEditor with the same visual controls and live preview as CardPaletteEditor',async()=>{
+  const {readFile}=await import('node:fs/promises')
+  const settingsJsx=await readFile(new URL('../src/pages/BusinessSettingsPage.tsx',import.meta.url),'utf8')
+  const editorJsx=await readFile(new URL('../src/features/business/CardPaletteEditor.tsx',import.meta.url),'utf8')
+  assert.match(settingsJsx,/<ThemeAppearanceEditor\b/)
+  assert.doesNotMatch(settingsJsx,/id="business-(?:template|accent|font|text-tone|radius|backdrop)"/)
+  assert.match(editorJsx,/export function ThemeAppearanceEditor/)
+  assert.match(editorJsx,/<ThemeAppearanceEditor\b/)
+})

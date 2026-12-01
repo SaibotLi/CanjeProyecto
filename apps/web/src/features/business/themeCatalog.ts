@@ -1,4 +1,4 @@
-import type {CardPalette} from './cardPalettes'
+import {isCardPalette, type CardPalette} from './cardPalettes'
 
 export const themeTemplates = [
   {id: 'night', name: 'Noche Carbón', description: 'Negro azulado clásico · bares y pubs', bg: '#090d12', surface: '#10161d'},
@@ -100,3 +100,23 @@ export const themePresets: readonly {id: string; name: string; subtitle: string;
   {id:'after', name:'After / Coctelería', subtitle:'carbon · violet · bold', values:{template:'carbon',accent:'violet',font_preset:'bold',text_tone:'auto',radius:'soft',backdrop:'glow',card_palette:'slate'}},
   {id:'tavern', name:'Taberna Espresso', subtitle:'espresso · gold · industrial', values:{template:'espresso',accent:'gold',font_preset:'industrial',text_tone:'warm',radius:'soft',backdrop:'solid',card_palette:'espresso'}},
 ]
+
+export function normalizeBusinessTheme(source: {
+  template?: unknown
+  accent?: unknown
+  card_palette?: unknown
+  font_preset?: unknown
+  text_tone?: unknown
+  radius?: unknown
+  backdrop?: unknown
+}): BusinessThemeValues {
+  return {
+    template: isThemeTemplate(source.template) ? source.template : 'night',
+    accent: isThemeAccent(source.accent) ? source.accent : 'amber',
+    card_palette: isCardPalette(source.card_palette) ? source.card_palette : 'original',
+    font_preset: isThemeFont(source.font_preset) ? source.font_preset : 'industrial',
+    text_tone: isThemeTextTone(source.text_tone) ? source.text_tone : 'auto',
+    radius: isThemeRadius(source.radius) ? source.radius : 'soft',
+    backdrop: isThemeBackdrop(source.backdrop) ? source.backdrop : 'solid',
+  }
+}
