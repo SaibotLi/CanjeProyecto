@@ -2,6 +2,7 @@ import {lazy,Suspense,useRef, useState} from 'react'
 import {Link} from 'react-router-dom'
 import {businessPath} from '../business/businessRoutes'
 import {PointsBadge} from '../../components/PointsBadge'
+import {Icon} from '../../components/Icon'
 import {useAuth} from '../auth/authContext'
 import {AvatarImage} from '../auth/UserAvatar'
 import {useAvatar} from '../auth/useAvatar'
@@ -46,7 +47,9 @@ export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
 }
 
 export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equipment' | 'catalog'}) {
-  const auth = useAuth(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
+  const auth = useAuth(), avatar = useAvatar(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
+  const [previewIds, setPreviewIds] = useState<AchievementId[]>([])
+  const togglePreview = (id: AchievementId) => setPreviewIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [status, setStatus] = useState(''), inFlight = useRef(false)
   const [filter, setFilter] = useState<'all' | 'claimable' | 'completed'>('all')
   if (!business) return <p className="muted">Abrí el perfil desde la carta de un comercio para ver sus logros.</p>
@@ -121,17 +124,30 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
           const goal = goalOf(achievement.id, data.settings)
           const canEquipFrame = data.frame_unlocked?.includes(achievement.id) === true
           const frame = achievement.frame ?? (canEquipFrame ? frameName(achievement.id) : null)
+          const isAdminPreview = data.admin_preview && !genuinelyUnlocked && !alreadyClaimed
+          const previewOpen = previewIds.includes(achievement.id)
+          const showInlinePreview = achievement.metric === 'ranking' || previewOpen
           return (
             <article key={achievement.id} className={`achievement-card reward-frame-${frame ? achievement.id : "default"} ${unlocked ? "achievement-card-ready" : "achievement-card-locked"}`}>
               <div className="achievement-card-top">
-                <span className="achievement-sigil" aria-hidden="true">{achievement.icon}</span>
+                <span className="achievement-sigil" aria-hidden="true"><Icon name={achievement.icon} /></span>
                 <h3>{achievement.name}</h3>
-                <span className="achievement-state">
+                {isAdminPreview && achievement.metric !== 'ranking' ? (
+                  <button type="button" className="achievement-state achievement-preview-toggle" aria-expanded={previewOpen} onClick={() => togglePreview(achievement.id)}>
+                    {previewOpen ? 'OCULTAR VISTA' : 'VISTA PREVIA'}
+                  </button>
+                ) : (
+                  <span className="achievement-state">
                   {alreadyClaimed ? 'COMPLETADO' : data.admin_preview && !genuinelyUnlocked ? 'VISTA PREVIA' : claimable && bonus > 0 ? 'RECLAMABLE' : unlocked ? 'COMPLETADO' : 'BLOQUEADO'}
                 </span>
+                )}
               </div>
               <p className="achievement-description">{achievement.description}</p>
-              {achievement.metric === 'ranking' && <ProfileFrameCard compact frame={achievement.id} avatar={<AvatarImage src={null} onError={() => {}} />} name="Tu perfil" title={achievement.title} />}
+              {showInlinePreview && (
+                <div className="achievement-inline-preview" aria-label={`Vista previa de ${achievement.name}`}>
+                  <ProfileFrameCard compact frame={frame ? achievement.id : null} avatar={<AvatarImage {...avatar} />} name={auth.profile?.displayName || 'Tu perfil'} title={achievement.title} />
+                </div>
+              )}
               {bonus > 0 && (
                 <div className="achievement-bonus-row">
                   {(!claimable || alreadyClaimed) && <PointsBadge>+{bonus} PTS</PointsBadge>}

@@ -332,3 +332,10 @@ test('Editable cards render the avatar directly with a separate transparent butt
  assert.match(html,/class="frame-avatar"><img[^>]+\/><button[^>]+class="quick-profile-avatar"/)
  assert.match(html,/width="1100" height="565"/)
 })
+test('Achievement cards use SVG sigils instead of placeholder question marks and provide interactive admin preview',()=>{
+ for(const a of achievements) assert.doesNotMatch(String(a.icon),/\?/)
+ const jsx=readFileSync(new URL('../src/features/achievements/ProfileRewards.tsx',import.meta.url),'utf8')
+ assert.match(jsx,/<span className="achievement-sigil" aria-hidden="true"><Icon name=\{achievement\.icon\} \/><\/span>/)
+ assert.match(jsx,/className="achievement-state achievement-preview-toggle"/)
+ assert.match(jsx,/showInlinePreview/)
+})

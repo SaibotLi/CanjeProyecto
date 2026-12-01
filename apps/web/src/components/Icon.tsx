@@ -1,4 +1,4 @@
-export type IconName = 'menu' | 'points' | 'gift' | 'user' | 'arrow' | 'scan' | 'history' | 'settings' | 'trophy' | 'chart' | 'more' | 'dashboard'
+export type IconName = 'menu' | 'points' | 'gift' | 'user' | 'arrow' | 'scan' | 'history' | 'settings' | 'trophy' | 'chart' | 'more' | 'dashboard' | 'sparkle' | 'calendar' | 'crown' | 'award'
 const paths: Record<IconName, string> = {
   menu: 'M4 5h16M4 12h16M4 19h16',
   points: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z',
@@ -12,6 +12,10 @@ const paths: Record<IconName, string> = {
   chart: 'M4 3v17h17M8 16v-5M13 16V7M18 16V4',
   more: 'M5 12h.01M12 12h.01M19 12h.01M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
   dashboard: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
+  sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z',
+  calendar: 'M4 6h16v14H4zM8 3v4M16 3v4M4 10h16',
+  crown: 'M3 18h18l-1.5-9-4.5 4-3-6-3 6-4.5-4zM5 21h14',
+  award: 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5',
 }
 export function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   return <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>
