@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import React from 'react'
@@ -291,4 +292,14 @@ test('Framed and default cards place balance before identity text, including zer
  assert.ok(html.indexOf('achievement-identity-points')<html.indexOf('achievement-user-name'))
  assert.equal((html.match(/0 PTS/g)||[]).length,1)
  }
+})
+
+test('Quick profile editor is loaded only from the menu card and keeps ordinary cards non-editable',()=>{
+ const layout=readFileSync(new URL('../src/layouts/CustomerLayout.tsx',import.meta.url),'utf8')
+ const popup=readFileSync(new URL('../src/features/achievements/ProfileRewards.tsx',import.meta.url),'utf8')
+ const editor=readFileSync(new URL('../src/features/achievements/QuickProfileEditor.tsx',import.meta.url),'utf8')
+ assert.match(layout,/ProfilePopover editable=\{isMenu\}/)
+ assert.match(popup,/open&&\(editable&&auth.session/)
+ assert.match(editor,/import\('\.\.\/auth\/AvatarEditor'\)/)
+ assert.match(editor,/Ir a mi perfil y ver logros/)
 })

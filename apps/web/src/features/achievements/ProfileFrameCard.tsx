@@ -6,7 +6,7 @@ import {PointsBadge} from '../../components/PointsBadge'
 import {formatPoints} from '../loyalty/loyaltyData'
 import './profile-frames.css'
 
-export function ProfileFrameCard({frame, compact = false, avatar, name, title, business, badge, balance}: {frame: AchievementId | null; compact?: boolean; avatar: ReactNode; name: string; title: string; business?: string; badge?: string; balance?: string | null}) {
+export function ProfileFrameCard({frame, compact = false, avatar, name, title, business, badge, balance, onEditName}: {frame: AchievementId | null; compact?: boolean; avatar: ReactNode; name: string; title: string; business?: string; badge?: string; balance?: string | null; onEditName?:()=>void}) {
   const [failedArt,setFailedArt]=useState<string|null>(null)
   const artId = frame
   const art = artId && artId!==failedArt && Object.hasOwn(artwork, artId) ? artwork[artId as keyof typeof artwork] : null
@@ -27,7 +27,7 @@ export function ProfileFrameCard({frame, compact = false, avatar, name, title, b
     <span className="achievement-identity-copy">
       {points}
       {!compact && <span className="eyebrow">{business ?? 'TU CUENTA'}</span>}
-      <strong className="achievement-user-name">{name}</strong>
+      {onEditName?<button type="button" className="achievement-user-name quick-profile-name" aria-label="Editar nombre o apodo" onClick={onEditName}>{name}</button>:<strong className="achievement-user-name">{name}</strong>}
       <span className="achievement-equipped-title">{title}</span>
       {badge && !compact && <span className="achievement-equipped-badge">{badge}</span>}
     </span>

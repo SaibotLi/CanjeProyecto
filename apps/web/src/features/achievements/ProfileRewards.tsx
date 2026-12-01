@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react'
+import {lazy,Suspense,useRef, useState} from 'react'
 import {PointsBadge} from '../../components/PointsBadge'
 import {useAuth} from '../auth/authContext'
 import {AvatarImage} from '../auth/UserAvatar'
@@ -19,18 +19,20 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
     business={business?.name} balance={auth.session && !auth.signingOut && business?.loyaltyEnabled ? data?.balance : undefined}/>
 }
 
-export function ProfilePopover() {
-  const dialog = useRef<HTMLDialogElement>(null)
+const QuickProfileEditor=lazy(async()=>({default:(await import('./QuickProfileEditor')).QuickProfileEditor}))
+export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
+  const dialog = useRef<HTMLDialogElement>(null), auth=useAuth(),[open,setOpen]=useState(false)
+  const close=()=>{dialog.current?.close();setOpen(false)}
   return <>
-    <button type="button" className="header-profile-card" aria-label="Abrir tarjeta de perfil" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+    <button type="button" className="header-profile-card" aria-label="Abrir tarjeta de perfil" aria-haspopup="dialog" onClick={() => {setOpen(true);dialog.current?.showModal()}}>
       <ProfileIdentity compact />
     </button>
-    <dialog ref={dialog} className="profile-popover" aria-labelledby="profile-popover-title" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close() }}>
+    <dialog ref={dialog} className="profile-popover" aria-labelledby="profile-popover-title" onClose={()=>setOpen(false)} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div className="profile-popover-heading">
         <h2 id="profile-popover-title">Tu tarjeta</h2>
-        <button type="button" className="button-secondary" aria-label="Cerrar tarjeta de perfil" onClick={() => dialog.current?.close()}>Cerrar</button>
+        <button type="button" className="button-secondary" aria-label="Cerrar tarjeta de perfil" onClick={close}>Cerrar</button>
       </div>
-      <ProfileIdentity />
+      {open&&(editable&&auth.session&&!auth.signingOut?<Suspense fallback={<p role="status">Cargando tu tarjeta…</p>}><QuickProfileEditor key={auth.session.user.id} onClose={close}/></Suspense>:<ProfileIdentity />)}
     </dialog>
   </>
 }

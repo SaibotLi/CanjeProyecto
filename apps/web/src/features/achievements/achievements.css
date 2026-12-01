@@ -144,3 +144,16 @@
 .achievement-equip-actions legend, .profile-panel fieldset legend, .achievement-equipment legend {padding-inline:.5rem;background:var(--color-bg);max-width:100%;overflow-wrap:anywhere}
 
 .achievement-equipment-picker > legend {padding-inline:.5rem;background:var(--color-bg);max-width:100%;overflow-wrap:anywhere}
+
+.quick-profile-editor {display:grid;gap:.9rem;min-width:0}
+.quick-profile-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.quick-profile-name {background:none;border:0;padding:0;color:inherit;font-family:var(--font-display);font-size:clamp(1.5rem,6vw,2.2rem);text-align:left;font-weight:700;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:3px;cursor:pointer;min-width:0}
+.quick-profile-avatar {display:block;background:none;border:0;padding:0;width:100%;height:100%;cursor:pointer;border-radius:50%}
+.quick-profile-editor .achievement-identity-framed > .frame-avatar {z-index:1}
+.quick-profile-equipment {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;border:1px solid var(--color-border);border-radius:.75rem;padding:.65rem}
+.quick-profile-equipment legend {padding-inline:.3rem}
+.quick-profile-equipment label {display:grid;gap:.3rem;min-width:0}
+.quick-profile-equipment select {width:100%;min-width:0;min-height:44px;border:1px solid var(--color-border);border-radius:.5rem;padding:.45rem;background:var(--color-surface);color:var(--color-text)}
+@media(max-width:360px){.quick-profile-equipment{grid-template-columns:1fr}}
+.quick-profile-editor .achievement-identity-framed .frame-artwork {z-index:2;pointer-events:none}
+.quick-profile-editor .achievement-identity-framed > .achievement-identity-copy {z-index:3}

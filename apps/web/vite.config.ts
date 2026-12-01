@@ -51,7 +51,7 @@ export default defineConfig({
           // A first QR scan must not install the admin/camera/reward UI. Offline
           // access to an unvisited private route fails explicitly at RouteErrorPage.
           'assets/{plus-jakarta-sans,playfair-display,space-grotesk}-*.woff2',
-          'assets/{PurchaseRequests,AdminLayout,AdminPage,AdminCatalogPage,BusinessSettingsPage,AchievementSettingsPanel,BusinessSharePage,BusinessMetricsPage,PlatformPage,MfaPage,AccountInformationPage,PointsPage,RewardsPage,RankingPage,ProfilePage,OperatorPage,CardPaletteEditor,admin,loyalty,rewards,useLoyaltyRead,useAdminCatalog,rankingData,rewardData,browser,index}-*.{js,css}',
+          'assets/{QuickProfileEditor,AvatarEditor,PurchaseRequests,AdminLayout,AdminPage,AdminCatalogPage,BusinessSettingsPage,AchievementSettingsPanel,BusinessSharePage,BusinessMetricsPage,PlatformPage,MfaPage,AccountInformationPage,PointsPage,RewardsPage,RankingPage,ProfilePage,OperatorPage,CardPaletteEditor,admin,loyalty,rewards,useLoyaltyRead,useAdminCatalog,rankingData,rewardData,browser,index}-*.{js,css}',
         ],
         navigateFallback: 'app.html',
         // /auth/* are SPA pages, not Auth API responses. API/private responses
