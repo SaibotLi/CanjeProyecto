@@ -90,7 +90,7 @@ export function RewardValidation({disabled = false, onUsed}: {disabled?: boolean
       if (!current()) return
       setVoucher(result)
       setMessage(
-        result.reward_type === 'discount' && result.applied_discount
+        result.status==='expired'||result.status==='rejected'?'El canje está cerrado. Sus puntos fueron reintegrados; no entregues el premio.':result.reward_type === 'discount' && result.applied_discount
           ? `Descuento confirmado: aplicá ${formatPaid(result.applied_discount)} en este ticket.`
           : `Entrega confirmada: ${result.reward_title}.`,
       )
@@ -211,7 +211,7 @@ export function RewardValidation({disabled = false, onUsed}: {disabled?: boolean
             {rewardTypeLabels[voucher.reward_type]}
           </span>
           <strong>
-            {voucher.status === 'available' ? 'Comprobante disponible' : 'Comprobante ya entregado'}
+            {voucher.status === 'available' ? 'Comprobante disponible' : voucher.status==='used'?'Comprobante ya entregado':'Canje cerrado · puntos reintegrados'}
           </strong>
           <p>
             <strong>{voucher.reward_title}</strong> · <PointsBadge>{formatPoints(voucher.points_cost)} PTS</PointsBadge>

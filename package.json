@@ -41,7 +41,8 @@
     "supabase:test:storage:orphan-probe": "node --test supabase/tests/orphan-delete-probe.test.mjs",
     "supabase:types": "node supabase/scripts/database-types.mjs --write",
     "supabase:types:check": "node supabase/scripts/database-types.mjs --check",
-    "release:smoke": "node apps/web/scripts/release-smoke.mjs"
+    "release:smoke": "node apps/web/scripts/release-smoke.mjs",
+    "supabase:test:reward-security": "node --test supabase/tests/reward-hardening-rest.test.mjs"
   },
   "devDependencies": {
     "supabase": "2.119.0"

@@ -45,7 +45,9 @@ export type Voucher = {
   points_cost: string
   discount_amount: string | null
   created_at: string
-  status: 'available' | 'used'
+  status: 'available' | 'used' | 'rejected' | 'expired'
+  expires_at?: string | null
+  refunded?: boolean
   used_at: string | null
   applied_discount: string | null
 }
@@ -131,11 +133,15 @@ export function readVoucher(value: unknown, businessId: string): Voucher {
     || typeof v.points_cost !== 'string' || !/^\d+$/.test(v.points_cost) || BigInt(v.points_cost) < 1n
     || (rtype === 'discount' ? !money(discountAmount) : discountAmount !== null)
     || typeof v.created_at !== 'string' || !Number.isFinite(Date.parse(v.created_at))
-    || !['available', 'used'].includes(String(v.status))
+    || !['available', 'used', 'rejected', 'expired'].includes(String(v.status))
     || !(v.used_at === null || typeof v.used_at === 'string')
     || !(v.applied_discount === null || money(v.applied_discount))
     || (v.status === 'used' && (typeof v.used_at !== 'string' || !Number.isFinite(Date.parse(v.used_at)) || (rtype === 'discount' && v.applied_discount === null)))
-    || (v.status === 'available' && (v.used_at !== null || v.applied_discount !== null))
+    || (v.status !== 'used' && (v.used_at !== null || v.applied_discount !== null))
+    || (v.expires_at !== undefined && v.expires_at !== null && (typeof v.expires_at !== 'string' || !Number.isFinite(Date.parse(v.expires_at))))
+    || (v.refunded !== undefined && typeof v.refunded !== 'boolean')
+    || (['rejected','expired'].includes(String(v.status)) && v.refunded !== true)
+    || (v.refunded === true && !['rejected','expired'].includes(String(v.status)))
   ) {
     throw new RewardError('No pudimos verificar el comprobante. Recuperá la misma operación.')
   }
@@ -149,7 +155,9 @@ export function readVoucher(value: unknown, businessId: string): Voucher {
     points_cost: v.points_cost,
     discount_amount: discountAmount as string | null,
     created_at: v.created_at,
-    status: v.status as 'available' | 'used',
+    status: v.status as Voucher['status'],
+    ...(v.expires_at !== undefined ? {expires_at:v.expires_at as string|null} : {}),
+    ...(v.refunded !== undefined ? {refunded:v.refunded as boolean} : {}),
     used_at: v.used_at as string | null,
     applied_discount: v.applied_discount as string | null,
   }
@@ -158,6 +166,7 @@ export function readVoucher(value: unknown, businessId: string): Voucher {
 function check(error: {message?: string; code?: string} | null) {
   if (!error) return
   const messages: Record<string, string> = {
+    legacy_voucher_no_expiry: 'Este ticket anterior conserva sus condiciones y no se puede rechazar desde esta bandeja.',
     insufficient_points: 'No tenés suficientes puntos para este beneficio.',
     redemption_unavailable: 'Este beneficio no está disponible en este momento.',
     voucher_not_found: 'No existe ese comprobante en este comercio.',
@@ -378,4 +387,37 @@ export async function updateLoyaltyRule(
     throw new RewardError('No pudimos verificar la regla guardada.')
   }
   return {currency_per_point: r.currency_per_point as string, points_enabled: r.points_enabled}
+}
+
+export type RewardInboxFilter = 'pending' | 'history' | 'spam'
+export type RewardSpamEntry = {id:string;created_at:string;blocked_until:string;display_name:string|null;customer_code:string}
+export function checkRewardBlock(value:unknown){
+  if(!value||typeof value!=='object'||!('blocked_reason' in value))return
+  const messages:Record<string,string>={
+    insufficient_points:'No tenés suficientes puntos para este beneficio. No descontamos puntos.',
+    redemption_unavailable:'Este beneficio no está disponible en este momento. No descontamos puntos.',
+    pending_reward_exists:'Ya tenés un canje pendiente. Esperá a que se entregue, rechace o expire antes de pedir otro.',
+    reward_inbox_full:'La barra tiene muchas solicitudes en este momento. No descontamos puntos. Esperá unos minutos e intentá nuevamente.',
+    reward_spam_blocked:'Pausamos temporalmente tus solicitudes por demasiados intentos o canjes rechazados o expirados. No descontamos puntos. Intentá de nuevo en una hora.',
+  }
+  const reason=(value as {blocked_reason:unknown}).blocked_reason
+  if(typeof reason!=='string'||!messages[reason])throw new RewardError('No pudimos verificar el estado de tu solicitud.')
+  throw new RewardError(messages[reason],true)
+}
+export async function rejectRewardRequest(auth:AuthStore,businessId:string,voucherId:string,requestId:string){
+  const s=session(auth)
+  const {data,error}=await auth.getClient().rpc('reject_reward_request',{business_id:businessId,voucher_id:voucherCode(voucherId),request_id:voucherCode(requestId)})
+    .setHeader('Authorization',`Bearer ${s.access_token}`).abortSignal(AbortSignal.timeout(20000))
+  check(error);return readVoucher(data,businessId)
+}
+export async function readRewardRequests(auth:AuthStore,businessId:string,filter:RewardInboxFilter,before?:{id:string;created_at:string}):Promise<{vouchers:InboxVoucher[];spam:RewardSpamEntry[];has_more:boolean}>{
+  const s=session(auth)
+  const {data,error}=await auth.getClient().rpc('list_reward_requests',{business_id:businessId,filter,page_size:20,...(before?{before_time:before.created_at,before_id:before.id}:{})})
+    .setHeader('Authorization',`Bearer ${s.access_token}`).abortSignal(AbortSignal.timeout(15000))
+  check(error);const a=object(data)
+  if(a.business_id!==businessId||typeof a.has_more!=='boolean'||!Array.isArray(a.vouchers)||!Array.isArray(a.spam)||a.vouchers.length>20||a.spam.length>20||(filter==='spam'?a.vouchers.length!==0:a.spam.length!==0))throw new RewardError('No pudimos verificar la bandeja de solicitudes.')
+  const identity=(p:Record<string,unknown>)=>{if(!(p.display_name===null||typeof p.display_name==='string')||typeof p.customer_code!=='string'||!/^[A-Z0-9]{10}$/.test(p.customer_code))throw new RewardError('Identidad de solicitud inválida.')}
+  const vouchers=a.vouchers.map(value=>{const p=object(value);identity(p);const v=readVoucher(p,businessId);if((filter==='pending')!==(v.status==='available'))throw new RewardError('Estado de solicitud inválido.');return {...v,display_name:p.display_name as string|null,customer_code:p.customer_code as string}})
+  const spam=a.spam.map(value=>{const p=object(value);identity(p);if(typeof p.id!=='string'||voucherCode(p.id)!==p.id||typeof p.created_at!=='string'||!Number.isFinite(Date.parse(p.created_at))||typeof p.blocked_until!=='string'||!Number.isFinite(Date.parse(p.blocked_until)))throw new RewardError('Estado Spam inválido.');return {id:p.id,created_at:p.created_at,blocked_until:p.blocked_until,display_name:p.display_name as string|null,customer_code:p.customer_code as string}})
+  return {vouchers,spam,has_more:a.has_more}
 }

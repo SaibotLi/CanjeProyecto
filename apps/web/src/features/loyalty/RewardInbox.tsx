@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import {useAuth} from '../auth/authContext'
 import {useBusiness} from '../business/businessContext'
 import {useLoyaltyRead} from './useLoyaltyRead'
-import {readRewardInbox,rewardTypeLabels,type InboxVoucher} from './rewardData'
+import {readRewardRequests,rejectRewardRequest,rewardTypeLabels,type InboxVoucher,type RewardInboxFilter,type RewardSpamEntry} from './rewardData'
 import {formatPaid,formatPoints,readableCode} from './loyaltyData'
 import {PointsBadge} from '../../components/PointsBadge'
 import {listenForVisibleRefresh} from '../../lib/visibleRefresh'
@@ -16,25 +16,32 @@ type Props = {
   onSelect: (id: string) => void
 }
 
-export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelect}: Props) {
+export function RewardInbox(props:Props){
+  const [filter,setFilter]=useState<RewardInboxFilter>('pending')
+  return <><nav className="reward-inbox-tabs" aria-label="Bandeja de canjes">{(['pending','history','spam'] as const).map(tab=><button type="button" key={tab} className="button-secondary" aria-pressed={filter===tab} disabled={props.disabled||!!props.busyId} onClick={()=>setFilter(tab)}>{tab==='pending'?'Pendientes':tab==='history'?'Historial':'Spam'}</button>)}</nav><RewardInboxTab key={filter} {...props} filter={filter}/></>
+}
+function RewardInboxTab({disabled, revision, busyId, onQuickDeliver, onSelect,filter}:Props&{filter:RewardInboxFilter}) {
   const auth = useAuth()
   const {business} = useBusiness()
   const load = useCallback(() => {
     if (disabled) throw Error('Paused')
-    return readRewardInbox(auth.store, business.id)
-  }, [auth.store, business.id, disabled])
+    return readRewardRequests(auth.store, business.id,filter)
+  }, [auth.store, business.id, disabled,filter])
   const result = useLoyaltyRead(load, auth.revision + revision, false)
   const {busy: refreshing, refresh} = result
-  const [pages, setPages] = useState<{source: typeof result.data; rows: InboxVoucher[]; hasMore: boolean} | null>(null)
+  const [pages, setPages] = useState<{source: typeof result.data; rows: InboxVoucher[]; spam:RewardSpamEntry[]; hasMore: boolean} | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
+  const [rejectId,setRejectId]=useState<string|null>(null)
+  const [actionMessage,setActionMessage]=useState('')
+  const rejectIntent=useRef<{voucher:string;request:string}|null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const pageInFlight = useRef(false)
 
   const extra = pages?.source === result.data ? pages : null
   const rows = [...(result.data?.vouchers ?? []), ...(extra?.rows ?? [])]
   const more = extra?.hasMore ?? result.data?.has_more
-  const autoPaused = inboxAutoRefreshPaused(!!extra, busy, rows.some(v => v.id === confirmId))
+  const autoPaused = inboxAutoRefreshPaused(!!extra, busy, rows.some(v => v.id === confirmId || v.id===rejectId))
   useEffect(() => {
     if (disabled || refreshing || autoPaused) return
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -55,17 +62,29 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
     }
   }, [disabled, refreshing, autoPaused, refresh])
 
+  async function reject(v:InboxVoucher){
+    if(pageInFlight.current)return
+    pageInFlight.current=true;setBusy(true);setActionMessage('')
+    if(rejectIntent.current?.voucher!==v.id)rejectIntent.current={voucher:v.id,request:crypto.randomUUID()}
+    try{const result=await rejectRewardRequest(auth.store,business.id,v.id,rejectIntent.current.request);setActionMessage(result.status==='rejected'||result.status==='expired'?'Solicitud cerrada. Los puntos fueron reintegrados una sola vez.':'El premio ya fue entregado. No se reintegraron puntos.');rejectIntent.current=null;setRejectId(null);await refresh()}
+    catch(cause){setActionMessage(cause instanceof Error?cause.message:'No pudimos confirmar el rechazo. Reintentá el mismo intento.')}
+    finally{pageInFlight.current=false;setBusy(false)}
+  }
+  const spam:RewardSpamEntry[]=[...(result.data?.spam??[]),...(extra?.spam??[])]
   async function next() {
-    if (disabled || refreshing || pageInFlight.current || !rows.length) return
+    if (disabled || refreshing || pageInFlight.current) return
+    const cursor=filter==='spam'?spam[spam.length-1]:rows[rows.length-1]
+    if(!cursor)return
     pageInFlight.current = true
     setBusy(true)
     setError(false)
     const source = result.data
     try {
-      const page = await readRewardInbox(auth.store, business.id, rows[rows.length - 1])
+      const page = await readRewardRequests(auth.store, business.id,filter, cursor)
       setPages({
         source,
         rows: [...(extra?.rows ?? []), ...page.vouchers].filter((v, i, a) => a.findIndex(x => x.id === v.id) === i),
+        spam:[...(extra?.spam??[]),...page.spam].filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i),
         hasMore: page.has_more,
       })
     } catch {
@@ -85,20 +104,23 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
           </svg>
         </span>
         <div>
-          <h3 id="reward-inbox-title">Bandeja de premios pendientes</h3>
-          <p className="muted">Cuando un cliente canjea un premio aparece automáticamente acá. Entregalo en un toque.</p>
+          <h3 id="reward-inbox-title">{filter==='spam'?'Solicitudes bloqueadas por Spam':filter==='history'?'Historial de canjes':'Bandeja de premios pendientes'}</h3>
+          <p className="muted">{filter==='pending'?'Cuando un cliente canjea un premio aparece automáticamente acá. Entregalo o rechazalo tras revisar el comprobante.':filter==='history'?'Entregas y solicitudes cerradas; los rechazos y expiraciones conservan su reintegro auditable.':'Intentos bloqueados temporalmente por exceso de solicitudes.'}</p>
         </div>
       </div>
 
+      {actionMessage&&<p role="status">{actionMessage}</p>}
+      {filter==='spam'&&<><p>Los bloqueos duran una hora. Estos intentos no descuentan puntos.</p>{spam.length===0&&result.data&&<p>No hay solicitudes Spam.</p>}<ul>{spam.map(v=><li key={v.id}><strong>{v.display_name||'Cliente sin nombre'}</strong><p>{readableCode(v.customer_code)} · Bloqueado hasta {new Date(v.blocked_until).toLocaleString('es-AR',{timeZone:business.timezone})}</p></li>)}</ul>{result.data?.has_more&&<p>Hay más bloqueos. Usá «Ver más» para consultarlos.</p>}</>}
+      {filter==='pending'&&<p className="muted">Un canje pendiente por cliente · máximo 35 en cola. Los nuevos tickets expiran en 60 minutos y reintegran sus puntos.</p>}
       {disabled ? (
         <p className="reward-inbox-empty">Terminá o recuperá la validación actual para consultar otros comprobantes.</p>
       ) : (
         <>
           {result.error && <p role="status">No pudimos actualizar la bandeja. Podés escanear el QR del cliente o pegar su código.</p>}
           {result.busy && !result.data && <p role="status">Consultando comprobantes…</p>}
-          {result.data && !rows.length && (
+          {filter!=='spam' && result.data && !rows.length && (
             <div className="reward-inbox-empty">
-              <strong>No hay premios pendientes</strong>
+              <strong>{filter==='history'?'No hay canjes en el historial':'No hay premios pendientes'}</strong>
               <p>Los canjes de tus clientes aparecen acá automáticamente cuando usan sus puntos.</p>
             </div>
           )}
@@ -131,6 +153,8 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
                       </small>
                     </div>
                     <div className="reward-inbox-actions">
+                      {filter!=='pending'?<p>{v.status==='used'?'Entregado':v.status==='expired'?'Expirado · puntos reintegrados':'Rechazado · puntos reintegrados'}</p>:<>
+                      {rejectId===v.id?<><p>¿Rechazar y reintegrar los puntos?</p><button type="button" className="button-secondary" disabled={busy||!!busyId} onClick={()=>void reject(v)}>Confirmar rechazo</button><button type="button" className="button-secondary" disabled={busy} onClick={()=>setRejectId(null)}>Volver</button></>:<button type="button" className="button-secondary" disabled={disabled||busy||!!busyId} onClick={()=>{setConfirmId(null);setRejectId(v.id)}}>Rechazar</button>}
                       {isDiscount ? (
                         <button
                           type="button"
@@ -172,6 +196,7 @@ export function RewardInbox({disabled, revision, busyId, onQuickDeliver, onSelec
                           {delivering ? 'Entregando…' : 'Entregar ✓'}
                         </button>
                       )}
+                      </>}
                     </div>
                   </li>
                 )

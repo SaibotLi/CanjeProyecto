@@ -95,12 +95,12 @@ function RewardsWorkspace() {
       if (!current()) return
       setIssued(voucher)
       setConfirmOffer(null)
-      setMessage('¡Listo! Mostrá tu ticket abajo o avisá en barra.')
+      setMessage(voucher.status==='available'?'¡Listo! Mostrá tu ticket abajo o avisá en barra. Retirá el premio antes del vencimiento indicado en el ticket.':voucher.status==='used'?'Este ticket ya fue entregado.':'Este canje fue cerrado y sus puntos reintegrados. No lo presentes en barra.')
       try {
         window.sessionStorage.removeItem(key)
         setPending(null)
       } catch {
-        setMessage('¡Listo! Tu ticket ya está en Mis comprobantes.')
+        setMessage(voucher.status==='available'?'¡Listo! Tu ticket ya está en Mis comprobantes.':'El ticket está cerrado y sus puntos fueron reintegrados.')
       }
       notifyAchievements()
       await account.refresh()
@@ -131,7 +131,16 @@ function RewardsWorkspace() {
   const loadedVouchers = account.data?.vouchers ?? []
   const vouchers = issued && !loadedVouchers.some(v => v.id === issued.id) ? [issued, ...loadedVouchers] : loadedVouchers
   const availableVouchers = vouchers.filter(v => v.status === 'available')
-  const usedVouchers = vouchers.filter(v => v.status === 'used')
+  const historyVouchers = vouchers.filter(v => v.status !== 'available')
+  const {busy: accountBusy, refresh: refreshAccount} = account
+  const hasExpiringPending=availableVouchers.some(v=>v.expires_at)
+  // Poll only while a new, expiring ticket is pending. A local timer never
+  // grants points or declares expiry; only the server receipt can do that.
+  useEffect(()=>{
+    if(busy||accountBusy||!hasExpiringPending)return
+    const timer=setTimeout(()=>{if(document.visibilityState==='visible')void refreshAccount()},15000)
+    return()=>clearTimeout(timer)
+  },[busy,accountBusy,refreshAccount,hasExpiringPending])
   const affordableCount = offers.filter(offer => canAffordReward(offer, balance)).length
 
   return (
@@ -180,6 +189,7 @@ function RewardsWorkspace() {
       )}
 
       {message && <p role="status" className="rewards-status-message">{message}</p>}
+      {availableVouchers.length>0&&<p role="status">Ya tenés un canje pendiente. Retirá el premio o esperá a que se cierre antes de solicitar otro. <button type="button" className="button-secondary" disabled={busy||account.busy} onClick={()=>void account.refresh()}>Actualizar estado y saldo</button></p>}
 
       {offers.length > 0 && (
         <div className="rewards-filter-bar" role="group" aria-label="Filtrar premios">
@@ -204,7 +214,7 @@ function RewardsWorkspace() {
               key={offer.id}
               offer={offer}
               balance={balance}
-              disabled={busy || !!pending || account.busy || account.error}
+              disabled={busy || !!pending || account.busy || account.error || availableVouchers.length>0}
               onSelect={() => setConfirmOffer(offer)}
             />
           ))}
@@ -256,7 +266,7 @@ function RewardsWorkspace() {
           {availableVouchers.map(v => <VoucherCard key={v.id} voucher={v} />)}
           {account.data && !availableVouchers.length && <p className="muted">No tenés tickets pendientes de entrega.</p>}
         </div>
-        {!!usedVouchers.length && <details className="reward-ticket-history"><summary>Tickets entregados ({usedVouchers.length})</summary><div className="reward-voucher-list">{usedVouchers.map(v => <VoucherCard key={v.id} voucher={v} />)}</div></details>}
+        {!!historyVouchers.length && <details className="reward-ticket-history"><summary>Historial de tickets ({historyVouchers.length})</summary><div className="reward-voucher-list">{historyVouchers.map(v => <VoucherCard key={v.id} voucher={v} />)}</div></details>}
       </section>
 
       <Link className="button-secondary" to={businessPath(business.slug, 'points')}>
@@ -317,13 +327,14 @@ function VoucherCard({voucher: v}: {voucher: Voucher}) {
   return (
     <article className={`reward-voucher reward-voucher-promo ${v.status === 'used' ? 'reward-voucher-used' : ''}`}>
       <span className={`reward-type-pill reward-type-${v.reward_type}`}>{rewardTypeLabels[v.reward_type]}</span>
-      <span className="eyebrow">{v.status === 'available' ? 'DISPONIBLE · 1 SOLO USO' : 'ENTREGADO ✓'}</span>
+      <span className="eyebrow">{v.status === 'available' ? 'PENDIENTE · 1 SOLO USO' : v.status==='used'?'ENTREGADO ✓':v.status==='expired'?'EXPIRADO · PUNTOS REINTEGRADOS':'RECHAZADO · PUNTOS REINTEGRADOS'}</span>
       <h3>
         {v.reward_type === 'discount' && v.discount_amount ? `${formatPaid(v.discount_amount)} OFF · ` : ''}
         {v.reward_title}
       </h3>
       <PointsBadge>{formatPoints(v.points_cost)} PTS</PointsBadge>
       {v.status === 'available' && <VoucherQr id={v.id} />}
+      {v.status==='available'&&v.expires_at&&<p className="muted">Retirá el premio antes de {new Date(v.expires_at).toLocaleString('es-AR')}. Si expira, recuperás tus puntos automáticamente al actualizar.</p>}
       <code className="reward-voucher-code">{v.id}</code>
       {v.status === 'available' && (
         <button
