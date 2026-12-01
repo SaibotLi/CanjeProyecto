@@ -250,7 +250,8 @@ export default {
     "copyRight": 6.909,
     "copyY": 51.327
   },
-  "monthly_top_1": { "width": 1100, "height": 565, "avatarX": 24.23, "avatarY": 52.5, "avatarSize": 18.92, "copyX": 43, "copyRight": 12, "copyY": 53 },
-  "monthly_top_2": { "width": 1100, "height": 565, "avatarX": 24.23, "avatarY": 52.5, "avatarSize": 18.92, "copyX": 43, "copyRight": 12, "copyY": 53 },
-  "monthly_top_3": { "width": 1100, "height": 565, "avatarX": 24.23, "avatarY": 52.5, "avatarSize": 18.92, "copyX": 43, "copyRight": 12, "copyY": 53 }
+  "monthly_top_1": { "width": 1100, "height": 507, "avatarX": 24.01, "avatarY": 56.22, "avatarSize": 19.17, "copyX": 43, "copyRight": 10, "copyY": 57 },
+  "monthly_top_2": { "width": 1100, "height": 507, "avatarX": 24.01, "avatarY": 56.22, "avatarSize": 19.17, "copyX": 43, "copyRight": 10, "copyY": 57 },
+  "monthly_top_3": { "width": 1100, "height": 507, "avatarX": 24.01, "avatarY": 56.22, "avatarSize": 19.17, "copyX": 43, "copyRight": 10, "copyY": 57 }
 } as const
+
