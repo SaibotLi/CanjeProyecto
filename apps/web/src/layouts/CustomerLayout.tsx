@@ -21,7 +21,7 @@ export function CustomerLayout(){
   useEffect(()=>{document.title=business?`${business.name} · Carta`:platformBrand.name},[business?.name,business])
   return <div className={isMenu?'app-shell menu-app':isWork?'app-shell work-shell':'app-shell'}>
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
-    <header className="site-header"><div className="header-inner"><BusinessBrand/>{business&&<span className="location-label">{[p?.city,p?.region].filter(Boolean).join(' · ')}</span>}<ProfilePopover editable={isMenu}/></div></header>
+    <header className="site-header"><div className="header-inner"><BusinessBrand/>{business&&<span className="location-label">{[p?.city,p?.region].filter(Boolean).join(' · ')}</span>}<ProfilePopover/></div></header>
     {!isWork&&<Navigation/>}
     <main id="main-content" className={isMenu?'main-container menu-main':'main-container'}>{isWork&&<ManagementNavigation slug={business.slug} loyaltyEnabled={business.loyaltyEnabled} role={currentOperator.role}/>}<Outlet/></main>
     <footer className="site-footer business-footer">

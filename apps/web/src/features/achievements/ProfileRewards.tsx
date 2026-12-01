@@ -23,7 +23,7 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
 }
 
 const QuickProfileEditor=lazy(async()=>({default:(await import('./QuickProfileEditor')).QuickProfileEditor}))
-export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
+export function ProfilePopover({editable=true}:{editable?:boolean}={}) {
   const dialog = useRef<HTMLDialogElement>(null), auth=useAuth(),[open,setOpen]=useState(false)
   const business=useBusinessOptional()?.business
   const close=()=>{dialog.current?.close();setOpen(false)}

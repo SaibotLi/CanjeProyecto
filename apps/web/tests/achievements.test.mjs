@@ -294,11 +294,14 @@ test('Framed and default cards place balance before identity text, including zer
  }
 })
 
-test('Quick profile editor is loaded only from the menu card and keeps ordinary cards non-editable',()=>{
+test('Quick profile editor is enabled across customer and admin header cards while keeping ordinary cards non-editable',()=>{
  const layout=readFileSync(new URL('../src/layouts/CustomerLayout.tsx',import.meta.url),'utf8')
+ const adminLayout=readFileSync(new URL('../src/layouts/AdminLayout.tsx',import.meta.url),'utf8')
  const popup=readFileSync(new URL('../src/features/achievements/ProfileRewards.tsx',import.meta.url),'utf8')
  const editor=readFileSync(new URL('../src/features/achievements/QuickProfileEditor.tsx',import.meta.url),'utf8')
- assert.match(layout,/ProfilePopover editable=\{isMenu\}/)
+ assert.match(layout,/<ProfilePopover\/>/)
+ assert.match(adminLayout,/<ProfilePopover\/>/)
+ assert.match(popup,/ProfilePopover\(\{editable=true\}/)
  assert.match(popup,/open&&\(editable&&auth.session/)
  assert.match(editor,/import\('\.\.\/auth\/AvatarEditor'\)/)
  assert.match(editor,/Ir a mi perfil y ver logros/)
