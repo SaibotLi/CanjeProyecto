@@ -1,3 +1,4 @@
+import {CommercialPlansRedirect} from './CommercialPlansRedirect'
 import { createBrowserRouter } from 'react-router-dom'
 import { CustomerLayout } from '../layouts/CustomerLayout'
 import { MenuPage } from '../pages/MenuPage'
@@ -20,6 +21,7 @@ const loadProfile = async () => {
 }
 
 export const router = createBrowserRouter([
+  {path:'/planes',element:<CommercialPlansRedirect/>},
   {
     element: <CustomerLayout />,
     errorElement: <RouteErrorPage />,

@@ -14,7 +14,7 @@ type NullableEquipmentArgs = {
 
 export type AppDatabase = Omit<Database, 'public'> & {
   public: Omit<Database['public'], 'Functions'> & {
-    Functions: Omit<Functions, 'equip_achievement'> & {
+    Functions: Omit<Functions, 'equip_achievement' | 'submit_purchase_request' | 'get_purchase_settings' | 'save_purchase_settings' | 'list_purchase_requests' | 'decide_purchase_request'> & {
       get_purchase_settings: { Args: { business_id: string }; Returns: import('../../../../supabase/types/database.types').Json }
       save_purchase_settings: { Args: { business_id: string; enabled: boolean; require_table: boolean; item_ids: string[] }; Returns: import('../../../../supabase/types/database.types').Json }
       submit_purchase_request: { Args: { business_id: string; request_id: string; customer_name: string; table_number: number | null; items: import('../../../../supabase/types/database.types').Json }; Returns: import('../../../../supabase/types/database.types').Json }

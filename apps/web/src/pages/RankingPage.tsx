@@ -227,7 +227,7 @@ function RankingBoard() {
           'Hay lugar en el podio: confirmá tu primer canje.'}</p>
       </section>
       {!!snap?.entries.length && <section className="ranking-podium-board" aria-labelledby="ranking-podium-title">
-        <img className="ranking-crown" src="/ranking/crown.webp" width={184} height={146} alt="" aria-hidden="true" />
+        <img className="ranking-crown" src="/ranking/crown.webp" width={184} height={146} alt="" aria-hidden="true" onError={e=>{e.currentTarget.hidden=true}} />
         <header className="ranking-podium-heading">
           <span className="eyebrow">LOS MEJORES DEL PERIODO</span>
           <h2 id="ranking-podium-title">Podio de campeones</h2>
@@ -375,8 +375,9 @@ function useRankingAvatars(client: AppClient, businessId: string, period: Rankin
   }
 }
 function RankingMedal({rank}: {rank: number}) {
-  return rank <= 3 && rank >= 1
-    ? <img className={`ranking-medal ranking-medal-${rank}`} src={`/ranking/medal-${rank}.webp`} width={108} height={rank === 2 ? 132 : 130} alt={`Puesto ${rank}`} />
+  const [failed,setFailed]=useState<number|null>(null)
+  return rank <= 3 && rank >= 1 && failed!==rank
+    ? <img className={`ranking-medal ranking-medal-${rank}`} src={`/ranking/medal-${rank}.webp`} width={108} height={rank === 2 ? 132 : 130} alt={`Puesto ${rank}`} onError={()=>setFailed(rank)} />
     : <span>#{rank}</span>
 }
 

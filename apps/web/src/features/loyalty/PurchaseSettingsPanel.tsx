@@ -3,14 +3,14 @@ import {useAuth} from '../auth/authContext'
 import {useBusiness} from '../business/businessContext'
 import {readAdminCatalog,type AdminItem} from '../admin/adminData'
 import {useLoyaltyRead} from './useLoyaltyRead'
-type Settings={enabled:boolean;require_table:boolean;item_ids:string[]}
+import {parsePurchaseSettings,type PurchaseSettings as Settings} from './purchaseRequestData'
 export function PurchaseSettingsPanel({disabled}:{disabled:boolean}){
  const auth=useAuth(),{business}=useBusiness()
  const load=useCallback(async()=>{
  const client=auth.store.getClient()
  const [settings,catalog]=await Promise.all([client.rpc('get_purchase_settings',{business_id:business.id}),readAdminCatalog(client,business.id)])
  if(settings.error||!settings.data)throw Error('No settings')
- return {settings:settings.data as unknown as Settings,items:catalog.items}
+ return {settings:parsePurchaseSettings(settings.data),items:catalog.items}
  },[auth.store,business.id])
  const result=useLoyaltyRead(load,auth.revision)
  return <section className="admin-card"><h2>Pedidos desde la carta</h2>{result.error?<p role="alert">No se pudo cargar la configuración de pedidos.</p>:result.data?<SettingsForm key={business.id} initial={result.data.settings} items={result.data.items} disabled={disabled}/>:<p>Cargando configuración…</p>}</section>

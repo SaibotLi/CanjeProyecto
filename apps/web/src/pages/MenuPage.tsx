@@ -1,4 +1,4 @@
-import {PurchaseBuilder,StaffShortcut} from '../features/loyalty/PurchaseRequests'
+
 import { Fragment, lazy, Suspense, useState } from 'react'
 import { usePublicMenu } from '../features/menu/usePublicMenu'
 import type { MenuCategory } from '../features/menu/types'
@@ -18,6 +18,8 @@ import {canEditCardPalette} from '../features/business/cardPaletteData'
 
 import {isGoogleMapsUrl} from '../features/business/googleMapsUrl'
 
+const PurchaseBuilder = lazy(async()=>({default:(await import('../features/loyalty/PurchaseRequests')).PurchaseBuilder}))
+const StaffShortcut = lazy(async()=>({default:(await import('../features/loyalty/PurchaseRequests')).StaffShortcut}))
 const noCategories: MenuCategory[] = []
 const CardPaletteEditor = lazy(async () => ({default: (await import('../features/business/CardPaletteEditor')).CardPaletteEditor}))
 
@@ -39,7 +41,7 @@ export function MenuPage() {
     {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
-    {pointsEnabled&&menu&&<><StaffShortcut/><PurchaseBuilder key={business.id} items={menu.items} divisor={menu.previewCurrencyPerPoint}/></>}
+    {pointsEnabled&&menu&&<Suspense fallback={null}><StaffShortcut/><PurchaseBuilder key={business.id} items={menu.items} divisor={menu.previewCurrencyPerPoint}/></Suspense>}
     <MenuLoadState status={state.status} onRetry={retry} />
     {state.status === 'success' && <CategoryNavigation categories={categories} activeSlug={activeSlug} onSelect={selectCategory} navRef={navRef} />}
     {categories.map((category, index) => <Fragment key={category.id}>

@@ -153,7 +153,7 @@ export function AdminRewardsPanel() {
       <form className="admin-form" onSubmit={e => void submitRule(e)}>
         <fieldset disabled={!ruleLoaded || ruleBusy || !business.isActive}>
           <legend>Regla de conversión (Anti-inflación)</legend>
-          <label htmlFor="loyalty-divisor">Pesos ARS por cada 1 punto</label>
+          <label htmlFor="loyalty-divisor">Importe en {business.currency} por cada 1 punto</label>
           <input
             id="loyalty-divisor"
             inputMode="decimal"
@@ -161,7 +161,7 @@ export function AdminRewardsPanel() {
             value={divisor}
             onChange={e => setDivisor(e.target.value)}
           />
-          <small className="muted">Recomendado: $100 ARS = 1 punto (un consumo de $10.000 suma 100 PTS).</small>
+          <small className="muted">Ejemplo: 100 {business.currency} por punto equivale a 100 PTS por cada 10.000 {business.currency}.</small>
           <label className="admin-check">
             <input
               type="checkbox"
@@ -209,7 +209,7 @@ export function AdminRewardsPanel() {
               <input
                 id="reward-desc"
                 maxLength={300}
-                placeholder="Ej.: Pagás la mitad en barra."
+                placeholder="Ej.: Pagás la mitad en el comercio."
                 value={draft.description}
                 onChange={e => setDraft(d => d ? {...d, description: e.target.value} : d)}
               />
@@ -233,7 +233,7 @@ export function AdminRewardsPanel() {
               />
               {draft.reward_type === 'discount' && (
                 <>
-                  <label htmlFor="reward-discount">Descuento máximo en ARS</label>
+                  <label htmlFor="reward-discount">Descuento máximo en {business.currency}</label>
                   <input
                     id="reward-discount"
                     inputMode="decimal"

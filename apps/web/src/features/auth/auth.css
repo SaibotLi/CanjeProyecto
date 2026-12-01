@@ -32,3 +32,8 @@
 .profile-business-actions a { width: 100%; text-align: center; white-space: normal; }
 .profile-panel .auth-logout button { max-width: 100%; white-space: normal; }
 @media (max-width: 380px) { .profile-business-actions { grid-template-columns: 1fr; } }
+
+@media(max-width:360px){
+ .app-shell:has(.auth-panel) .brand-copy > small {letter-spacing:.08em;line-height:1.35;overflow-wrap:anywhere}
+ .app-shell:has(.auth-panel) .main-container {padding-top:1.25rem}
+}

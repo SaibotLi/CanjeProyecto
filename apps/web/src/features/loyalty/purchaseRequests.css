@@ -26,3 +26,10 @@
 .purchase-close {display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-text);font-size:1.5rem;line-height:1;cursor:pointer}
 .purchase-close:hover {background:var(--color-surface-elevated)}
 .purchase-close:focus-visible {outline:2px solid var(--color-primary);outline-offset:2px}
+
+.purchase-field {display:grid;gap:.35rem;font-weight:600;font-size:.85rem;min-width:0}
+.purchase-field input {width:100%;min-width:0;min-height:44px;padding:.65rem .8rem;border:1px solid color-mix(in srgb,var(--color-text) 45%,var(--color-border));border-radius:8px;background:var(--color-bg);color:var(--color-text);font:inherit;font-size:1rem}
+.purchase-field input::placeholder {color:var(--color-text-muted);opacity:1}
+.purchase-product {display:grid;gap:.15rem;min-width:0;overflow-wrap:anywhere}
+.purchase-product strong {font-weight:600}
+.purchase-product small {white-space:nowrap;color:var(--color-text-muted)}

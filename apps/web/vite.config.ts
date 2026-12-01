@@ -50,7 +50,8 @@ export default defineConfig({
           // These chunks are lazy routes or their feature-only dependencies.
           // A first QR scan must not install the admin/camera/reward UI. Offline
           // access to an unvisited private route fails explicitly at RouteErrorPage.
-          'assets/{AdminLayout,AdminPage,AdminCatalogPage,BusinessSettingsPage,AchievementSettingsPanel,BusinessSharePage,BusinessMetricsPage,PlatformPage,MfaPage,AccountInformationPage,PointsPage,RewardsPage,RankingPage,ProfilePage,OperatorPage,CardPaletteEditor,admin,loyalty,rewards,useLoyaltyRead,useAdminCatalog,rankingData,rewardData,browser,index}-*.{js,css}',
+          'assets/{plus-jakarta-sans,playfair-display,space-grotesk}-*.woff2',
+          'assets/{PurchaseRequests,AdminLayout,AdminPage,AdminCatalogPage,BusinessSettingsPage,AchievementSettingsPanel,BusinessSharePage,BusinessMetricsPage,PlatformPage,MfaPage,AccountInformationPage,PointsPage,RewardsPage,RankingPage,ProfilePage,OperatorPage,CardPaletteEditor,admin,loyalty,rewards,useLoyaltyRead,useAdminCatalog,rankingData,rewardData,browser,index}-*.{js,css}',
         ],
         navigateFallback: 'app.html',
         // /auth/* are SPA pages, not Auth API responses. API/private responses
@@ -69,6 +70,7 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
+      output: { manualChunks(id) { if (/node_modules[\\/](?:react|react-dom|scheduler)[\\/]/.test(id)) return 'react-vendor' } },
       input: {
         index: resolve(process.cwd(), 'index.html'),
         app: resolve(process.cwd(), 'app.html'),

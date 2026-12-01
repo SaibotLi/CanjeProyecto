@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useRef,useState} from 'react'
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Link,useNavigate} from 'react-router-dom'
 import {useAuth} from '../auth/authContext'
 import {useAuthority} from '../authority/authorityContext'
@@ -11,12 +11,12 @@ import {safeCents} from './quickBarModel'
 import type {MenuItem} from '../menu/types'
 import {PointsBadge} from '../../components/PointsBadge'
 import {nextReward,rewardProgress} from './purchaseRequestModel'
+import {parsePurchaseInbox,parsePurchaseSettings,parsePurchaseRow} from './purchaseRequestData'
 import './purchaseRequests.css'
 
-type Row={id:string;customer_id:string;display_name?:string;customer_name?:string;table_number?:number;status:'pending'|'approved'|'rejected'|'expired'|'spam';total:number;points:number;items:{item_id:string;name:string;quantity:number;price:number}[]}
-type Inbox={rows:Row[];pending:number;rewards:number}
-const labels={pending:'Pendiente de aceptación en barra',approved:'Aprobada',rejected:'Rechazada',expired:'Vencida',spam:'Bloqueada temporalmente'}
-const money=(n:number)=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(n)
+const labels={pending:'Pendiente de aceptación',approved:'Aprobada',rejected:'Rechazada',expired:'Vencida',spam:'Bloqueada temporalmente'}
+
+function usePurchaseMoney(currency:string){return useMemo(()=>new Intl.NumberFormat('es-AR',{style:'currency',currency}).format,[currency])}
 export function RewardProgress({offers,balance,estimate=0n}:{offers:RewardOffer[];balance:bigint;estimate?:bigint}){
  const next=nextReward(offers,balance)
  if(!next)return null
@@ -35,7 +35,7 @@ function useOrders(staff:boolean){
  const load=useCallback(async()=>{
  const {data,error}=await auth.store.getClient().rpc('list_purchase_requests',{business_id:business.id,staff})
  if(error)throw error
- return data as unknown as Inbox
+ return parsePurchaseInbox(data)
  },[auth.store,business.id,staff])
  const state=useLoyaltyRead(load,auth.revision)
  const {refresh}=state
@@ -48,17 +48,16 @@ export function StaffShortcut(){
 }
 function StaffCount(){
  const {business}=useBusiness(),orders=useOrders(true)
- return <Link className="purchase-panel purchase-shortcut" to={businessPath(business.slug,'operar')+'#purchase-inbox'}><strong>Bandeja de barra</strong><span>{orders.data?orders.data.pending+orders.data.rewards:'…'} solicitudes y canjes pendientes →</span></Link>
+ return <Link className="purchase-panel purchase-shortcut" to={businessPath(business.slug,'operar')+'#purchase-inbox'}><strong>Bandeja de pedidos y canjes</strong><span>{orders.data?orders.data.pending+orders.data.rewards:'…'} solicitudes y canjes pendientes →</span></Link>
 }
 export function PurchaseBuilder({items,divisor}:{items:MenuItem[];divisor:number}){
  const authority=useAuthority(),auth=useAuth(),{business}=useBusiness()
  if(auth.initializing||(auth.session&&(authority.status!=='ready'||authority.checking||authority.data?.operatorTenant?.id===business.id)))return null
  return <ConfiguredBuilder items={items} divisor={divisor}/>
 }
-type PurchaseSettings={enabled:boolean;require_table:boolean;item_ids:string[]}
 function ConfiguredBuilder({items,divisor}:{items:MenuItem[];divisor:number}){
  const auth=useAuth(),{business}=useBusiness()
- const load=useCallback(async()=>{const {data,error}=await auth.store.getClient().rpc('get_purchase_settings',{business_id:business.id});if(error)throw error;return data as unknown as PurchaseSettings},[auth.store,business.id])
+ const load=useCallback(async()=>{const {data,error}=await auth.store.getClient().rpc('get_purchase_settings',{business_id:business.id});if(error)throw error;return parsePurchaseSettings(data)},[auth.store,business.id])
  const settings=useLoyaltyRead(load)
  if(!settings.data?.enabled)return null
  return <CustomerPurchaseBuilder items={items.filter(i=>settings.data!.item_ids.includes(i.id))} divisor={divisor} requireTable={settings.data.require_table}/>
@@ -66,12 +65,13 @@ function ConfiguredBuilder({items,divisor}:{items:MenuItem[];divisor:number}){
 function CustomerPurchaseBuilder({items,divisor,requireTable}:{items:MenuItem[];divisor:number;requireTable:boolean}){
  const [name,setName]=useState(''),[table,setTable]=useState('')
  const auth=useAuth(),{business}=useBusiness(),navigate=useNavigate()
+ const money=usePurchaseMoney(business.currency)
  const key='cards-order-'+business.id
  const [cart,setCart]=useState<Record<string,number>>(()=>{try{return JSON.parse(sessionStorage.getItem(key)??'{}')}catch{return {}}})
  const [open,setOpen]=useState(()=>Object.keys(cart).length>0)
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false)
  const request=useRef<string|null>(null)
- const available=items.filter(i=>i.isAvailable&&i.price>0).sort((a,b)=>a.name.localeCompare(b.name,'es-AR'))
+ const available=useMemo(()=>items.filter(i=>i.isAvailable&&i.price>0).sort((a,b)=>a.name.localeCompare(b.name,'es-AR')),[items])
  const selected=available.filter(i=>(cart[i.id]??0)>0)
  const total=selected.reduce((sum,i)=>sum+safeCents(String(i.price))*BigInt(cart[i.id]),0n)
  const rate=safeCents(String(divisor)),points=rate>0n?total/rate:0n
@@ -84,23 +84,25 @@ function CustomerPurchaseBuilder({items,divisor,requireTable}:{items:MenuItem[];
  request.current??=crypto.randomUUID()
  const {data,error}=await auth.store.getClient().rpc('submit_purchase_request',{business_id:business.id,request_id:request.current,customer_name:name.trim(),table_number:requireTable?Number(table):null,items:selected.map(i=>({item_id:i.id,quantity:cart[i.id]}))})
  if(error)throw error
- const row=data as unknown as Row
+ const row=parsePurchaseRow(data)
  setMessage(labels[row.status]);setCart({});sessionStorage.removeItem(key);request.current=null
  }catch{setMessage('No pudimos confirmar el envío. Reintentá la misma solicitud.')}finally{setBusy(false)}
  }
- return <section className="purchase-panel"><div className="purchase-builder-heading"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<button type="button" className="purchase-close" aria-label="Cerrar armador de pedidos" onClick={()=>setOpen(false)}>×</button>}</div>{open&&<><label>Nombre para el pedido<input required maxLength={80} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>{requireTable&&<label>Número de mesa<input required inputMode="numeric" maxLength={4} value={table} disabled={busy} onChange={e=>setTable(e.target.value)}/></label>}<div className="purchase-items">{available.map(i=><div key={i.id} className={'purchase-line'+((cart[i.id]??0)>0?' purchase-line-selected':'')}><span>{i.name} · {money(i.price)}</span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}<button className="button-primary purchase-send" disabled={busy||!selected.length||name.trim().length<2||(requireTable&&!/^[1-9][0-9]{0,3}$/.test(table))} onClick={()=>void send()}>{busy?'Enviando…':'Enviar solicitud'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
+ return <section className="purchase-panel"><div className="purchase-builder-heading"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<button type="button" className="purchase-close" aria-label="Cerrar armador de pedidos" onClick={()=>setOpen(false)}>×</button>}</div>{open&&<><label className="purchase-field">Nombre para el pedido<input placeholder="Ej. Lucía" autoComplete="name" required maxLength={80} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>{requireTable&&<label className="purchase-field">Número de mesa<input placeholder="Ej. 4" required inputMode="numeric" maxLength={4} value={table} disabled={busy} onChange={e=>setTable(e.target.value)}/></label>}<div className="purchase-items">{available.map(i=><div key={i.id} className={'purchase-line'+((cart[i.id]??0)>0?' purchase-line-selected':'')}><span className="purchase-product"><strong>{i.name}</strong><small>{money(i.price)}</small></span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}<button className="button-primary purchase-send" disabled={busy||!selected.length||name.trim().length<2||(requireTable&&!/^[1-9][0-9]{0,3}$/.test(table))} onClick={()=>void send()}>{busy?'Enviando…':'Enviar solicitud'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
 }
 const shortLabels={pending:'Pendiente',approved:'Aprobada',rejected:'Rechazada',expired:'Vencida',spam:'Spam'}
 function OwnOrders(){
- const orders=useOrders(false)
+ const {business}=useBusiness(),orders=useOrders(false)
+ const money=usePurchaseMoney(business.currency)
  const latest=orders.data?.rows[0]
  return latest?<div className="purchase-last-order"><span>Última solicitud</span><span className={'purchase-state purchase-state-'+latest.status}>{shortLabels[latest.status]}</span><strong>{money(latest.total)}</strong></div>:null
 }
 export function PurchaseInbox({disabled,onApproved}:{disabled:boolean;onApproved:()=>void}){
  const auth=useAuth(),{business}=useBusiness(),orders=useOrders(true)
+ const money=usePurchaseMoney(business.currency)
  const [busy,setBusy]=useState(false),[error,setError]=useState(false),[spam,setSpam]=useState(false)
  async function decide(id:string,accept:boolean){if(disabled||busy)return;setBusy(true);setError(false);try{const {error}=await auth.store.getClient().rpc('decide_purchase_request',{business_id:business.id,order_id:id,accept});if(error)throw error;await orders.refresh();onApproved()}catch{setError(true)}finally{setBusy(false)}}
- return <section id="purchase-inbox" className="purchase-panel"><h2>Solicitudes de compra</h2><button type="button" className="button-secondary" onClick={()=>setSpam(v=>!v)}>{spam?'Ver pendientes':'Ver spam'}</button>{error&&<p role="alert">No se pudo confirmar. Actualizá y reintentá.</p>}{orders.error&&<p role="alert">No se pudo cargar la bandeja.</p>}{orders.data?.rows.filter(r=>r.status===(spam?'spam':'pending')).map(r=><article key={r.id} className="purchase-panel"><strong>{r.customer_name??r.display_name??'Cliente'}{r.table_number&& ' · Mesa '+r.table_number}</strong><p>{r.items.map(i=>i.quantity+' × '+i.name).join(' · ')}</p><p>{money(r.total)} · {r.points} PTS</p>{!spam&&<><button className="button-primary" disabled={disabled||busy||r.customer_id===auth.session?.user.id} onClick={()=>void decide(r.id,true)}>Aceptar pago y acreditar</button><button className="button-secondary" disabled={disabled||busy} onClick={()=>void decide(r.id,false)}>Rechazar</button></>}</article>)}</section>
+ return <section id="purchase-inbox" className="purchase-panel"><h2>Solicitudes de compra</h2><button type="button" className="button-secondary" onClick={()=>setSpam(v=>!v)}>{spam?'Ver pendientes':'Ver spam'}</button>{error&&<p role="alert">No se pudo confirmar. Actualizá y reintentá.</p>}{orders.error&&<p role="alert">No se pudo cargar la bandeja.</p>}{!orders.busy&&!orders.error&&orders.data&&!orders.data.rows.some(r=>r.status===(spam?'spam':'pending'))&&<p className="muted">{spam?'No hay solicitudes marcadas como spam.':'No hay solicitudes pendientes.'}</p>}{orders.data?.rows.filter(r=>r.status===(spam?'spam':'pending')).map(r=><article key={r.id} className="purchase-panel"><strong>{r.customer_name??r.display_name??'Cliente'}{r.table_number&& ' · Mesa '+r.table_number}</strong><p>{r.items.map(i=>i.quantity+' × '+i.name).join(' · ')}</p><p>{money(r.total)} · {r.points} PTS</p>{!spam&&<><button className="button-primary" disabled={disabled||busy||r.customer_id===auth.session?.user.id} onClick={()=>void decide(r.id,true)}>Aceptar pago y acreditar</button><button className="button-secondary" disabled={disabled||busy} onClick={()=>void decide(r.id,false)}>Rechazar</button></>}</article>)}</section>
 }
 
 

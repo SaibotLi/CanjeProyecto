@@ -149,3 +149,23 @@ test('Reward progress includes estimated order points without changing the targe
  assert.deepEqual(rewardProgress(150n,30n),{missing:120n,percent:20})
  assert.deepEqual(rewardProgress(150n,-10n,0n),{missing:160n,percent:0})
 })
+
+import {parsePurchaseInbox,parsePurchaseSettings,parsePurchaseRow} from '../src/features/loyalty/purchaseRequestData.ts'
+test('Purchase response contracts reject invalid or missing data',()=>{
+ assert.deepEqual(parsePurchaseSettings({enabled:true,require_table:false,item_ids:['a']}),{enabled:true,require_table:false,item_ids:['a']})
+ assert.throws(()=>parsePurchaseSettings({enabled:'true',require_table:false,item_ids:[]}))
+ assert.deepEqual(parsePurchaseInbox({rows:[],pending:0,rewards:0}),{rows:[],pending:0,rewards:0})
+ assert.throws(()=>parsePurchaseInbox({rows:[],pending:-1,rewards:0}))
+ assert.throws(()=>parsePurchaseRow({id:'a',status:'bad'}))
+})
+
+import React from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {RewardProgress} from '../src/features/loyalty/PurchaseRequests.tsx'
+test('Reward progress displays projected points and accessible progress',()=>{
+ const offers=[{enabled:true,points_cost:'150',title:'Agua'}]
+ const html=renderToStaticMarkup(React.createElement(RewardProgress,{offers,balance:0n,estimate:60n}))
+ assert.match(html,/90 PTS/)
+ assert.match(html,/value="40"/)
+ assert.match(html,/estimado/)
+})

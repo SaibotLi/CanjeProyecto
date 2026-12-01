@@ -233,7 +233,7 @@ export function RewardValidation({disabled = false, onUsed}: {disabled?: boolean
         >
           {isDiscount && (
             <>
-              <label htmlFor="reward-total">Total del ticket antes del descuento · ARS</label>
+              <label htmlFor="reward-total">Total del ticket antes del descuento · {business.currency}</label>
               <input
                 id="reward-total"
                 value={total}
@@ -257,7 +257,7 @@ export function RewardValidation({disabled = false, onUsed}: {disabled?: boolean
             <input
               id="reward-ticket"
               value={reference}
-              placeholder="Ej.: Barra 1"
+              placeholder="Ej.: Caja 1"
               maxLength={120}
               disabled={disabled || busy || !!pending}
               onChange={e => setReference(e.target.value)}

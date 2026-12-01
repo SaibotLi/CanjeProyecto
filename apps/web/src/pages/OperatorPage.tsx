@@ -142,7 +142,7 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
     <div className="loyalty-workspace operator-workspace">
       <PageHeading
         eyebrow={`OPERACIONES · ${business?.name ?? context.business.name}`}
-        title={context.business.loyaltyEnabled ? 'Operar en barra' : 'Historial operativo'}
+        title={context.business.loyaltyEnabled ? 'Operaciones del comercio' : 'Historial operativo'}
         description={
           context.business.loyaltyEnabled
             ? 'Acreditá consumos, entregá premios y consultá los movimientos confirmados.'
@@ -156,7 +156,7 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
       </nav>
       <div id="operator-credit" className="operator-section-anchor"/>
 
-      {!allowed && (
+      {!allowed && !authority.checking && !context.checking && (
         <div role="alert" className="loyalty-notice">
           No pudimos verificar permisos actuales. Conservamos el formulario; las operaciones están pausadas.{' '}
           <button type="button" className="button-secondary" onClick={() => { void authority.store.reload() }}>
@@ -328,7 +328,7 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
 
           <div className="credit-mode-actions">
             <div className="credit-mode-card">
-              <strong>Opción rápida · Barra llena</strong>
+              <strong>Opción rápida · Atención ágil</strong>
               <p className="muted">Mostrás un QR de un solo uso (90 s) y el cliente lo escanea con su celu.</p>
               <button
                 className="button-primary"

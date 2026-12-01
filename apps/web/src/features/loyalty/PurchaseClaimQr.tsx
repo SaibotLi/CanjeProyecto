@@ -136,7 +136,7 @@ export function PurchaseClaimQr({token, onUpdate, onClose, onClaimed}: Props) {
   return (
     <section className="purchase-qr-panel" aria-live="polite">
       <div className="purchase-qr-top">
-        <span className="eyebrow">MODO BARRA RÁPIDA · UN SOLO USO</span>
+        <span className="eyebrow">MODO ATENCIÓN RÁPIDA · UN SOLO USO</span>
         {remainingLocally && <strong className="purchase-qr-timer" aria-hidden="true">{mm}:{ss}</strong>}
       </div>
       <h3>{remainingLocally ? 'Mostrale este QR al cliente' : token.status === 'pending' ? 'Confirmando el estado del QR' : token.status === 'expired' ? 'El QR llegó a su vencimiento' : 'QR cerrado'}</h3>

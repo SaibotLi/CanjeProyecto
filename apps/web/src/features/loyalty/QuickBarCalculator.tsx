@@ -1,3 +1,4 @@
+import {useBusinessOptional} from '../business/businessContext'
 import {useMemo, useState} from 'react'
 import {usePublicMenu} from '../menu/usePublicMenu'
 import {formatMenuPrice} from '../menu/presentation'
@@ -11,6 +12,7 @@ type Props = {
 }
 
 export function QuickBarCalculator({businessSlug, amount, disabled, onAmountChange}: Props) {
+  const currency=useBusinessOptional()?.business.currency
   const {state} = usePublicMenu(businessSlug)
   const [mode, setMode] = useState<'add' | 'sub'>('add')
   const [showAllItems, setShowAllItems] = useState(false)
@@ -102,7 +104,7 @@ export function QuickBarCalculator({businessSlug, amount, disabled, onAmountChan
                     {item.name}
                   </span>
                   <span className="quick-chip-meta">
-                    <span>{formatMenuPrice(item.price)}</span>
+                    <span>{formatMenuPrice(item.price,currency)}</span>
                     {qty > 0 && <strong className="quick-chip-count">×{qty}</strong>}
                   </span>
                 </button>

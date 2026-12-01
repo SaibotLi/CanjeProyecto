@@ -92,7 +92,7 @@ export function BusinessSharePage(){
         {business.loyaltyEnabled&&(
           <article className="share-kit-card">
             <h3>Guía rápida para barra (Staff)</h3>
-            <p className="muted">Pegala detrás de la barra para que cualquier bartender sume y entregue premios sin dudas.</p>
+            <p className="muted">Pegala en el área de atención para que el personal sume y entregue premios sin dudas.</p>
             {staffPoster
               ? <><img className="share-poster-preview" src={staffPoster} alt={`Guía rápida de barra para ${business.name}`} /><a className="button-primary" href={staffPoster} download={`${business.slug}-guia-barra.png`}>Descargar guía de barra</a></>
               : <p role="status">Generando guía de barra…</p>}

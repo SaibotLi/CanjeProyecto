@@ -140,3 +140,7 @@
   .achievement-card-top .achievement-state { margin-left:auto; }
 }
 .achievement-claim-button { display:inline-flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.5rem; }
+
+.achievement-equip-actions legend, .profile-panel fieldset legend, .achievement-equipment legend {padding-inline:.5rem;background:var(--color-bg);max-width:100%;overflow-wrap:anywhere}
+
+.achievement-equipment-picker > legend {padding-inline:.5rem;background:var(--color-bg);max-width:100%;overflow-wrap:anywhere}
