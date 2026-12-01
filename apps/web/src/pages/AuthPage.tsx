@@ -5,6 +5,8 @@ import { authMessage, readProfile, requestRecovery, resendSignupConfirmation, si
 import { mfaLoginDestination, normalLoginDestination, rememberSignupDestination } from '../features/auth/authNavigation'
 import { needsMfa } from '../features/auth/sessionStore'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
+import {Turnstile} from '../features/auth/components/Turnstile'
+import {turnstileSiteKey} from '../lib/env'
 import {platformBrand} from '../config/platform'
 
 type Mode = 'login' | 'register' | 'forgot'
@@ -21,27 +23,29 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [resending, setResending] = useState(false)
   const [resendMessage, setResendMessage] = useState('')
   const [resendError, setResendError] = useState(false)
+  const [captchaToken,setCaptchaToken]=useState('')
+  const [captchaAttempt,setCaptchaAttempt]=useState(0)
   const busy = useRef(false)
   const title = mode === 'login' ? 'Ingresá a tu cuenta' : mode === 'register' ? 'Creá tu cuenta' : 'Recuperá tu cuenta'
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy.current || auth.logoutError || auth.signingOut) return
+    if (busy.current || auth.logoutError || auth.signingOut || (turnstileSiteKey && !captchaToken)) return
     if (mode === 'register' && password !== confirmation) { setError('Las contraseñas no coinciden.'); return }
     busy.current = true; setStatus('submitting'); setError(''); setNeedsConfirmation(false); setResendMessage('')
     try {
       const client = auth.store.getClient()
       if (mode === 'register') {
         rememberSignupDestination(location.state?.returnTo)
-        const result = await signUp(client, email, password)
+        const result = await signUp(client, email, password, undefined, captchaToken||undefined)
         if (result.error) throw result.error
         setPassword(''); setConfirmation(''); setStatus('success')
         if (result.data.session) navigate('/profile', { replace: true })
       } else if (mode === 'forgot') {
-        const result = await requestRecovery(client, email)
+        const result = await requestRecovery(client, email, undefined, captchaToken||undefined)
         if (result.error) throw result.error
         setStatus('success')
       } else {
-        const result = await client.auth.signInWithPassword({ email: email.trim(), password })
+        const result = await client.auth.signInWithPassword({ email: email.trim(), password, ...(captchaToken ? {options:{captchaToken}} : {}) })
         if (result.error) throw result.error
         setPassword('')
         const userId = result.data.user.id
@@ -58,18 +62,18 @@ export function AuthPage({ mode }: { mode: Mode }) {
     } catch (failure) {
       setError(authMessage(failure)); setStatus('idle')
       setNeedsConfirmation(mode === 'login' && !!failure && typeof failure === 'object' && 'code' in failure && failure.code === 'email_not_confirmed')
-    } finally { busy.current = false }
+    } finally { busy.current = false; setCaptchaToken(''); setCaptchaAttempt(v=>v+1) }
   }
   async function resendConfirmation() {
-    if (!email.trim() || busy.current || auth.signingOut || auth.logoutError || auth.session) return
+    if (!email.trim() || busy.current || auth.signingOut || auth.logoutError || auth.session || (turnstileSiteKey&&!captchaToken)) return
     busy.current = true; setResending(true); setResendMessage(''); setResendError(false)
     try {
-      const result = await resendSignupConfirmation(auth.store.getClient(), email)
+      const result = await resendSignupConfirmation(auth.store.getClient(), email, undefined, captchaToken||undefined)
       if (result.error) throw result.error
       setResendMessage('Si corresponde, recibirás un nuevo enlace. Revisá también el correo no deseado.')
     } catch (failure) {
       setResendError(true); setResendMessage(authMessage(failure))
-    } finally { busy.current = false; setResending(false) }
+    } finally { busy.current = false; setResending(false); setCaptchaToken(''); setCaptchaAttempt(v=>v+1) }
   }
   if (auth.initializing) return <AuthStatus message="Preparando tu sesión…" />
   return <section className="auth-panel" aria-labelledby="auth-title">
@@ -82,11 +86,13 @@ export function AuthPage({ mode }: { mode: Mode }) {
       : <form className="auth-form" onSubmit={submit} aria-busy={status === 'submitting'}>
         <label htmlFor={`email-${mode}`}>Email</label><input id={`email-${mode}`} type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required value={email} onChange={e => setEmail(e.target.value)} maxLength={254} />
         {mode !== 'forgot' && <><label htmlFor={`password-${mode}`}>Contraseña</label><input id={`password-${mode}`} type="password" name="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} required minLength={mode === 'register' ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} />{mode === 'register' && <><small className="muted">Al menos 8 caracteres. Podés usar tu gestor de contraseñas.</small><label htmlFor="password-confirmation">Repetí la contraseña</label><input id="password-confirmation" type="password" name="password-confirmation" autoComplete="new-password" required minLength={8} value={confirmation} onChange={e => setConfirmation(e.target.value)} /></>}</>}
+        {turnstileSiteKey&&<Turnstile key={mode+captchaAttempt} siteKey={turnstileSiteKey} onToken={setCaptchaToken}/>}
         {error && <AuthStatus error message={error} />}
-        <button className="button-primary" type="submit" disabled={status === 'submitting' || auth.logoutError || auth.signingOut}>{status === 'submitting' ? 'Un momento…' : mode === 'login' ? 'Ingresar' : mode === 'register' ? 'Crear cuenta' : 'Enviar enlace'}</button>
+        <button className="button-primary" type="submit" disabled={status === 'submitting' || auth.logoutError || auth.signingOut || (!!turnstileSiteKey&&!captchaToken)}>{status === 'submitting' ? 'Un momento…' : mode === 'login' ? 'Ingresar' : mode === 'register' ? 'Crear cuenta' : 'Enviar enlace'}</button>
       </form>}
     {!auth.session && !auth.unavailable && (needsConfirmation || (mode === 'register' && status === 'success')) && <>
-      <button type="button" className="button-secondary" disabled={resending || status === 'submitting' || !email.trim()} onClick={() => { void resendConfirmation() }}>{resending ? 'Enviando…' : 'Reenviar correo de confirmación'}</button>
+      {turnstileSiteKey&&status==='success'&&<Turnstile key={'resend'+captchaAttempt} siteKey={turnstileSiteKey} onToken={setCaptchaToken}/>}
+      <button type="button" className="button-secondary" disabled={resending || status === 'submitting' || !email.trim() || (!!turnstileSiteKey&&!captchaToken)} onClick={() => { void resendConfirmation() }}>{resending ? 'Enviando…' : 'Reenviar correo de confirmación'}</button>
       {resendMessage && <AuthStatus error={resendError} message={resendMessage} />}
     </>}
     <div className="auth-links">{mode === 'login' ? <><Link to="/auth/forgot-password">Olvidé mi contraseña</Link><Link to="/register" state={location.state}>Crear una cuenta</Link></> : <Link to="/login" state={location.state}>Ya tengo cuenta · Ingresar</Link>}<Link to="/">Ver comercios</Link></div>

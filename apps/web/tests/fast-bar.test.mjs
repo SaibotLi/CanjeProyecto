@@ -169,3 +169,24 @@ test('Reward progress displays projected points and accessible progress',()=>{
  assert.match(html,/value="40"/)
  assert.match(html,/estimado/)
 })
+
+test('Purchase errors preserve unknown intent and rotate only explicit idempotency conflicts',async()=>{
+ const {purchaseError}=await import('../src/features/loyalty/purchaseRequestData.ts')
+ assert.equal(purchaseError({message:'pending_order_exists'}).message,'Ya tenés una solicitud pendiente. Esperá a que sea confirmada o venza.')
+ assert.equal(purchaseError({message:'business_inbox_full'}).message,'Alta demanda en este momento, pedí directo en barra/caja.')
+ assert.equal(purchaseError({message:'idempotency_conflict'}).resetRequest,true)
+ assert.equal(purchaseError(new Error('network')).resetRequest,false)
+})
+test('Purchase audit fields are optional and validated; idle customers stop polling',async()=>{
+ const {purchasePollDelay,shouldPollPurchases,parsePurchaseRow}=await import('../src/features/loyalty/purchaseRequestData.ts')
+ const row={id:'p',customer_id:'c',status:'approved',total:100,points:1,items:[],decided_by:'o',decided_by_name:'Staff',has_prior_confirmed_purchases:false}
+ assert.equal(parsePurchaseRow(row).decided_by_name,'Staff')
+ assert.equal(parsePurchaseRow(row).decided_by,'o')
+ assert.equal(parsePurchaseRow(row).has_prior_confirmed_purchases,false)
+ assert.throws(()=>parsePurchaseRow({...row,decided_by_name:42}))
+ assert.throws(()=>parsePurchaseRow({...row,has_prior_confirmed_purchases:'false'}))
+ assert.deepEqual([0,1,2,3,4].map(purchasePollDelay),[15000,30000,60000,120000,120000])
+ assert.equal(shouldPollPurchases(false,{rows:[row],pending:0,rewards:0}),false)
+ assert.equal(shouldPollPurchases(false,{rows:[{...row,status:'pending'}],pending:1,rewards:0}),true)
+ assert.equal(shouldPollPurchases(true,null),true)
+})

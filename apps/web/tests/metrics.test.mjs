@@ -65,3 +65,10 @@ test('SVG dashboard renders actual data and accessible labels without invalid ch
   assert.match(html,/Conversión del QR de compra/)
   assert.doesNotMatch(html,/NaN|Infinity|undefined/)
 })
+
+test('Purchase audit validates decisions and nonblocking server signals',async()=>{
+ const {readPurchaseAudit}=await import('../src/features/metrics/metricsData.ts')
+ const data={decisions:[{id:'p',decided_by_name:'Operador',status:'approved',decided_at:'2026-12-01T00:00:00Z'}],alerts:[{id:'a',operator_name:'Operador',kind:'concentration',points:100}]}
+ assert.deepEqual(readPurchaseAudit(data),data)
+ assert.throws(()=>readPurchaseAudit({...data,alerts:[{...data.alerts[0],points:-1}]}))
+})

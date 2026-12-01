@@ -38,10 +38,10 @@ test('rejects secret/legacy keys without echoing the value', () => {
   }
 })
 
-test('example has only empty public Supabase variables', async () => {
+test('example has only empty public configuration variables', async () => {
   const example = await readFile(new URL('../.env.example', import.meta.url), 'utf8')
   const lines = example.split(/\r?\n/).filter(line => line && !line.startsWith('#'))
-  assert.deepEqual(lines, ['VITE_SUPABASE_URL=', 'VITE_SUPABASE_PUBLISHABLE_KEY='])
+  assert.deepEqual(lines, ['VITE_SUPABASE_URL=', 'VITE_SUPABASE_PUBLISHABLE_KEY=', 'VITE_TURNSTILE_SITE_KEY='])
 })
 
 test('real Vite config resolves envDir to apps/web, not workspace root', async () => {

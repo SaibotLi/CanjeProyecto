@@ -22,3 +22,14 @@ test('Resending signup confirmation uses the same exact callback and never user 
   await resendSignupConfirmation(client, ' example@example.test ', 'https://cards.example.test')
   assert.deepEqual(args, { type: 'signup', email: 'example@example.test', options: { emailRedirectTo: 'https://cards.example.test/auth/callback' } })
 })
+
+test('Configured authentication CAPTCHA token is forwarded to the existing Auth APIs',async()=>{
+ const {signUp,requestRecovery,resendSignupConfirmation}=await import('../src/features/auth/authData.ts')
+ const calls=[]
+ const client={auth:{signUp:async v=>calls.push(v),resetPasswordForEmail:async(email,options)=>calls.push({email,options}),resend:async v=>calls.push(v)}}
+ await signUp(client,'person@example.test','password','https://cards.example.test','captcha-test')
+ await requestRecovery(client,'person@example.test','https://cards.example.test','captcha-test')
+ await resendSignupConfirmation(client,'person@example.test','https://cards.example.test','captcha-test')
+ assert.equal(calls.length,3)
+ for(const c of calls)assert.equal(c.options.captchaToken,'captcha-test')
+})

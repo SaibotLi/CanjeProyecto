@@ -30,6 +30,7 @@ export async function updateDisplayName(client: AppClient, userId: string, value
 }
 export function authMessage(error: unknown): string {
   const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined
+  if (code === 'captcha_failed') return 'No pudimos verificar el CAPTCHA. Volvé a intentarlo.'
   if (code === 'invalid_credentials') return 'El email o la contraseña no son correctos.'
   if (code === 'email_not_confirmed') return 'Confirmá tu email antes de ingresar. Revisá el correo de confirmación.'
   if (code === 'otp_expired') return 'El enlace es inválido, venció o ya fue utilizado. Solicitá uno nuevo.'
@@ -43,15 +44,15 @@ export function authMessage(error: unknown): string {
 export function authRedirect(path: '/auth/callback' | '/auth/recovery', origin = window.location.origin): string {
   return new URL(path, origin).href
 }
-export function signUp(client: AppClient, email: string, password: string, origin?: string) {
+export function signUp(client: AppClient, email: string, password: string, origin?: string, captchaToken?: string) {
   // No user_metadata. Identity and profile are separate; DB creates the minimal row.
-  return client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: authRedirect('/auth/callback', origin) } })
+  return client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: authRedirect('/auth/callback', origin), ...(captchaToken ? {captchaToken} : {}) } })
 }
-export function resendSignupConfirmation(client: AppClient, email: string, origin?: string) {
-  return client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: authRedirect('/auth/callback', origin) } })
+export function resendSignupConfirmation(client: AppClient, email: string, origin?: string, captchaToken?: string) {
+  return client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: authRedirect('/auth/callback', origin), ...(captchaToken ? {captchaToken} : {}) } })
 }
-export function requestRecovery(client: AppClient, email: string, origin?: string) {
-  return client.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect('/auth/recovery', origin) })
+export function requestRecovery(client: AppClient, email: string, origin?: string, captchaToken?: string) {
+  return client.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect('/auth/recovery', origin), ...(captchaToken ? {captchaToken} : {}) })
 }
 export async function verifyTotp(client: AppClient, factorId: string, code: string) {
   if (!/^\d{6}$/.test(code)) throw new Error('Ingresá los 6 números del código.')

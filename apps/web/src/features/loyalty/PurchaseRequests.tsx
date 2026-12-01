@@ -11,7 +11,7 @@ import {safeCents} from './quickBarModel'
 import type {MenuItem} from '../menu/types'
 import {PointsBadge} from '../../components/PointsBadge'
 import {nextReward,rewardProgress} from './purchaseRequestModel'
-import {parsePurchaseInbox,parsePurchaseSettings,parsePurchaseRow} from './purchaseRequestData'
+import {parsePurchaseInbox,parsePurchaseSettings,parsePurchaseRow,purchaseError,purchasePollDelay,shouldPollPurchases} from './purchaseRequestData'
 import './purchaseRequests.css'
 
 const labels={pending:'Pendiente de aceptación',approved:'Aprobada',rejected:'Rechazada',expired:'Vencida',spam:'Bloqueada temporalmente'}
@@ -39,7 +39,21 @@ function useOrders(staff:boolean){
  },[auth.store,business.id,staff])
  const state=useLoyaltyRead(load,auth.revision)
  const {refresh}=state
- useEffect(()=>{const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh()},15000);return()=>clearInterval(timer)},[refresh])
+ const signature=JSON.stringify(state.data)
+ const polling=useRef({signature:"",round:0})
+  useEffect(()=>{
+  if(state.busy||!shouldPollPurchases(staff,state.data))return
+  const previous=polling.current
+  const round=previous.signature===signature?previous.round+1:0
+  polling.current={signature,round}
+  const timer=setTimeout(()=>{if(document.visibilityState==='visible')void refresh()},purchasePollDelay(round))
+  return()=>clearTimeout(timer)
+ },[refresh,signature,state.busy,state.data,state.error,staff])
+ useEffect(()=>{
+  const listener=()=>{polling.current={signature:'',round:0};void refresh()}
+  window.addEventListener('cards-purchase-submitted',listener)
+  return()=>window.removeEventListener('cards-purchase-submitted',listener)
+ },[refresh])
  return state
 }
 export function StaffShortcut(){
@@ -85,8 +99,8 @@ function CustomerPurchaseBuilder({items,divisor,requireTable}:{items:MenuItem[];
  const {data,error}=await auth.store.getClient().rpc('submit_purchase_request',{business_id:business.id,request_id:request.current,customer_name:name.trim(),table_number:requireTable?Number(table):null,items:selected.map(i=>({item_id:i.id,quantity:cart[i.id]}))})
  if(error)throw error
  const row=parsePurchaseRow(data)
- setMessage(labels[row.status]);setCart({});sessionStorage.removeItem(key);request.current=null
- }catch{setMessage('No pudimos confirmar el envío. Reintentá la misma solicitud.')}finally{setBusy(false)}
+ setMessage(labels[row.status]);setCart({});sessionStorage.removeItem(key);request.current=null;window.dispatchEvent(new Event('cards-purchase-submitted'))
+ }catch(error){const failure=purchaseError(error);if(failure.resetRequest)request.current=crypto.randomUUID();setMessage(failure.message);window.dispatchEvent(new Event('cards-purchase-submitted'))}finally{setBusy(false)}
  }
  return <section className="purchase-panel"><div className="purchase-builder-heading"><button className="button-primary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Armar mi pedido y sumar puntos</button>{open&&<button type="button" className="purchase-close" aria-label="Cerrar armador de pedidos" onClick={()=>setOpen(false)}>×</button>}</div>{open&&<><label className="purchase-field">Nombre para el pedido<input placeholder="Ej. Lucía" autoComplete="name" required maxLength={80} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>{requireTable&&<label className="purchase-field">Número de mesa<input placeholder="Ej. 4" required inputMode="numeric" maxLength={4} value={table} disabled={busy} onChange={e=>setTable(e.target.value)}/></label>}<div className="purchase-items">{available.map(i=><div key={i.id} className={'purchase-line'+((cart[i.id]??0)>0?' purchase-line-selected':'')}><span className="purchase-product"><strong>{i.name}</strong><small>{money(i.price)}</small></span><button type="button" disabled={busy||!(cart[i.id]>0)} onClick={()=>change(i.id,-1)} aria-label={'Quitar '+i.name}>−</button><span>{cart[i.id]??0}</span><button type="button" disabled={busy} onClick={()=>change(i.id,1)} aria-label={'Agregar '+i.name}>+</button></div>)}</div><p>Total estimado: {money(Number(total)/100)} <PointsBadge>+{formatPoints(String(points))} PTS</PointsBadge></p>{auth.session&&<OwnRewardProgress estimate={points}/>}<button className="button-primary purchase-send" disabled={busy||!selected.length||name.trim().length<2||(requireTable&&!/^[1-9][0-9]{0,3}$/.test(table))} onClick={()=>void send()}>{busy?'Enviando…':'Enviar solicitud'}</button></>}{message&&<p role="status">{message}</p>}{auth.session&&<OwnOrders key={auth.session.user.id}/>}</section>
 }
@@ -100,9 +114,10 @@ function OwnOrders(){
 export function PurchaseInbox({disabled,onApproved}:{disabled:boolean;onApproved:()=>void}){
  const auth=useAuth(),{business}=useBusiness(),orders=useOrders(true)
  const money=usePurchaseMoney(business.currency)
- const [busy,setBusy]=useState(false),[error,setError]=useState(false),[spam,setSpam]=useState(false)
+ const [busy,setBusy]=useState(false),[error,setError]=useState(false),[filter,setFilter]=useState<"pending"|"spam"|"history">("pending")
  async function decide(id:string,accept:boolean){if(disabled||busy)return;setBusy(true);setError(false);try{const {error}=await auth.store.getClient().rpc('decide_purchase_request',{business_id:business.id,order_id:id,accept});if(error)throw error;await orders.refresh();onApproved()}catch{setError(true)}finally{setBusy(false)}}
- return <section id="purchase-inbox" className="purchase-panel"><h2>Solicitudes de compra</h2><button type="button" className="button-secondary" onClick={()=>setSpam(v=>!v)}>{spam?'Ver pendientes':'Ver spam'}</button>{error&&<p role="alert">No se pudo confirmar. Actualizá y reintentá.</p>}{orders.error&&<p role="alert">No se pudo cargar la bandeja.</p>}{!orders.busy&&!orders.error&&orders.data&&!orders.data.rows.some(r=>r.status===(spam?'spam':'pending'))&&<p className="muted">{spam?'No hay solicitudes marcadas como spam.':'No hay solicitudes pendientes.'}</p>}{orders.data?.rows.filter(r=>r.status===(spam?'spam':'pending')).map(r=><article key={r.id} className="purchase-panel"><strong>{r.customer_name??r.display_name??'Cliente'}{r.table_number&& ' · Mesa '+r.table_number}</strong><p>{r.items.map(i=>i.quantity+' × '+i.name).join(' · ')}</p><p>{money(r.total)} · {r.points} PTS</p>{!spam&&<><button className="button-primary" disabled={disabled||busy||r.customer_id===auth.session?.user.id} onClick={()=>void decide(r.id,true)}>Aceptar pago y acreditar</button><button className="button-secondary" disabled={disabled||busy} onClick={()=>void decide(r.id,false)}>Rechazar</button></>}</article>)}</section>
+ const rows=orders.data?.rows.filter(r=>filter==='history'?r.status==='approved'||r.status==='rejected':r.status===filter)
+ return <section id="purchase-inbox" className="purchase-panel"><h2>Solicitudes de compra</h2><div className="purchase-builder-heading">{(["pending","history","spam"] as const).map(value=><button key={value} type="button" className="button-secondary" aria-pressed={filter===value} onClick={()=>setFilter(value)}>{value==="pending"?"Pendientes":value==="history"?"Historial":"Spam"}</button>)}</div>{error&&<p role="alert">No se pudo confirmar. Actualizá y reintentá.</p>}{orders.error&&<p role="alert">No se pudo cargar la bandeja.</p>}{!orders.busy&&!orders.error&&orders.data&&!rows?.length&&<p className="muted">{filter==='spam'?'No hay solicitudes marcadas como spam.':filter==='history'?'No hay decisiones registradas.':'No hay solicitudes pendientes.'}</p>}{rows?.map(r=><article key={r.id} className="purchase-panel"><strong>{r.customer_name??r.display_name??'Cliente'}{r.table_number&& ' · Mesa '+r.table_number}</strong><p>{r.items.map(i=>i.quantity+' × '+i.name).join(' · ')}</p><p>{money(r.total)} · {r.points} PTS</p>{r.has_prior_confirmed_purchases===false&&<small className="purchase-state">Cuenta nueva</small>}{filter==='history'&&<p>{shortLabels[r.status]} · {r.decided_by_name??'Operador no identificado'}</p>}{filter==='pending'&&<><button className="button-primary" disabled={disabled||busy||r.customer_id===auth.session?.user.id} onClick={()=>void decide(r.id,true)}>Aceptar pago y acreditar</button><button className="button-secondary" disabled={disabled||busy} onClick={()=>void decide(r.id,false)}>Rechazar</button></>}</article>)}</section>
 }
 
 

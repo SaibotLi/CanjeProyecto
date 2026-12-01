@@ -14,9 +14,10 @@ export type HeatCell = {day: number; hour: number; credits: number}
 export type RewardMetric = {name: string; requested: number; delivered: number}
 export type OperatorMetric = {name: string; credits: number; deliveries: number}
 export type QrMetrics = {generated: number; claimed: number; cancelled: number; expired: number}
+export type PurchaseAudit = {decisions:{id:string;decided_by_name:string;status:"approved"|"rejected";decided_at:string}[]; alerts:{id:string;operator_name:string;kind:"concentration"|"shift_volume";points:number}[]}
 export type LoyaltyMetrics = {
   kpis: ExecutiveMetrics; previous: PeriodTotals; recurrence: number[]; daily: DailyMetric[];
-  weekdays: number[]; heatmap: HeatCell[]; rewards: RewardMetric[]; operators: OperatorMetric[]; qr: QrMetrics
+  weekdays: number[]; heatmap: HeatCell[]; rewards: RewardMetric[]; operators: OperatorMetric[]; qr: QrMetrics; purchase_audit?: PurchaseAudit
 }
 export type BusinessMetrics = {
   business_id: string; loyalty_enabled: boolean; period_days: MetricPeriod; currency: string;
@@ -53,6 +54,10 @@ function periodTotals(value: unknown): PeriodTotals {
   const totals = {revenue: amount(r.revenue), ticket: amount(r.ticket), credits: count(r.credits), clients: count(r.clients), repeat_clients: count(r.repeat_clients)}
   if (totals.repeat_clients > totals.clients || totals.clients > totals.credits) throw invalid()
   return totals
+}
+export function readPurchaseAudit(value:unknown):PurchaseAudit{
+ const r=record(value)
+ return {decisions:array(r.decisions,item=>{const v=record(item);const status=v.status;if(status!=='approved'&&status!=='rejected')throw invalid();const decided_at=string(v.decided_at);if(!Number.isFinite(Date.parse(decided_at)))throw invalid();return {id:string(v.id),decided_by_name:string(v.decided_by_name),status,decided_at}},100),alerts:array(r.alerts,item=>{const v=record(item);const kind=v.kind;if(kind!=='concentration'&&kind!=='shift_volume')throw invalid();return {id:string(v.id),operator_name:string(v.operator_name),kind,points:count(v.points)}},100)}
 }
 export function isMetricPeriod(value: unknown): value is MetricPeriod { return metricPeriods.includes(value as MetricPeriod) }
 export function readMetricsResponse(value: unknown, businessId: string, days: MetricPeriod): BusinessMetrics {
@@ -92,7 +97,7 @@ export function readMetricsResponse(value: unknown, businessId: string, days: Me
   const q = record(l.qr)
   const qr = {generated: count(q.generated), claimed: count(q.claimed), cancelled: count(q.cancelled), expired: count(q.expired)}
   if (qr.claimed + qr.cancelled + qr.expired > qr.generated) throw invalid()
-  return {...base, loyalty: {kpis, previous, recurrence, daily, weekdays, heatmap, rewards, operators, qr}}
+  return {...base, loyalty: {kpis, previous, recurrence, daily, weekdays, heatmap, rewards, operators, qr, ...(l.purchase_audit==null?{}:{purchase_audit:readPurchaseAudit(l.purchase_audit)})}}
 }
 
 export async function loadBusinessMetrics(client: AppClient, businessId: string, days: MetricPeriod, signal = AbortSignal.timeout(15000)) {
