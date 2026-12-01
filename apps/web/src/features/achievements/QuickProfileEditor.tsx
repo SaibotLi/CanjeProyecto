@@ -10,6 +10,7 @@ import {achievements,frameName,type AchievementId} from './achievementModel'
 import {equipAchievement} from './achievementData'
 import {notifyAchievements,useAchievements} from './useAchievements'
 import {ProfileFrameCard} from './ProfileFrameCard'
+import {MonthlyPodiumPreview} from './MonthlyPodiumPreview'
 const AvatarEditor=lazy(async()=>({default:(await import('../auth/AvatarEditor')).AvatarEditor}))
 
 export function QuickProfileEditor({onClose}:{onClose:()=>void}){
@@ -33,6 +34,7 @@ export function QuickProfileEditor({onClose}:{onClose:()=>void}){
  {mode==='name'&&<form className="auth-form" onSubmit={saveName}><label htmlFor="quick-profile-name">Nombre o apodo</label><input id="quick-profile-name" autoFocus autoComplete="nickname" maxLength={displayNameMaxLength} value={name} onChange={e=>setName(e.target.value)}/><button className="button-primary" disabled={busy} type="submit">Guardar nombre</button><button type="button" className="button-secondary" onClick={()=>setMode(null)}>Cancelar</button></form>}
  {mode==='photo'&&<Suspense fallback={<p role="status">Cargando editor de foto…</p>}><AvatarEditor/><button type="button" className="button-secondary" onClick={()=>setMode(null)}>Listo</button></Suspense>}
  {business?.loyaltyEnabled&&(state.loading?<p role="status">Cargando marcos y títulos…</p>:state.error?<button type="button" className="button-secondary" onClick={state.reload}>Reintentar personalización</button>:data&&<fieldset className="quick-profile-equipment" disabled={busy}><legend>Tu estilo</legend><label>Marco<select value={data.frame??''} onChange={e=>void equip('frame',(e.target.value||null) as AchievementId|null)}><option value="">Marco clásico</option>{data.frame_unlocked?.map(id=><option key={id} value={id}>{frameName(id)}</option>)}</select></label><label>Título<select value={data.title??''} onChange={e=>void equip('title',(e.target.value||null) as AchievementId|null)}><option value="">Sin título</option>{achievements.filter(a=>data.unlocked.includes(a.id)).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label></fieldset>)}
+ <MonthlyPodiumPreview adminPreview={data?.admin_preview === true} avatar={<AvatarImage {...avatar}/>} name={visibleName} business={business?.name} balance={data?.balance}/>
  {message&&<p role="alert">{message}</p>}
  <Link className="button-primary" to={business?businessPath(business.slug,'profile'):'/profile'} onClick={onClose}>Ir a mi perfil y ver logros</Link>
  </div>

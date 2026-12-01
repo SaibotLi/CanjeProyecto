@@ -8,6 +8,7 @@ import {achievements, bonusOf, conditionText, goalOf, progressOf, progressUnit, 
 import {useAchievements, notifyAchievements} from './useAchievements'
 import {claimAchievementBonus, equipAchievement} from './achievementData'
 import {ProfileFrameCard} from './ProfileFrameCard'
+import {MonthlyPodiumPreview} from './MonthlyPodiumPreview'
 import './achievements.css'
 
 export function ProfileIdentity({compact = false}: {compact?: boolean}) {
@@ -38,7 +39,7 @@ export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
 }
 
 export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equipment' | 'catalog'}) {
-  const auth = useAuth(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
+  const auth = useAuth(), avatar = useAvatar(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [status, setStatus] = useState(''), inFlight = useRef(false)
   const [filter, setFilter] = useState<'all' | 'claimable' | 'completed'>('all')
   if (!business) return <p className="muted">Abrí el perfil desde la carta de un comercio para ver sus logros.</p>
@@ -160,7 +161,7 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
         {catalog.length === 0 && <p className="achievement-filter-empty muted">{filter === 'claimable' ? 'No tenés bonos pendientes de reclamo.' : 'Todavía no hay logros en esta sección.'}</p>}
       </div>
       </>}
-      {section !== 'catalog' && <><fieldset className="achievement-equipment-picker" disabled={busy}>
+      {section !== 'catalog' && <><MonthlyPodiumPreview adminPreview={data.admin_preview === true} avatar={<AvatarImage {...avatar}/>} name={auth.profile?.displayName || 'Tu perfil'} business={business.name} balance={data.balance}/><fieldset className="achievement-equipment-picker" disabled={busy}>
         <legend>Personalizá tu tarjeta</legend>
         <label>Título
           <select value={data.title ?? ''} onChange={e => void equip('title', (e.target.value || null) as AchievementId | null)}>

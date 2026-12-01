@@ -303,3 +303,16 @@ test('Quick profile editor is loaded only from the menu card and keeps ordinary 
  assert.match(editor,/import\('\.\.\/auth\/AvatarEditor'\)/)
  assert.match(editor,/Ir a mi perfil y ver logros/)
 })
+
+test('Admin monthly podium previews are visual only and never become earned equipment',async()=>{
+  const {MonthlyPodiumPreview}=await import('../src/features/achievements/MonthlyPodiumPreview.tsx')
+  const admin=readAchievementProfile({...snapshot,admin_preview:true})
+  assert.equal(admin.frame_unlocked.includes('monthly_top_1'),false)
+  const props={avatar:null,name:'Admin',balance:'0'}
+  assert.equal(renderToStaticMarkup(React.createElement(MonthlyPodiumPreview,{...props,adminPreview:false})),'')
+  const html=renderToStaticMarkup(React.createElement(MonthlyPodiumPreview,{...props,adminPreview:true}))
+  assert.match(html,/monthly_top_1\.webp/)
+  for(const label of ['#1 Oro','#2 Plata','#3 Bronce'])assert.ok(html.includes(label))
+  assert.match(html,/Admin/)
+  assert.match(html,/0 PTS/)
+})
