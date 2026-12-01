@@ -318,3 +318,17 @@ test('Monthly podium equipment is authorized for admins but genuine wins remain 
   assert.equal(admin.real_unlocked.length,0)
   assert.equal(readAchievementProfile({...snapshot,frame:ids[0]}).frame,null)
 })
+
+test('Menu route matching keeps profile personalization available after returning with a trailing slash',async()=>{
+ const {matchPath}=await import('react-router-dom')
+ for(const pathname of ['/valhalla-space','/valhalla-space/'])assert.ok(matchPath({path:'/valhalla-space',end:true},pathname))
+ assert.equal(matchPath({path:'/valhalla-space',end:true},'/valhalla-space/profile'),null)
+ const layout=readFileSync(new URL('../src/layouts/CustomerLayout.tsx',import.meta.url),'utf8')
+ assert.match(layout,/matchPath\(\{path:businessPath\(business.slug\),end:true\},pathname\)/)
+})
+test('Editable cards render the avatar directly with a separate transparent button',async()=>{
+ const {ProfileFrameCard}=await import('../src/features/achievements/ProfileFrameCard.tsx')
+ const html=renderToStaticMarkup(React.createElement(ProfileFrameCard,{frame:'monthly_top_1',name:'Admin',title:'Socio',avatar:React.createElement('img',{src:'/avatar.webp',alt:''}),onEditAvatar:()=>{}}))
+ assert.match(html,/class="frame-avatar"><img[^>]+\/><button[^>]+class="quick-profile-avatar"/)
+ assert.match(html,/width="1100" height="565"/)
+})

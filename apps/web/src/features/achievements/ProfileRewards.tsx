@@ -27,7 +27,7 @@ export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
     <button type="button" className="header-profile-card" aria-label="Abrir tarjeta de perfil" aria-haspopup="dialog" onClick={() => {setOpen(true);dialog.current?.showModal()}}>
       <ProfileIdentity compact />
     </button>
-    <dialog ref={dialog} className="profile-popover" aria-labelledby="profile-popover-title" onClose={()=>setOpen(false)} onClick={e => { if (e.target === e.currentTarget) close() }}>
+    <dialog ref={dialog} className="profile-popover" aria-labelledby="profile-popover-title" onClose={e=>{if(!e.currentTarget.open)setOpen(false)}} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div className="profile-popover-heading">
         <h2 id="profile-popover-title">Tu tarjeta</h2>
         <button type="button" className="button-secondary" aria-label="Cerrar tarjeta de perfil" onClick={close}>Cerrar</button>

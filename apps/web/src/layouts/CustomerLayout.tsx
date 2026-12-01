@@ -1,5 +1,5 @@
 import {useEffect} from 'react'
-import {Link,Outlet,useLocation} from 'react-router-dom'
+import {Link,Outlet,useLocation,matchPath} from 'react-router-dom'
 import {Navigation} from '../components/Navigation'
 import {useAuthority} from '../features/authority/authorityContext'
 import {useBusinessOptional} from '../features/business/businessContext'
@@ -13,7 +13,7 @@ import {BrandMark} from '../components/BrandMark'
 export function CustomerLayout(){
   const authority=useAuthority(),context=useBusinessOptional(),business=context?.business
   const pathname=useLocation().pathname
-  const isMenu=!!business&&pathname===businessPath(business.slug)
+  const isMenu=!!business&&!!matchPath({path:businessPath(business.slug),end:true},pathname)
   const currentOperator=authority.status==='ready'&&!authority.checking&&authority.data?.operatorTenant?.id===business?.id?authority.data?.operatorTenant:null
   const isWork=!!business&&!!currentOperator&&pathname===businessPath(business.slug,'operar')
   const isAdmin=authority.status==='ready'&&!authority.checking&&authority.data?.tenant?.id===business?.id&&!!business
