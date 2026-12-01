@@ -8,13 +8,14 @@ import {achievements, bonusOf, conditionText, goalOf, progressOf, progressUnit, 
 import {useAchievements, notifyAchievements} from './useAchievements'
 import {claimAchievementBonus, equipAchievement} from './achievementData'
 import {ProfileFrameCard} from './ProfileFrameCard'
-import {MonthlyPodiumPreview} from './MonthlyPodiumPreview'
+import {isPodiumPreview,selectableFrames} from './podiumPreview'
 import './achievements.css'
 
-export function ProfileIdentity({compact = false}: {compact?: boolean}) {
+export function ProfileIdentity({compact = false, preview = null}: {compact?: boolean; preview?: AchievementId | null}) {
   const auth = useAuth(), avatar = useAvatar(), business = useBusinessOptional()?.business, {data} = useAchievements(business?.id)
+  const activePreview = isPodiumPreview(data,preview) ? preview : null
   const title = achievements.find(a => a.id === data?.title)
-  return <ProfileFrameCard frame={data?.frame ?? null} compact={compact} avatar={<AvatarImage {...avatar}/>}
+  return <ProfileFrameCard frame={activePreview ?? data?.frame ?? null} compact={compact} avatar={<AvatarImage {...avatar}/>}
     name={auth.profile?.displayName || (auth.session ? 'Tu perfil' : 'Invitado')}
     title={title?.title ?? (auth.session ? 'Socio' : 'Tu historia empieza acá')}
     business={business?.name} balance={auth.session && !auth.signingOut && business?.loyaltyEnabled ? data?.balance : undefined}/>
@@ -38,8 +39,8 @@ export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
   </>
 }
 
-export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equipment' | 'catalog'}) {
-  const auth = useAuth(), avatar = useAvatar(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
+export function AchievementCollection({section = 'all', preview = null, onPreview}: {section?: 'all' | 'equipment' | 'catalog'; preview?: AchievementId | null; onPreview?: (id: AchievementId | null) => void}) {
+  const auth = useAuth(), business = useBusinessOptional()?.business, state = useAchievements(business?.id)
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [status, setStatus] = useState(''), inFlight = useRef(false)
   const [filter, setFilter] = useState<'all' | 'claimable' | 'completed'>('all')
   if (!business) return <p className="muted">Abrí el perfil desde la carta de un comercio para ver sus logros.</p>
@@ -161,7 +162,7 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
         {catalog.length === 0 && <p className="achievement-filter-empty muted">{filter === 'claimable' ? 'No tenés bonos pendientes de reclamo.' : 'Todavía no hay logros en esta sección.'}</p>}
       </div>
       </>}
-      {section !== 'catalog' && <><MonthlyPodiumPreview adminPreview={data.admin_preview === true} avatar={<AvatarImage {...avatar}/>} name={auth.profile?.displayName || 'Tu perfil'} business={business.name} balance={data.balance}/><fieldset className="achievement-equipment-picker" disabled={busy}>
+      {section !== 'catalog' && <><fieldset className="achievement-equipment-picker" disabled={busy}>
         <legend>Personalizá tu tarjeta</legend>
         <label>Título
           <select value={data.title ?? ''} onChange={e => void equip('title', (e.target.value || null) as AchievementId | null)}>
@@ -170,15 +171,16 @@ export function AchievementCollection({section = 'all'}: {section?: 'all' | 'equ
           </select>
         </label>
         <label>Marco
-          <select value={data.frame ?? ''} onChange={e => void equip('frame', (e.target.value || null) as AchievementId | null)}>
+          <select value={(isPodiumPreview(data,preview) ? preview : data.frame) ?? ''} onChange={e => {const id=(e.target.value || null) as AchievementId | null; if(onPreview && isPodiumPreview(data,id)){onPreview(id)}else{onPreview?.(null);if(id!==data.frame)void equip('frame',id)}}}>
             <option value="">Marco clásico</option>
-            {data.frame_unlocked?.map(id => <option key={id} value={id}>{frameName(id)}</option>)}
+            {(onPreview ? selectableFrames(data) : data.frame_unlocked)?.map(id => <option key={id} value={id}>{frameName(id)}{isPodiumPreview(data,id) ? ' (vista previa)' : ''}</option>)}
           </select>
         </label>
       </fieldset>
+      {isPodiumPreview(data,preview) && <p className="muted" role="status">Vista previa: no modifica tu marco equipado. <button type="button" className="text-link" onClick={()=>onPreview?.(null)}>Cerrar vista previa</button></p>}
       <div className="achievement-reset">
         <button type="button" className="button-secondary" disabled={busy || !data.title} onClick={() => void equip('title', null)}>Sin título</button>
-        <button type="button" className="button-secondary" disabled={busy || !data.frame} onClick={() => void equip('frame', null)}>Marco clásico</button>
+        <button type="button" className="button-secondary" disabled={busy || (!data.frame && !preview)} onClick={() => {onPreview?.(null);void equip('frame', null)}}>Marco clásico</button>
       </div>
       </>}
       {error && <p role="alert">{error}</p>}

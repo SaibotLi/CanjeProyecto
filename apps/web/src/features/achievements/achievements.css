@@ -158,8 +158,3 @@
 .quick-profile-editor .achievement-identity-framed .frame-artwork {z-index:2;pointer-events:none}
 .quick-profile-editor .achievement-identity-framed > .achievement-identity-copy {z-index:3}
 
-.monthly-podium-preview {display:grid;gap:.65rem;min-width:0;padding:.85rem;border:1px solid var(--color-border);border-radius:.9rem;background:var(--color-surface)}
-.monthly-podium-preview h3,.monthly-podium-preview p {margin:0}
-.monthly-podium-preview-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
-.monthly-podium-preview-options button {min-width:0;min-height:44px;padding:.4rem;white-space:normal}
-.monthly-podium-preview-options button[aria-pressed="true"] {border-color:var(--color-accent);outline:2px solid var(--color-accent);outline-offset:-2px}

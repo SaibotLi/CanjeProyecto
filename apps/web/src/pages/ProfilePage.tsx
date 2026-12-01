@@ -8,6 +8,7 @@ import { useAuthority } from '../features/authority/authorityContext'
 import {useBusinessOptional} from '../features/business/businessContext'
 import {businessPath} from '../features/business/businessRoutes'
 import { AchievementCollection, ProfileIdentity } from '../features/achievements/ProfileRewards'
+import type {AchievementId} from '../features/achievements/achievementModel'
 import { AvatarEditor } from '../features/auth/AvatarEditor'
 import { RankingPrivacyForm } from '../features/ranking/RankingPrivacyForm'
 
@@ -22,6 +23,7 @@ function ProfileWorkspace() {
   const authority = useAuthority()
   const context=useBusinessOptional(),business=context?.business
   const [view, setView] = useState<'card' | 'achievements' | 'account'>(business?.loyaltyEnabled ? 'card' : 'account')
+  const [preview,setPreview]=useState<AchievementId|null>(null)
   const [accountVisited, setAccountVisited] = useState(!business?.loyaltyEnabled)
   if (!auth.session) return null
   return <section className="auth-panel profile-panel"><span className="eyebrow">{business?`TU CUENTA · ${business.name}`:'TU CUENTA'}</span><h1>Mi perfil</h1>
@@ -31,8 +33,8 @@ function ProfileWorkspace() {
       <button type="button" aria-pressed={view === 'account'} onClick={() => {setAccountVisited(true);setView('account')}}>Cuenta</button>
     </div>
     <div className="profile-view" hidden={view === 'account'}>
-      {view === 'card' && <><ProfileIdentity/><Link className="button-primary" to={businessPath(business.slug,'points')}>Ver mis puntos y mi QR</Link></>}
-      <AchievementCollection section={view === 'achievements' ? 'catalog' : 'equipment'}/>
+      {view === 'card' && <><ProfileIdentity preview={preview}/><Link className="button-primary" to={businessPath(business.slug,'points')}>Ver mis puntos y mi QR</Link></>}
+      <AchievementCollection section={view === 'achievements' ? 'catalog' : 'equipment'} preview={preview} onPreview={setPreview}/>
     </div></>}
     {(!business?.loyaltyEnabled || accountVisited) && <div className="profile-view" hidden={!!business?.loyaltyEnabled && view !== 'account'}>
     <p className="auth-email">{auth.session.user.email}</p>
