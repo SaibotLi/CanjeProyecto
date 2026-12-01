@@ -33,6 +33,7 @@ export function createAdminActions(auth: AuthStore, authority: AuthorityStore) {
       id?: string; existingPath?: string | null; file?: File | null; libraryId?: string | null; uploadedAsset?: UploadedAsset | null
     } = {}) => {
       const ctx = await context(businessId)
+      if(!options.id&&!draft.description.trim())throw new AdminError('Ingresá una descripción del producto.','validation')
       let asset = options.uploadedAsset ?? null
       if (asset && (asset.userId !== ctx.userId || asset.businessId !== businessId || !asset.path.startsWith(`${businessId}/`))) {
         throw new AdminError('La imagen pendiente pertenece a otro contexto. Seleccioná un archivo nuevo.', 'session')

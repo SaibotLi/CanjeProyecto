@@ -116,3 +116,13 @@ test('missing business is explicit, empty menu remains valid, no fallback on net
     await assert.rejects(readPublicMenu(c), error => error.message === 'No pudimos cargar la carta. Intentá nuevamente.')
   }
 })
+
+test('Menu cards expose accessible product detail without changing preview cards',()=>{
+ const item={id:'example',businessId:'b',categoryId:'c',name:'Café',description:'Café de especialidad',price:3000,isAvailable:true,isFeatured:false,displayOrder:0}
+ const html=renderToStaticMarkup(createElement(MenuItemCard,{item,currencyPerPoint:100,interactive:true}))
+ assert.match(html,/aria-haspopup="dialog"/)
+ assert.match(html,/Café de especialidad/)
+ assert.match(html,/Cerrar detalles/)
+ assert.match(html,/30 PTS/)
+ assert.doesNotMatch(renderToStaticMarkup(createElement(MenuItemCard,{item,currencyPerPoint:100})),/<dialog/)
+})

@@ -92,6 +92,7 @@ export async function saveCategory(client: AppClient, businessId: string, draft:
   return mapCategory(data, businessId)
 }
 export async function saveItem(client: AppClient, businessId: string, draft: ItemDraft, categories: AdminCategory[], imagePath: string | null, id?: string) {
+  if(!id&&!draft.description.trim())throw new AdminError('Ingresá una descripción del producto.','validation')
   const payload = itemPayload(draft, imagePath, categories)
   const query = id ? client.from('menu_items').update(payload).eq('business_id', businessId).eq('id', id)
     : client.from('menu_items').insert({ business_id: businessId, ...payload })

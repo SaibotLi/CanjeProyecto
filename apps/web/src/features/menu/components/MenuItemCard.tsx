@@ -1,14 +1,16 @@
 import {useBusinessOptional} from '../../business/businessContext'
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import {PointsBadge} from '../../../components/PointsBadge'
 import type { MenuItem } from '../types'
 import { formatMenuPrice, previewMenuPoints } from '../presentation'
 
-export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onEditPalette }: { item: MenuItem; currencyPerPoint: number; pointsEnabled?: boolean; onEditPalette?: () => void }) {
+export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onEditPalette, interactive = false }: { item: MenuItem; currencyPerPoint: number; pointsEnabled?: boolean; onEditPalette?: () => void; interactive?: boolean }) {
+  const dialog=useRef<HTMLDialogElement>(null), titleId=useId()
   const currency=useBusinessOptional()?.business.currency
   const [failedImageUrl, setFailedImageUrl] = useState<string>()
   const hasImage = item.imageUrl && item.imageUrl !== failedImageUrl
-  return <article className={['drink-item', item.isFeatured ? 'drink-featured' : '', !item.isAvailable ? 'drink-unavailable' : ''].filter(Boolean).join(' ')}>
+  return <><article className={['drink-item', item.isFeatured ? 'drink-featured' : '', !item.isAvailable ? 'drink-unavailable' : '', interactive ? 'drink-interactive' : ''].filter(Boolean).join(' ')}>
+    {interactive&&<button type="button" className="drink-detail-trigger" aria-label={'Ver detalles de '+item.name} aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}/>}
     <div className={item.imagePresentation === 'cutout' ? 'drink-media drink-media-cutout' : 'drink-media'}>
       {hasImage ? <img className="drink-image" src={item.imageUrl} alt={item.imageAlt ?? item.name} loading="lazy" decoding="async" width={item.isFeatured ? 640 : 88} height={item.isFeatured ? 360 : 88} onError={() => setFailedImageUrl(item.imageUrl)} /> : <div className="drink-image-placeholder" role="img" aria-label={`Sin imagen de ${item.name}`}><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M24 19h32l-5 42H29zM29 32h22M39 32l7-20" /><path d="M34 40h9v9h-9z" /></svg></div>}
       {item.isFeatured && <p className="featured-label"><span aria-hidden="true">★</span> RECOMENDADO</p>}
@@ -20,4 +22,16 @@ export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onE
       {onEditPalette && <button type="button" className="card-palette-edit" onClick={onEditPalette}>Editar apariencia</button>}
     </div>
   </article>
+  {interactive&&<dialog ref={dialog} className="drink-detail-dialog" aria-labelledby={titleId} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
+    <div className="drink-detail-body">
+      <button type="button" className="drink-detail-close" aria-label="Cerrar detalles" onClick={()=>dialog.current?.close()}>×</button>
+      {hasImage?<img className="drink-detail-image" loading="lazy" decoding="async" src={item.imageUrl} alt={item.imageAlt??item.name} onError={()=>setFailedImageUrl(item.imageUrl)}/>:<div className="drink-detail-placeholder">Sin imagen disponible</div>}
+      <h2 id={titleId}>{item.name}</h2>
+      <p>{item.description?.trim()||'Sin descripción disponible.'}</p>
+      {!item.isAvailable&&<span className="unavailable-label">AGOTADO</span>}
+      <div className="drink-detail-summary"><strong>{formatMenuPrice(item.price,currency)}</strong>{pointsEnabled&&<PointsBadge>+{previewMenuPoints(item.price,currencyPerPoint)} PTS</PointsBadge>}</div>
+      {pointsEnabled&&<small>Sumás estos puntos al confirmar el consumo.</small>}
+    </div>
+  </dialog>}
+  </>
 }
