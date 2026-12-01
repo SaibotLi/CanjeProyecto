@@ -1,4 +1,6 @@
 import {lazy,Suspense,useRef, useState} from 'react'
+import {Link} from 'react-router-dom'
+import {businessPath} from '../business/businessRoutes'
 import {PointsBadge} from '../../components/PointsBadge'
 import {useAuth} from '../auth/authContext'
 import {AvatarImage} from '../auth/UserAvatar'
@@ -22,6 +24,7 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
 const QuickProfileEditor=lazy(async()=>({default:(await import('./QuickProfileEditor')).QuickProfileEditor}))
 export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
   const dialog = useRef<HTMLDialogElement>(null), auth=useAuth(),[open,setOpen]=useState(false)
+  const business=useBusinessOptional()?.business
   const close=()=>{dialog.current?.close();setOpen(false)}
   return <>
     <button type="button" className="header-profile-card" aria-label="Abrir tarjeta de perfil" aria-haspopup="dialog" onClick={() => {setOpen(true);dialog.current?.showModal()}}>
@@ -33,6 +36,10 @@ export function ProfilePopover({editable=false}:{editable?:boolean}={}) {
         <button type="button" className="button-secondary" aria-label="Cerrar tarjeta de perfil" onClick={close}>Cerrar</button>
       </div>
       {open&&(editable&&auth.session&&!auth.signingOut?<Suspense fallback={<p role="status">Cargando tu tarjeta…</p>}><QuickProfileEditor key={auth.session.user.id} onClose={close}/></Suspense>:<ProfileIdentity />)}
+      {open&&!auth.session&&!auth.initializing&&!auth.signingOut&&<div className="profile-popover-actions">
+        <Link className="button-primary" to="/register" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Crear mi perfil</Link>
+        <Link className="button-secondary" to="/login" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Iniciar sesión</Link>
+      </div>}
     </dialog>
   </>
 }
