@@ -95,7 +95,13 @@ export function AuthPage({ mode }: { mode: Mode }) {
       <button type="button" className="button-secondary" disabled={resending || status === 'submitting' || !email.trim() || (!!turnstileSiteKey&&!captchaToken)} onClick={() => { void resendConfirmation() }}>{resending ? 'Enviando…' : 'Reenviar correo de confirmación'}</button>
       {resendMessage && <AuthStatus error={resendError} message={resendMessage} />}
     </>}
-    <div className="auth-links">{mode === 'login' ? <><Link to="/auth/forgot-password">Olvidé mi contraseña</Link><Link to="/register" state={location.state}>Crear una cuenta</Link></> : <Link to="/login" state={location.state}>Ya tengo cuenta · Ingresar</Link>}<Link to="/">Ver comercios</Link></div>
+    {mode === 'login' && (
+      <div className="auth-signup-callout">
+        <span>¿Todavía no tenés una cuenta?</span>
+        <Link className="button-secondary" to="/register" state={location.state}>Creá una cuenta nueva</Link>
+      </div>
+    )}
+    <div className="auth-links">{mode === 'login' ? <Link to="/auth/forgot-password">Olvidé mi contraseña</Link> : <Link to="/login" state={location.state}>Ya tengo cuenta · Ingresar</Link>}<Link to="/">Ver comercios</Link></div>
     <p className="context-note">Una sola cuenta para tus comercios. Revisá tu bandeja para confirmar tu email. <Link className="text-link" to="/terms">Cómo usamos tus datos y cómo funcionan los puntos.</Link></p>
   </section>
 }
