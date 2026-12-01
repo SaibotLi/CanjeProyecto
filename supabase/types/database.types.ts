@@ -1360,6 +1360,7 @@ export type Database = {
                     customer_id: string;
                     customer_name: string | null;
                     decided_at: string | null;
+                    decided_by: string | null;
                     id: string;
                     items: Json;
                     points: number;
@@ -1374,6 +1375,7 @@ export type Database = {
                     customer_id: string;
                     customer_name?: string | null;
                     decided_at?: string | null;
+                    decided_by?: string | null;
                     id?: string;
                     items: Json;
                     points: number;
@@ -1388,6 +1390,7 @@ export type Database = {
                     customer_id?: string;
                     customer_name?: string | null;
                     decided_at?: string | null;
+                    decided_by?: string | null;
                     id?: string;
                     items?: Json;
                     points?: number;
@@ -1412,6 +1415,17 @@ export type Database = {
                         foreignKeyName: "purchase_requests_customer_id_fkey";
                         columns: [
                             "customer_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "profiles";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "purchase_requests_decided_by_fkey";
+                        columns: [
+                            "decided_by"
                         ];
                         isOneToOne: false;
                         referencedRelation: "profiles";
