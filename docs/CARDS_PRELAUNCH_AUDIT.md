@@ -152,3 +152,42 @@ Sin embargo, la auditoría detectó **fricciones críticas de UX/UI, deuda de re
 **Justificación con evidencia:**
 - **Por qué NO está listo para lanzamiento comercial masivo**: existen 2 hallazgos **P0** visibles públicamente (el campo `Nombre para el pedido` sin borde ni altura táctil suficiente en `/valhalla-space` y la ruta `/planes` cayendo en `"Comercio no disponible"`), 3 marcos `.webp` con halos rectangulares, `app-*.js` inflado por carga eager del armador + 5 fuentes precargadas, textos/moneda (`ARS` / `"barra"`) hardcodeados para nuevos rubros, y ausencia de validación E2E real con cuentas separadas de Cliente y Staff + suite SQL de integración.
 - **Por qué SÍ está listo para piloto controlado** (1–2 comercios acompañados tras resolver `AUD-001` y `AUD-002`): la arquitectura de seguridad económica en PostgreSQL/RLS (`REVOKE ALL`, `SECURITY DEFINER` + `search_path=''`, anti-autofraude, idempotencia), el build (`203/203` tests unitarios, 0 hallazgos de secretos) y la operación completa de `Admin` (`/operar`, `/admin/*`, `/ranking`, `/profile`) funcionan de manera estable en producción sin errores 4xx/5xx tras la corrección de `get_purchase_settings`.
+
+---
+
+## G. Seguimiento post-correcciones (Commits `0bfcb31` y `105f94f`)
+
+**Fecha de re-verificación:** 1 de diciembre de 2026  
+**Commits integrados:** `0bfcb31` (Gemini: migración `20261130140000`, `database.types.ts`, `vercel.json` CSP/caché, limpieza de 3 marcos WebP y `NewBorderImgs/`) + `105f94f` (ChatGPT: UX/responsive, lazy-load, `manualChunks`, `purchaseRequestData.ts`, copy neutral, tests).  
+**Suite `pnpm verify`:** aprobada (`205/205` tests unitarios, ESLint 0 warnings, `tsc --noEmit`, `vite build`, auditoría de secretos 394 archivos / 0 hallazgos).
+
+### Nuevas mediciones en producción (`https://valhallapp.vercel.app/valhalla-space`, `1280×720`)
+- **Carga fría:** `DOMContentLoaded = 134 ms` · `load = 450 ms` · carta visible (`<h2> Cervezas`) = **`537 ms`** *(antes 816 ms)* · `networkidle` = **`716 ms`** *(antes 983 ms)* · `13` requests (`0` fallidos).
+- **Recarga `1280×720` / `320×568` (SW activo):** `h2` visible en `341 ms` (`1280×720`) y `719 ms` (`320×568`).
+- **Bundle:** `BrandMark-*.js` bajó de `223.25 kB` a `1.01 kB` (React separado en `react-vendor-CS3N5b5p.js`); `app-*.js` bajó de `217.73 kB` a `201.27 kB`; `PurchaseRequests` + `purchaseRequestData` quedaron en chunks separados.
+- **Cabeceras en vivo:** `Content-Security-Policy` completa activa y `/frames/*.webp` con `Cache-Control: public, max-age=604800, stale-while-revalidate=86400`.
+
+### Estado actualizado por hallazgo
+| ID | Estado | Evidencia de cierre / Pendiente |
+|---|---|---|
+| `AUD-001` | **Resuelto** | Input `"Nombre para el pedido"` con `placeholder="Ej. Lucía"`, borde/fondo visibles y `height = 48.38 px` (`>= 44 px`) en `1280×720` y `320×568`. |
+| `AUD-002` | **Resuelto** | `/planes` redirige limpiamente a `/planes/carta-digital`. |
+| `AUD-003` | **Resuelto** | `event_new_year.webp`, `event_christmas.webp` y `event_neon_night.webp` verificados en `/valhalla-space/profile` (`390×844` y `1280×720`) sin halos en las esquinas. |
+| `AUD-004` | **Resuelto** | Ítems del armador en `320×568` apilan nombre y precio sin `·` huérfano. |
+| `AUD-005` | **Resuelto** | `<legend>` `"Personalizá tu tarjeta"` en `/profile` ya no queda cortado por el borde. |
+| `AUD-006` | **Resuelto** | `"Solicitudes de compra"` muestra `"No hay solicitudes pendientes."` / `"No hay solicitudes marcadas como spam."`. |
+| `AUD-007` | **Parcial** | Footer `>= 36 px` y tagline de 2 líneas resueltos; en `/register` a `320×568` (scroll `0`), la barra fija inferior aún recorta parcialmente el helper de contraseña. |
+| `AUD-008` | **Resuelto** | Migración `20261130140000` aplicada: tope de 1 fila `'spam'` por cliente/comercio/hora. |
+| `AUD-009` | **Resuelto** | `CSP` completa verificada en headers en vivo de Vercel. |
+| `AUD-010` | **Resuelto** | Wrappers `public.*` de pedidos en `SECURITY DEFINER` y `EXECUTE` revocado en `private.*` correspondientes. |
+| `AUD-011` | **Resuelto** | Overload de 3 args eliminado, `database.types.ts` regenerado y `purchaseRequestData.ts` con parsers runtime. |
+| `AUD-012` | **Resuelto** | `manualChunks`, lazy-load de `PurchaseRequests`, `useMemo` y mejora medida de carga (`537 ms` a `<h2>`). *(Las 5 fuentes siguen emitidas en `dist/assets/`.)* |
+| `AUD-013` | **Resuelto** | `Cache-Control: public, max-age=604800, stale-while-revalidate=86400` verificado en vivo. |
+| `AUD-014` | **Resuelto (con nota)** | Sin parpadeo de error de permisos en `/operar` y `onError` agregados; persisten abortos `status=0` al recargar rápido o redirigir en logout. |
+| `AUD-015` | **Parcial** | Copy `"barra"` neutralizado en `/operar` y moneda parametrizable en armador; `/platform` sigue siendo de solo lectura (alta de comercios por SQL). |
+| `AUD-016` | **Parcial** | `205/205` tests unitarios verdes; siguen pendientes `database-tests.mjs` (requiere Docker/runtime local) y la prueba E2E con cuentas separadas de **Cliente** y **Staff**. |
+| `AUD-017` | **Parcial** | `NewBorderImgs/` eliminado; pendiente contraste del logo amarillo de Valhalla sobre fondo claro. |
+| `AUD-018` | **Pendiente (Propuesta)** | Migración a `pkce`, CORS estricto en `ranking-avatar` y recuperación administrativa de MFA. |
+
+### Conclusión actualizada
+Todos los bloqueantes `P0` visuales/ruteo (`AUD-001`, `AUD-002`) y los `P1` de seguridad/rendimiento (`AUD-003`, `AUD-008`, `AUD-009`, `AUD-011`, `AUD-012`) quedaron **resueltos y verificados en producción**. Cards queda **LISTO PARA PILOTO CONTROLADO**; para habilitar el **lanzamiento comercial abierto**, solo resta ejecutar el recorrido E2E con cuentas separadas de **Cliente** y **Staff** (y `database-tests.mjs` en un entorno con Docker) más la definición operativa del alta de nuevos comercios (`AUD-015`).
