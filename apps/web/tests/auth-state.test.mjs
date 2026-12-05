@@ -12,6 +12,71 @@ import { AuthPage } from '../src/pages/AuthPage.tsx'
 import { AuthCallbackPage } from '../src/pages/AuthCallbackPage.tsx'
 import { RecoveryPage } from '../src/pages/RecoveryPage.tsx'
 import { mfaLoginDestination, normalLoginDestination, safeAuthDestination } from '../src/features/auth/authNavigation.ts'
+import { createClient } from '@supabase/supabase-js'
+import { authOptionsForDocument } from '../src/lib/supabase.ts'
+import { beginGoogleSignIn, finishGoogleSignIn, googleCallbackPath, googleStartPath, prepareGoogleSignIn } from '../src/features/auth/googleOAuth.ts'
+import { memoryStorage, sdkWindow } from './auth-browser-fixture.mjs'
+
+test('Google uses PKCE in its own documents and keeps email callbacks implicit', () => {
+  for (const path of [googleStartPath, googleCallbackPath]) {
+    assert.equal(authOptionsForDocument(path).flowType, 'pkce')
+    assert.equal(authOptionsForDocument(path).detectSessionInUrl, false)
+  }
+  for (const path of ['/login', '/auth/callback', '/auth/recovery']) {
+    assert.equal(authOptionsForDocument(path).flowType, 'implicit')
+    assert.equal(authOptionsForDocument(path).detectSessionInUrl, true)
+  }
+})
+
+test('Google starts with a real SDK challenge and exchanges only the matching attempt once', async () => {
+  const browser = sdkWindow('http://127.0.0.1:5173/auth/oauth/start')
+  let authorizationUrl
+  globalThis.window.crypto = globalThis.crypto
+  globalThis.window.sessionStorage = memoryStorage()
+  globalThis.window.location.replace = url => { authorizationUrl = new URL(url) }
+  const client = createClient('http://127.0.0.1:54321', 'fixture-key', {
+    auth: { ...authOptionsForDocument(googleStartPath), storage: memoryStorage() },
+  })
+  let exchanges = 0
+  const callbackClient = { auth: {
+    exchangeCodeForSession: async () => {
+      exchanges++
+      return { data: { session: { user: { id: 'same-user' } } }, error: null }
+    },
+  } }
+  try {
+    const begin = async target => {
+      prepareGoogleSignIn(target)
+      await beginGoogleSignIn(client)
+      const redirect = new URL(authorizationUrl.searchParams.get('redirect_to'))
+      assert.equal(redirect.pathname, googleCallbackPath)
+      redirect.searchParams.set('code', 'test-code')
+      return redirect
+    }
+    const valid = await begin('/valhalla-space/points')
+    assert.equal(authorizationUrl.searchParams.get('provider'), 'google')
+    assert.equal(authorizationUrl.searchParams.get('code_challenge_method'), 's256')
+    assert.match(authorizationUrl.searchParams.get('code_challenge'), /^[A-Za-z0-9_-]{43}$/)
+    assert.deepEqual(await finishGoogleSignIn(callbackClient, valid), { userId: 'same-user', returnTo: '/valhalla-space/points' })
+    await assert.rejects(finishGoogleSignIn(callbackClient, valid))
+
+    const differentAttempt = await begin('/profile')
+    differentAttempt.searchParams.set('attempt', 'other-attempt')
+    await assert.rejects(finishGoogleSignIn(callbackClient, differentAttempt))
+
+    const cancel = await begin('/profile')
+    cancel.searchParams.delete('code')
+    cancel.searchParams.set('error', 'access_denied')
+    await assert.rejects(finishGoogleSignIn(callbackClient, cancel))
+
+    const external = await begin('https://example.test')
+    assert.equal((await finishGoogleSignIn(callbackClient, external)).returnTo, null)
+    assert.equal(exchanges, 2)
+  } finally {
+    await client.auth.dispose()
+    browser.close()
+  }
+})
 
 test('normal login returns configured customers home; missing names go to profile', () => {
   assert.equal(normalLoginDestination('S3D Interno'), '/')

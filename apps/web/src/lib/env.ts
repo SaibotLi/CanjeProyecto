@@ -39,3 +39,4 @@ export function readSupabaseEnvironment(environment: PublicEnvironment = {
 }
 
 export const turnstileSiteKey=import.meta.env?.VITE_TURNSTILE_SITE_KEY?.trim()||''
+export const googleAuthEnabled = import.meta.env?.VITE_GOOGLE_AUTH_ENABLED === 'true'

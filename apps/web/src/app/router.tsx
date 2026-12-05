@@ -7,6 +7,7 @@ import { RouteErrorPage } from '../pages/RouteErrorPage'
 import { AuthRequired } from '../features/auth/AuthRequired'
 import { AuthPage } from '../pages/AuthPage'
 import { AuthCallbackPage } from '../pages/AuthCallbackPage'
+import { googleCallbackPath, googleStartPath } from '../features/auth/googleOAuth'
 import { RecoveryPage } from '../pages/RecoveryPage'
 import { BusinessAdminRequired } from '../features/authority/BusinessAdminRequired'
 import { PlatformRequired } from '../features/authority/PlatformRequired'
@@ -22,6 +23,10 @@ const loadProfile = async () => {
 
 export const router = createBrowserRouter([
   {path:'/planes',element:<CommercialPlansRedirect/>},
+  ...[googleStartPath, googleCallbackPath].map(path => ({
+    path,
+    lazy: async () => ({ Component: (await import('../pages/GoogleOAuthPage')).GoogleOAuthPage }),
+  })),
   {
     element: <CustomerLayout />,
     errorElement: <RouteErrorPage />,
