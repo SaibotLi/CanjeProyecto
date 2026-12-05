@@ -2,7 +2,7 @@ import { platformBrand } from '../config/platform'
 // Public commercial configuration. No credentials, tenant authority or billing rules.
 export const marketing = {
   brand: platformBrand.name,
-  origin: 'https://valhallapp.vercel.app',
+  origin: 'https://www.cards.com.ar',
   indexable: true, // The approved production domain is the canonical origin.
   whatsapp: '5493455436036',
   email: '',
