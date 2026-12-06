@@ -44,9 +44,21 @@ export function authMessage(error: unknown): string {
 export function authRedirect(path: '/auth/callback' | '/auth/recovery', origin = window.location.origin): string {
   return new URL(path, origin).href
 }
+export function normalizeSignupEmail(raw: string): string {
+  const trimmed = raw.trim().toLowerCase()
+  const at = trimmed.lastIndexOf('@')
+  if (at <= 0) return trimmed
+  const local = trimmed.slice(0, at)
+  const domain = trimmed.slice(at + 1)
+  if (domain === 'gmail.com' || domain === 'googlemail.com') {
+    const base = local.split('+', 1)[0].replaceAll('.', '')
+    return `${base}@gmail.com`
+  }
+  return trimmed
+}
 export function signUp(client: AppClient, email: string, password: string, origin?: string, captchaToken?: string) {
   // No user_metadata. Identity and profile are separate; DB creates the minimal row.
-  return client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: authRedirect('/auth/callback', origin), ...(captchaToken ? {captchaToken} : {}) } })
+  return client.auth.signUp({ email: normalizeSignupEmail(email), password, options: { emailRedirectTo: authRedirect('/auth/callback', origin), ...(captchaToken ? {captchaToken} : {}) } })
 }
 export function resendSignupConfirmation(client: AppClient, email: string, origin?: string, captchaToken?: string) {
   return client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: authRedirect('/auth/callback', origin), ...(captchaToken ? {captchaToken} : {}) } })

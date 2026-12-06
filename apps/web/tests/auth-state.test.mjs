@@ -242,3 +242,9 @@ test('auth forms semantic labels/autocomplete/loading and consistent safe errors
   assert.ok(authMessage({ code: 'invalid_credentials' }).includes('no son correctos'))
   assert.ok(authMessage({ code: 'otp_expired' }).includes('enlace'))
 })
+test('normalizeSignupEmail canonicalizes Gmail dots, +aliases, and googlemail.com', async () => {
+  const { normalizeSignupEmail } = await import('../src/features/auth/authData.ts')
+  assert.equal(normalizeSignupEmail('  U.su.ario+promo@Gmail.com '), 'usuario@gmail.com')
+  assert.equal(normalizeSignupEmail('nombre.apellido+1@googlemail.com'), 'nombreapellido@gmail.com')
+  assert.equal(normalizeSignupEmail('nombre.apellido+tag@outlook.com'), 'nombre.apellido+tag@outlook.com')
+})
