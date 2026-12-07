@@ -1,3 +1,4 @@
+import { uploadMenuImage } from '../features/admin/adminData'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import '../features/admin/admin.css'
 import { Link } from 'react-router-dom'
@@ -13,6 +14,7 @@ export function PlatformPage() {
   const [working, setWorking] = useState(false)
   const [feedback, setFeedback] = useState<{ message: string; error?: boolean }>()
   const pending = useRef(false)
+  const logoAttempt = useRef<{ businessId: string; userId: string; file: File; path: string } | null>(null)
   const attempt = useRef<{ key: string; id: string } | null>(null)
   useEffect(() => {
     const controller = new AbortController(), signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
@@ -92,6 +94,34 @@ export function PlatformPage() {
     {result.status === 'error' && <AuthStatus error message="No pudimos cargar la vista. Actualizá datos y permisos para reintentar." />}
     {result.status === 'ready' && <ul className="admin-catalog-list" aria-label="Negocios accesibles globalmente">{result.businesses.map(b => <li key={b.id}>
       <div><h2>{b.name}</h2><p className="muted">{b.slug}</p><span className="outline-tag">{!b.isActive ? 'Inactivo' : b.isPublished ? 'Publicado' : 'Borrador'}</span></div>
+      {b.isActive && <details>
+        <summary>Cargar o cambiar logotipo</summary>
+        <form onSubmit={event => {
+          event.preventDefault()
+          const form = event.currentTarget
+          const file = form.querySelector<HTMLInputElement>('input[type=file]')?.files?.[0]
+          const session = auth.store.getSnapshot().session
+          if (!file || !session) return
+          void run(async () => {
+            const client = auth.store.getClient()
+            const prior = logoAttempt.current
+            const path = prior?.businessId === b.id && prior.userId === session.user.id && prior.file === file
+              ? prior.path
+              : (await uploadMenuImage(client, b.id, session.user.id, file)).path
+            logoAttempt.current = { businessId: b.id, userId: session.user.id, file, path }
+            if (auth.store.getSnapshot().session?.user.id !== session.user.id || auth.store.getSnapshot().signingOut) {
+              return { code: 'PT403', message: 'platform_access_required' }
+            }
+            return (await client.rpc('platform_set_business_logo', { p_business: b.id, p_path: path })
+              .setHeader('Authorization', `Bearer ${session.access_token}`).abortSignal(AbortSignal.timeout(15000))).error
+          }, `Logotipo de ${b.name} guardado.`).then(saved => {
+            if (saved) { logoAttempt.current = null; form.reset() }
+          })
+        }}>
+          <label>Imagen del logotipo <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" required disabled={working} /></label>
+          <button className="button-secondary" disabled={working}>Guardar logotipo</button>
+        </form>
+      </details>}
       {b.isActive && <details>
         <summary>Asignar titular</summary>
         <p className="muted">El titular anterior conserva el acceso de administrador. Solo el titular actual puede gestionar el equipo.</p>

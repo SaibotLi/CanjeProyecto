@@ -19,6 +19,7 @@ export type AppDatabase = Omit<Database, 'public'> & {
       list_business_staff: { Args: { p_business: string }; Returns: { user_id: string; display_name: string | null }[] }
       add_business_staff: { Args: { p_business: string; p_email: string }; Returns: boolean }
       remove_business_staff: { Args: { p_business: string; p_user: string }; Returns: boolean }
+      platform_set_business_logo: { Args: { p_business: string; p_path: string }; Returns: undefined }
       platform_assign_owner: { Args: { p_business: string; p_email: string }; Returns: boolean }
       platform_publish_business: { Args: { p_business: string }; Returns: undefined }
       get_purchase_settings: { Args: { business_id: string }; Returns: import('../../../../supabase/types/database.types').Json }
