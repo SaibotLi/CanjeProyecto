@@ -1053,6 +1053,7 @@ export type Database = {
                     "currency_code": string;
                     "id": string;
                     "is_active": boolean;
+                    "is_published": boolean;
                     "name": string;
                     "slug": string;
                     "timezone": string;
@@ -1063,6 +1064,7 @@ export type Database = {
                     "currency_code"?: string;
                     "id"?: string;
                     "is_active"?: boolean;
+                    "is_published"?: boolean;
                     "name": string;
                     "slug": string;
                     "timezone": string;
@@ -1073,6 +1075,7 @@ export type Database = {
                     "currency_code"?: string;
                     "id"?: string;
                     "is_active"?: boolean;
+                    "is_published"?: boolean;
                     "name"?: string;
                     "slug"?: string;
                     "timezone"?: string;

@@ -2,6 +2,10 @@
 
 La numeración es única y expresa dependencias, no fechas.
 
+## Próxima etapa comercial
+
+[Guía de implementación comercial de Cards](CARDS_COMMERCIAL_ROLLOUT_PLAN.md) para el alta asistida, el piloto presencial, las métricas y el cobro recurrente.
+
 ## Comercial — LOCAL, 27/10/2026
 
 Landing y dos modalidades con HTML estático, contacto entrante por WhatsApp y base SEO;
