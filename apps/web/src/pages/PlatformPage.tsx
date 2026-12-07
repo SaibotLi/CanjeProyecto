@@ -36,6 +36,7 @@ export function PlatformPage() {
       const error = await action()
       if (error) {
         const messages: Record<string, string> = {
+          owner_lookup_unavailable: 'No pudimos confirmar el titular. Revisá el correo o volvé a intentar más tarde.',
           confirmed_owner_required: 'Usá el correo de una cuenta activa con email confirmado.',
           active_menu_required: 'Cargá un producto activo en una categoría activa antes de publicar.',
           platform_access_required: 'Volvé a verificar tu acceso y el segundo factor.',
@@ -91,6 +92,22 @@ export function PlatformPage() {
     {result.status === 'error' && <AuthStatus error message="No pudimos cargar la vista. Actualizá datos y permisos para reintentar." />}
     {result.status === 'ready' && <ul className="admin-catalog-list" aria-label="Negocios accesibles globalmente">{result.businesses.map(b => <li key={b.id}>
       <div><h2>{b.name}</h2><p className="muted">{b.slug}</p><span className="outline-tag">{!b.isActive ? 'Inactivo' : b.isPublished ? 'Publicado' : 'Borrador'}</span></div>
+      {b.isActive && <details>
+        <summary>Asignar titular</summary>
+        <p className="muted">El titular anterior conserva el acceso de administrador. Solo el titular actual puede gestionar el equipo.</p>
+        <form onSubmit={event => {
+          event.preventDefault()
+          const form = event.currentTarget
+          const email = String(new FormData(form).get('ownerEmail') ?? '').trim()
+          void run(async () => {
+            const { data, error } = await auth.store.getClient().rpc('platform_assign_owner', { p_business: b.id, p_email: email }).abortSignal(AbortSignal.timeout(15000))
+            return error ?? (data === null ? { code: 'PT400', message: 'owner_lookup_unavailable' } : null)
+          }, 'Titular confirmado.').then(saved => { if (saved) form.reset() })
+        }}>
+          <label>Correo del nuevo titular <input name="ownerEmail" type="email" required maxLength={254} /></label>
+          <button className="button-secondary" disabled={working}>Confirmar titular</button>
+        </form>
+      </details>}
       {b.isActive && !b.isPublished && <button type="button" className="button-secondary" disabled={working}
         onClick={() => { void run(async () => (await auth.store.getClient().rpc('platform_publish_business', { p_business: b.id })).error, `Carta de ${b.name} publicada.`) }}>Publicar carta</button>}
     </li>)}</ul>}

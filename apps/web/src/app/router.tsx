@@ -67,6 +67,7 @@ export const router = createBrowserRouter([
       {path:'settings',lazy:async()=>({Component:(await import('../pages/BusinessSettingsPage')).BusinessSettingsPage})},
       {path:'achievements',lazy:async()=>({Component:(await import('../features/achievements/AchievementSettingsPanel')).AchievementSettingsPage})},
       {path:'metrics',lazy:async()=>({Component:(await import('../pages/BusinessMetricsPage')).BusinessMetricsPage})},
+      {path:'equipo',lazy:async()=>({Component:(await import('../pages/BusinessTeamPage')).BusinessTeamPage})},
       {path:'share',lazy:async()=>({Component:(await import('../pages/BusinessSharePage')).BusinessSharePage})},
     ]},
   ]},

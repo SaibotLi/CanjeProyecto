@@ -16,6 +16,10 @@ export type AppDatabase = Omit<Database, 'public'> & {
   public: Omit<Database['public'], 'Functions'> & {
     Functions: Omit<Functions, 'equip_achievement' | 'submit_purchase_request' | 'get_purchase_settings' | 'save_purchase_settings' | 'list_purchase_requests' | 'decide_purchase_request'> & {
       platform_create_business: { Args: { p_name: string; p_slug: string; p_email: string; p_loyalty: boolean; p_request: string }; Returns: string }
+      list_business_staff: { Args: { p_business: string }; Returns: { user_id: string; display_name: string | null }[] }
+      add_business_staff: { Args: { p_business: string; p_email: string }; Returns: boolean }
+      remove_business_staff: { Args: { p_business: string; p_user: string }; Returns: boolean }
+      platform_assign_owner: { Args: { p_business: string; p_email: string }; Returns: boolean }
       platform_publish_business: { Args: { p_business: string }; Returns: undefined }
       get_purchase_settings: { Args: { business_id: string }; Returns: import('../../../../supabase/types/database.types').Json }
       save_purchase_settings: { Args: { business_id: string; enabled: boolean; require_table: boolean; item_ids: string[] }; Returns: import('../../../../supabase/types/database.types').Json }
