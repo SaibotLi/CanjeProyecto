@@ -14,7 +14,7 @@ export function defaultShareKitCopy(business: Pick<Business, 'loyaltyEnabled'>):
   if (business.loyaltyEnabled) {
     return {
       headline: 'ESCANEÁ LA CARTA Y SUMÁ PUNTOS',
-      subline: 'Cada consumo suma puntos · Tu 1er premio desde 250 PTS',
+      subline: 'Consultá tu saldo y los premios disponibles',
       footerCta: 'Apuntá con tu cámara · Sin descargar apps',
     }
   }
@@ -143,18 +143,18 @@ export async function renderTablePosterDataUrl(params: {
   const headLines = wrapLines(ctx, copy.headline, W - 200).slice(0, 3)
   let y = 264
   for (const line of headLines) {
-    ctx.fillText(line, W / 2, y)
-    y += 78
+    ctx.fillText(line, W / 2, y, W - 200)
+    y += 68
   }
 
   // Subline
   ctx.fillStyle = colors.muted
   ctx.font = '600 31px Inter, system-ui, sans-serif'
   const subLines = wrapLines(ctx, copy.subline, W - 210).slice(0, 2)
-  y += 12
+  y += 4
   for (const line of subLines) {
-    ctx.fillText(line, W / 2, y)
-    y += 44
+    ctx.fillText(line, W / 2, y, W - 210)
+    y += 36
   }
 
   // QR white card
