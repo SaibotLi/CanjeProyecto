@@ -5,7 +5,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { createAuthStore, initialAuthState, sessionTransition, authGate, needsMfa } from '../src/features/auth/sessionStore.ts'
-import { mapProfile, updateDisplayName, signUp, requestRecovery, authMessage, verifyTotp, totpQrSource } from '../src/features/auth/authData.ts'
+import { mapProfile, updateDisplayName, signUp, requestRecovery, authMessage, isExistingSignup, normalizeSignupEmail, verifyTotp, totpQrSource } from '../src/features/auth/authData.ts'
 import { AuthContext } from '../src/features/auth/authContext.ts'
 import { AuthRequired } from '../src/features/auth/AuthRequired.tsx'
 import { AuthPage } from '../src/pages/AuthPage.tsx'
@@ -16,6 +16,35 @@ import { createClient } from '@supabase/supabase-js'
 import { authOptionsForDocument } from '../src/lib/supabase.ts'
 import { beginGoogleSignIn, finishGoogleSignIn, googleCallbackPath, googleStartPath, prepareGoogleSignIn } from '../src/features/auth/googleOAuth.ts'
 import { memoryStorage, sdkWindow } from './auth-browser-fixture.mjs'
+import { googleUserInfoHandler } from '../../../supabase/functions/google-userinfo/handler.ts'
+
+test('Google UserInfo only forwards authoritative, verified identities to Supabase', async () => {
+  const request = new Request('https://edge.example.test/google-userinfo', { headers: { Authorization: 'Bearer google-fixture' } })
+  const claims = { sub: 'google-subject', email_verified: true, name: 'Cards Test', role: 'admin' }
+  const respond = extras => async (url, options) => {
+    assert.equal(url, 'https://openidconnect.googleapis.com/v1/userinfo')
+    assert.equal(options.headers.Authorization, 'Bearer google-fixture')
+    assert.equal(options.redirect, 'error')
+    return Response.json({ ...claims, ...extras })
+  }
+
+  for (const identity of [{ email: 'test@gmail.com' }, { email: 'T.est+cards@googlemail.com' }, { email: 'test@acme.test', hd: 'acme.test' }]) {
+    const response = await googleUserInfoHandler(request, respond(identity))
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('Cache-Control'), 'no-store')
+    assert.deepEqual(await response.json(), { sub: claims.sub, email: normalizeSignupEmail(identity.email), email_verified: true, name: claims.name })
+  }
+  for (const identity of [
+    { email: 'test@external.test' }, { email: 'test@external.test', hd: '' },
+    { email: 'test@gmail.com', email_verified: false }, { email: 'test@gmail.com', email_verified: 'true' },
+    { email: 'test@gmail.com', sub: '' }, { email: 'test@gmail.com@other.test', hd: 'other.test' },
+  ]) assert.equal((await googleUserInfoHandler(request, respond(identity))).status, 403)
+
+  assert.equal((await googleUserInfoHandler(new Request(request.url))).status, 401)
+  assert.equal((await googleUserInfoHandler(new Request(request.url, { method: 'POST' }))).status, 405)
+  assert.equal((await googleUserInfoHandler(request, async () => new Response(null, { status: 401 }))).status, 401)
+  assert.equal((await googleUserInfoHandler(request, async () => { throw new Error('offline') })).status, 502)
+})
 
 test('Google uses PKCE in its own documents and keeps email callbacks implicit', () => {
   for (const path of [googleStartPath, googleCallbackPath]) {
@@ -54,7 +83,7 @@ test('Google starts with a real SDK challenge and exchanges only the matching at
       return redirect
     }
     const valid = await begin('/valhalla-space/points')
-    assert.equal(authorizationUrl.searchParams.get('provider'), 'google')
+    assert.equal(authorizationUrl.searchParams.get('provider'), 'custom:cards-google')
     assert.equal(authorizationUrl.searchParams.get('code_challenge_method'), 's256')
     assert.match(authorizationUrl.searchParams.get('code_challenge'), /^[A-Za-z0-9_-]{43}$/)
     assert.deepEqual(await finishGoogleSignIn(callbackClient, valid), { userId: 'same-user', returnTo: '/valhalla-space/points' })
@@ -99,6 +128,14 @@ test('MFA keeps the existing Platform continuation and safely carries other logi
   assert.equal(mfaLoginDestination('/'), '/auth/mfa?returnTo=%2F')
   assert.equal(mfaLoginDestination('/points'), '/auth/mfa?returnTo=%2Fpoints')
   assert.equal(mfaLoginDestination('//example.test'), '/auth/mfa?returnTo=%2Fprofile')
+})
+
+test('only duplicate email signup errors share the generic confirmation response', () => {
+  assert.equal(isExistingSignup({ code: 'user_already_exists' }), true)
+  assert.equal(isExistingSignup({ code: 'email_exists' }), true)
+  for (const error of [null, {}, { code: 'weak_password' }, { code: 'captcha_failed' }]) {
+    assert.equal(isExistingSignup(error), false)
+  }
 })
 
 const session = id => ({ user: { id, email: `${id}@example.test` } })

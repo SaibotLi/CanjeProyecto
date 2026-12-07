@@ -3,6 +3,7 @@ import { safeAuthDestination } from './authNavigation'
 
 export const googleStartPath = '/auth/oauth/start'
 export const googleCallbackPath = '/auth/oauth/callback'
+const googleProvider = 'custom:cards-google'
 const pendingKey = 'canje.google-oauth'
 const maxAge = 10 * 60 * 1000
 const nonceFormat = /^[a-f0-9-]{36}$/
@@ -43,8 +44,8 @@ export async function beginGoogleSignIn(client: AppClient) {
   const redirect = new URL(googleCallbackPath, window.location.origin)
   redirect.searchParams.set('attempt', intent.nonce)
   const { data, error } = await client.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: redirect.href, scopes: 'openid', skipBrowserRedirect: true },
+    provider: googleProvider,
+    options: { redirectTo: redirect.href, skipBrowserRedirect: true },
   })
   if (error || !data.url) throw new Error('Inicio de Google no disponible.')
   // The client for this document must generate its own PKCE verifier.

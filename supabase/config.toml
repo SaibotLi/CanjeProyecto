@@ -69,3 +69,7 @@ enabled = true
 [analytics]
 enabled = false
 # Local log analytics is not required for the schema-foundation sprint.
+
+[functions.google-userinfo]
+# The function validates the Google bearer upstream. It does not receive a Supabase JWT.
+verify_jwt = false

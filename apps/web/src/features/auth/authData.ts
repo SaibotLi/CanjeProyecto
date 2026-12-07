@@ -41,6 +41,11 @@ export function authMessage(error: unknown): string {
   if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'Esperá un momento antes de volver a intentarlo.'
   return 'No pudimos completar la solicitud. Revisá tu conexión e intentá de nuevo.'
 }
+
+export function isExistingSignup(error: unknown): boolean {
+  if (!error || typeof error !== 'object' || !('code' in error)) return false
+  return error.code === 'user_already_exists' || error.code === 'email_exists'
+}
 export function authRedirect(path: '/auth/callback' | '/auth/recovery', origin = window.location.origin): string {
   return new URL(path, origin).href
 }

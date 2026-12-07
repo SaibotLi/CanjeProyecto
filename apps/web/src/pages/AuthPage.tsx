@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext'
-import { authMessage, readProfile, requestRecovery, resendSignupConfirmation, signUp } from '../features/auth/authData'
+import { authMessage, isExistingSignup, readProfile, requestRecovery, resendSignupConfirmation, signUp } from '../features/auth/authData'
 import { mfaLoginDestination, normalLoginDestination, rememberSignupDestination } from '../features/auth/authNavigation'
 import { needsMfa } from '../features/auth/sessionStore'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
@@ -40,9 +40,9 @@ export function AuthPage({ mode }: { mode: Mode }) {
       if (mode === 'register') {
         rememberSignupDestination(location.state?.returnTo)
         const result = await signUp(client, email, password, undefined, captchaToken||undefined)
-        if (result.error) throw result.error
+        if (result.error && !isExistingSignup(result.error)) throw result.error
         setPassword(''); setConfirmation(''); setStatus('success')
-        if (result.data.session) navigate('/profile', { replace: true })
+        if (result.data?.session) navigate('/profile', { replace: true })
       } else if (mode === 'forgot') {
         const result = await requestRecovery(client, email, undefined, captchaToken||undefined)
         if (result.error) throw result.error

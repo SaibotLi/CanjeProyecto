@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { platformBrand } from '../config/platform'
+import { googleAuthEnabled } from '../lib/env'
 
 /** Factual account notice, separate from the commercial privacy page. */
 export function AccountInformationPage() {
@@ -12,6 +13,7 @@ export function AccountInformationPage() {
       <p>El correo permite identificar y recuperar tu cuenta. Podés personalizar tu nombre, avatar y perfil. La actividad de fidelización incluye el código personal, consumos confirmados, puntos, logros, canjes y premios. La sesión y los registros técnicos permiten mantener el acceso y operar el servicio.</p>
     </section>
     <section>
+      {googleAuthEnabled && <><h2>Ingreso con Google</h2><p>Si elegís continuar con Google, Cards recibe el identificador de tu cuenta de Google, tu correo y datos básicos de perfil como el nombre y la imagen. Usa estos datos para identificar tu cuenta e iniciar sesión. Los permisos sobre cada comercio se administran en Cards.</p></>}
       <h2>Quién puede ver la actividad</h2>
       <p>La actividad y el saldo corresponden a cada comercio. El personal autorizado puede validar operaciones de ese comercio y su administración consultar los datos necesarios para gestionar el programa. El ranking, cuando está habilitado, muestra puntos por compras y un alias o nombre abreviado a otros usuarios con cuenta; desde tu perfil podés elegir un apodo o mostrar iniciales.</p>
     </section>
