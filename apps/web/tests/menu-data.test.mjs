@@ -73,7 +73,7 @@ test('existing card renders cents, fallback, exhausted/featured and optional est
   assert.match(markup(true), /Sin imagen de Bebida/)
   assert.match(markup(true), /AGOTADO/)
   assert.match(markup(true), /RECOMENDADO/)
-  assert.match(markup(true), /6 puntos estimados/)
+  assert.match(markup(true), /6 puntos al confirmar el consumo/)
   assert.doesNotMatch(markup(false), /drink-points/)
   assert.doesNotMatch(markup(true), /<img/)
 })

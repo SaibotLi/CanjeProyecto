@@ -48,7 +48,6 @@ export function MenuPage() {
       {menu && <MenuSection category={category} items={menu.items.filter(item => item.categoryId === category.id)} currencyPerPoint={menu.previewCurrencyPerPoint} pointsEnabled={pointsEnabled} paletteItemId={paletteItem?.id} onEditPalette={canEdit?()=>{setPaletteSaved(false);setEditorOwner(auth.session!.user.id)}:undefined} />}
       {index === 0 && menu&&pointsEnabled && <PointsOnboarding businessName={business.name} rewardsPath={businessPath(business.slug,'rewards')} />}
     </Fragment>)}
-    {state.status === 'success' && <p className="menu-endnote">Precios en {business.currency}{pointsEnabled&&<> · Puntos estimados por producto, no un saldo.<br />La suma de estimaciones puede diferir de los puntos de un consumo total.</>}</p>}
     {business.presentation.google_maps_url && isGoogleMapsUrl(business.presentation.google_maps_url) && <footer className="menu-review"><a className="button-secondary" href={business.presentation.google_maps_url} target="_blank" rel="noopener noreferrer">Dejanos tu reseña en Google Maps</a></footer>}
   </div>
 }

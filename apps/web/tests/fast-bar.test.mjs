@@ -168,7 +168,7 @@ test('Reward progress displays projected points and accessible progress',()=>{
  const html=renderToStaticMarkup(React.createElement(RewardProgress,{offers,balance:0n,estimate:60n}))
  assert.match(html,/90 PTS/)
  assert.match(html,/value="40"/)
- assert.match(html,/estimado/)
+ assert.match(html,/Al confirmar este pedido/)
 })
 
 test('Purchase errors preserve unknown intent and rotate only explicit idempotency conflicts',async()=>{
