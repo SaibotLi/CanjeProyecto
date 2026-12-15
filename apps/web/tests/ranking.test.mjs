@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   defaultRankingSettings,
   prizeForRank,
+  formatRankingPeriod,
   pointsToPodium,
   rankMedal,
   readBusinessRanking,
@@ -13,6 +14,12 @@ import { closeRankingPeriod } from '../src/features/ranking/rankingData.ts'
 import { readFileSync } from 'node:fs'
 
 const businessId = 'a11a0000-0000-4000-8000-000000000001'
+
+test('Ranking dates use readable labels for monthly and weekly periods', () => {
+  assert.equal(formatRankingPeriod('2026-12'), 'Diciembre de 2026')
+  assert.equal(formatRankingPeriod('2027-01'), 'Enero de 2027')
+  assert.equal(formatRankingPeriod('2026-W04'), 'Semana 4 de 2026')
+})
 
 test('Default ranking prizes match monthly 250/150/75 and smaller weekly awards', () => {
   assert.equal(validRankingSettings(defaultRankingSettings), true)

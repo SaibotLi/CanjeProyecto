@@ -86,6 +86,15 @@ export function rankMedal(rank: number): string {
   return `#${rank}`
 }
 
+const monthFormatter = new Intl.DateTimeFormat('es-AR', {month: 'long', year: 'numeric', timeZone: 'UTC'})
+
+export function formatRankingPeriod(key: string): string {
+  const [year, interval] = key.split('-')
+  if (interval.startsWith('W')) return `Semana ${Number(interval.slice(1))} de ${year}`
+  const month = monthFormatter.format(new Date(`${key}-01T00:00:00Z`))
+  return month[0].toUpperCase() + month.slice(1)
+}
+
 export function prizeForRank(settings: RankingSettings, kind: RankingPeriodKind, rank: number): number {
   if (kind === 'weekly') {
     if (rank === 1) return settings.weekly_top1_points

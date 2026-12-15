@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AuthRequired } from '../features/auth/AuthRequired'
 import { useAuth } from '../features/auth/authContext'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
+import { Icon } from '../components/Icon'
 import { PageHeading } from '../components/PageHeading'
 import { PointsBadge } from '../components/PointsBadge'
 import { useBusiness } from '../features/business/businessContext'
@@ -11,6 +12,7 @@ import { formatPoints } from '../features/loyalty/loyaltyData'
 import { closeRankingPeriod, readBusinessRanking } from '../features/ranking/rankingData'
 import {
   prizeForRank,
+  formatRankingPeriod,
   pointsToPodium,
   preferredRankingPeriod,
   rankingPeriodEnabled,
@@ -128,7 +130,7 @@ function RankingBoard() {
   if (loading) {
     return (
       <div className="ranking-workspace">
-        <PageHeading eyebrow={business.name} title="Ranking de puntos" description="Cargando tabla de posiciones." />
+        <PageHeading eyebrow={business.name} title="Ranking de canjes" description="Cargando tabla de posiciones." />
         <AuthStatus message="Consultando posiciones del período." />
       </div>
     )
@@ -155,7 +157,12 @@ function RankingBoard() {
 
   const snap = data.current
   if (snap && snap.metric !== 'redeemed_points') return <section className="auth-panel"><h1>Ranking en actualización</h1><p>El ranking por canjes estará disponible cuando se actualice el servidor.</p></section>
+  const self = snap?.self_entry
   const podiumGap = snap ? pointsToPodium(snap) : null
+  const previous = data.previous
+  const showClosure = data.is_admin && previous && (
+    previous.entries.length > 0 || !!data.previous_awards?.length || !!data.pending_months?.length || !!awardMessage
+  )
   const settings = data.settings
   const confirmationPending = confirmationKey === `${requestKey}:${data.previous?.period_key}`
 
@@ -171,61 +178,71 @@ function RankingBoard() {
     <div className="ranking-workspace">
       <PageHeading
         eyebrow={business.name}
-        title="Ranking de puntos"
-        description="Competí con los puntos usados en premios confirmados. Tu saldo permanece privado."
+        title="Ranking de canjes"
+        description="Los puntos que usás al canjear premios cuentan cuando el personal confirma la entrega."
       />
 
       {!data.enabled && data.is_admin && (
         <AuthStatus message="El ranking está desactivado para clientes. Solo vos lo ves como Admin; podés activarlo en Mi comercio." />
       )}
 
-      <div className="ranking-tabs" role="tablist" aria-label="Período del ranking">
-        {settings.monthly_enabled && (
-          <button
-            type="button"
-            role="tab"
-            disabled={awardBusy}
-            aria-selected={period === 'monthly'}
-            className={`ranking-tab${period === 'monthly' ? ' is-active' : ''}`}
-            onClick={() => switchPeriod('monthly')}
-          >
-            Ranking mensual
-          </button>
-        )}
-        {settings.weekly_enabled && (
-          <button
-            type="button"
-            role="tab"
-            disabled={awardBusy}
-            aria-selected={period === 'weekly'}
-            className={`ranking-tab${period === 'weekly' ? ' is-active' : ''}`}
-            onClick={() => switchPeriod('weekly')}
-          >
-            Ranking semanal
-          </button>
-        )}
+      {settings.monthly_enabled && settings.weekly_enabled && <div className="ranking-tabs" role="group" aria-label="Período del ranking">
+        <button
+          type="button"
+          disabled={awardBusy}
+          aria-pressed={period === 'monthly'}
+          className={`ranking-tab${period === 'monthly' ? ' is-active' : ''}`}
+          onClick={() => switchPeriod('monthly')}
+        >
+          Mensual
+        </button>
+        <button
+          type="button"
+          disabled={awardBusy}
+          aria-pressed={period === 'weekly'}
+          className={`ranking-tab${period === 'weekly' ? ' is-active' : ''}`}
+          onClick={() => switchPeriod('weekly')}
+        >
+          Semanal
+        </button>
+      </div>}
+
+      <div className="ranking-overview">
+        <section className="ranking-self-card" aria-labelledby="ranking-self-title">
+          <h2 id="ranking-self-title"><Icon name="user" /> Tu posición</h2>
+          <div className="ranking-self-score">
+            <strong>{self ? `Puesto #${self.rank}` : 'Sin posición todavía'}</strong>
+            <span className="ranking-self-points">
+              <PointsBadge large>{formatPoints(self?.points ?? '0')} PTS</PointsBadge>
+              <small>usados en canjes confirmados</small>
+            </span>
+          </div>
+          <p>{self && self.rank <= 3 ? '¡Estás entre los tres primeros!' :
+            podiumGap !== null ? `Te faltan ${formatPoints(podiumGap)} puntos usados en canjes para superar el tercer puesto.` :
+            self ? 'Seguí canjeando premios para subir de puesto.' : 'Un canje confirmado te permite entrar al ranking.'}</p>
+          <Link className="button-primary" to={businessPath(business.slug, 'rewards')}>Ver premios para canjear</Link>
+        </section>
+
+        <section className="ranking-prize-banner" aria-labelledby="ranking-prizes-title">
+          <header>
+            <h2 id="ranking-prizes-title"><Icon name="trophy" /> {period === 'monthly' ? 'Premios del mes' : 'Premios de la semana'}</h2>
+            {snap && <p className="muted">{formatRankingPeriod(snap.period_key)}</p>}
+          </header>
+          <ol className="ranking-prize-chips">
+            {[1, 2, 3].map(rank => {
+              const prize = prizeForRank(settings, period, rank)
+              return <li key={rank} className={`ranking-prize-chip ranking-place-${rank}`}>
+                <RankingMedal rank={rank} />
+                <div><strong>Puesto {rank}</strong>
+                  {prize > 0 ? <PointsBadge>+{formatPoints(String(prize))} PTS</PointsBadge> : <span className="muted">Reconocimiento</span>}
+                </div>
+              </li>
+            })}
+          </ol>
+          {period === 'monthly' && <p className="muted">Los tres primeros también reciben un marco exclusivo y un título al cierre del mes.</p>}
+        </section>
       </div>
 
-      <section className="ranking-prize-banner" aria-label="Premios del período">
-        <h2>{snap?.period_label ?? (period === 'weekly' ? 'Ranking semanal' : 'Ranking mensual')}</h2>
-        <div className="ranking-prize-chips">
-          {[1, 2, 3].map(rank => <span key={rank} className={`ranking-prize-chip ranking-place-${rank}`}>
-            <RankingMedal rank={rank} />
-            <span>Top {rank}: {prizeForRank(settings, period, rank) > 0 ? `${formatPoints(String(prizeForRank(settings, period, rank)))} PTS` : 'Reconocimiento'}</span>
-          </span>)}
-        </div>
-      </section>
-
-      {period === 'monthly' && <p className="context-note">Los tres primeros del mes desbloquean un marco exclusivo y un título al confirmar el cierre oficial.</p>}
-      <section className="ranking-self-card" aria-label="Tu marca actual">
-        <div>
-          <strong>{snap?.self_entry ? '#' + snap.self_entry.rank : 'Sin posición todavía'}</strong>
-          <div>Tu marca: {formatPoints(snap?.self_entry?.points ?? '0')} PTS usados</div>
-        </div>
-        <p>{snap?.self_entry && snap.self_entry.rank <= 3 ? '¡Estás en el Top 3!' :
-          podiumGap !== null ? 'Te faltan ' + formatPoints(podiumGap) + ' PTS para superar el tercer puesto.' :
-          'Hay lugar en el podio: confirmá tu primer canje.'}</p>
-      </section>
       {!!snap?.entries.length && <section className="ranking-podium-board" aria-labelledby="ranking-podium-title">
         <img className="ranking-crown" src="/ranking/crown.webp" width={184} height={146} alt="" aria-hidden="true" onError={e=>{e.currentTarget.hidden=true}} />
         <header className="ranking-podium-heading">
@@ -265,15 +282,17 @@ function RankingBoard() {
                 </div>
                 <div className="ranking-score">
                   <PointsBadge>{formatPoints(entry.points)} PTS usados</PointsBadge>
-                  
                 </div>
               </li>
             )
           })}
         </ol>
       ) : !snap?.entries.length ? (
-        <section className="admin-card">
-          <p className="muted">Aún no hay canjes confirmados en este período.</p>
+        <section className="ranking-empty" aria-labelledby="ranking-empty-title">
+          <Icon name="trophy" />
+          <div><h2 id="ranking-empty-title">El podio sigue abierto</h2>
+            <p className="muted">Todavía no hay canjes confirmados en este período.</p>
+          </div>
         </section>
       ) : null}
 
@@ -282,61 +301,66 @@ function RankingBoard() {
         <Link className="text-link" to={businessPath(business.slug, 'profile')}>Mi perfil</Link>.
       </p>
 
-      {data.is_admin && data.previous && (
-        <section className="ranking-admin-closure">
-          <h2>Administración · Cierre pendiente ({data.previous.period_label})</h2>
-          {!!data.pending_months?.length && <p className="muted">Meses pendientes (del más antiguo al más reciente): {data.pending_months.join(' · ')}</p>}
-          {data.previous_closed === true ? (
-            <>
-              {!!data.pending_months?.length && <button className="button-secondary" type="button" onClick={retryLoad}>Revisar siguiente mes pendiente</button>}
-              <AuthStatus message="Cierre definitivo. Los premios acreditados se conservan en el historial, incluso si hay ajustes posteriores." />
-              {data.previous_awards?.length ? <ul className="ranking-list" aria-label="Premios acreditados del cierre">
-                {data.previous_awards.map(award => <li key={award.rank} className="ranking-row">
-                  <span className="ranking-rank-badge"><RankingMedal rank={award.rank} /></span>
-                  <span>Premio acreditado · Puesto {award.rank}</span>
-                  <PointsBadge>+{formatPoints(award.points_awarded)} PTS</PointsBadge>
-                </li>)}
-              </ul> : <p className="muted">No se emitieron puntos por este cierre.</p>}
-            </>
-          ) : data.previous.entries.length === 0 ? (
-            <p className="muted">No hubo canjes en el período anterior cerrado.</p>
-          ) : (
-            <>
-              <ol className="ranking-list">
-                {data.previous.entries.slice(0, 3).map(entry => {
-                  const awarded = data.previous_awards?.find(a => a.rank === entry.rank)
-                  return (
-                    <li key={`prev:${entry.rank}`} className="ranking-row">
-                      <span className="ranking-rank-badge"><RankingMedal rank={entry.rank} /></span>
-                      <div className="ranking-player">
-                        <span className="ranking-player-name">{entry.label}</span>
-                        <span className="ranking-player-meta">
-                          {awarded
-                            ? `Premiado con +${formatPoints(awarded.points_awarded)} PTS`
-                            : `Premio configurado: +${formatPoints(String(prizeForRank(settings, period, entry.rank)))} PTS`}
-                        </span>
-                      </div>
-                      <PointsBadge>{formatPoints(entry.points)} PTS usados</PointsBadge>
-                    </li>
-                  )
-                })}
-              </ol>
-              <div>
-                <button
-                  type="button"
-                  className="button-primary"
-                  disabled={awardBusy || !data.enabled || data.previous_closed !== false}
-                  onClick={() => { void handleAwardPrevious() }}
-                >
-                  {awardBusy ? 'Confirmando.' : confirmationPending ? `Confirmar cierre ${data.previous.period_key}` : 'Revisar cierre y acreditar premios'}
-                </button>
-                {confirmationPending && <><p className="muted">El cierre usa los canjes confirmados al confirmar. Los premios no pueden volver a emitirse ni modificarse; tu propia posición no recibe puntos.</p><button type="button" className="button-secondary" disabled={awardBusy} onClick={() => setConfirmationKey('')}>Cancelar</button></>}
-                {data.previous_closed === undefined && <p className="muted">La acreditación del cierre estará disponible después de actualizar el servidor.</p>}
-              </div>
-            </>
-          )}
-          {awardMessage && <AuthStatus error={awardError} message={awardMessage} />}
-        </section>
+      {showClosure && (
+        <details className="ranking-admin-closure" open={awardBusy || !!awardMessage || undefined}>
+          <summary>
+            <span>{data.previous_closed ? 'Cierre confirmado' : 'Cierre pendiente'}</span>
+            <small>{formatRankingPeriod(previous.period_key)}</small>
+          </summary>
+          <div className="ranking-closure-content">
+            {!!data.pending_months?.length && <p className="muted">Meses pendientes · {data.pending_months.map(formatRankingPeriod).join(' · ')}</p>}
+            {data.previous_closed === true ? (
+              <>
+                {!!data.pending_months?.length && <button className="button-secondary" type="button" onClick={retryLoad}>Revisar siguiente mes pendiente</button>}
+                <AuthStatus message="Cierre definitivo. Los premios acreditados se conservan en el historial, incluso si hay ajustes posteriores." />
+                {data.previous_awards?.length ? <ul className="ranking-list" aria-label="Premios acreditados del cierre">
+                  {data.previous_awards.map(award => <li key={award.rank} className="ranking-row">
+                    <span className="ranking-rank-badge"><RankingMedal rank={award.rank} /></span>
+                    <span>Premio acreditado · Puesto {award.rank}</span>
+                    <PointsBadge>+{formatPoints(award.points_awarded)} PTS</PointsBadge>
+                  </li>)}
+                </ul> : <p className="muted">No se emitieron puntos por este cierre.</p>}
+              </>
+            ) : previous.entries.length === 0 ? (
+              <p className="muted">Este período no tiene canjes confirmados.</p>
+            ) : (
+              <>
+                <ol className="ranking-list">
+                  {previous.entries.slice(0, 3).map(entry => {
+                    const awarded = data.previous_awards?.find(a => a.rank === entry.rank)
+                    return (
+                      <li key={`prev:${entry.rank}`} className="ranking-row">
+                        <span className="ranking-rank-badge"><RankingMedal rank={entry.rank} /></span>
+                        <div className="ranking-player">
+                          <span className="ranking-player-name">{entry.label}</span>
+                          <span className="ranking-player-meta">
+                            {awarded
+                              ? `Premiado con +${formatPoints(awarded.points_awarded)} PTS`
+                              : `Premio configurado: +${formatPoints(String(prizeForRank(settings, period, entry.rank)))} PTS`}
+                          </span>
+                        </div>
+                        <PointsBadge>{formatPoints(entry.points)} PTS usados</PointsBadge>
+                      </li>
+                    )
+                  })}
+                </ol>
+                <div>
+                  <button
+                    type="button"
+                    className="button-primary"
+                    disabled={awardBusy || !data.enabled || data.previous_closed !== false}
+                    onClick={() => { void handleAwardPrevious() }}
+                  >
+                    {awardBusy ? 'Confirmando…' : confirmationPending ? 'Confirmar cierre' : 'Revisar cierre y acreditar premios'}
+                  </button>
+                  {confirmationPending && <><p className="muted">El cierre usa los canjes confirmados al confirmar. Los premios no pueden volver a emitirse ni modificarse; tu propia posición no recibe puntos.</p><button type="button" className="button-secondary" disabled={awardBusy} onClick={() => setConfirmationKey('')}>Cancelar</button></>}
+                  {data.previous_closed === undefined && <p className="muted">La acreditación del cierre estará disponible después de actualizar el servidor.</p>}
+                </div>
+              </>
+            )}
+            {awardMessage && <AuthStatus error={awardError} message={awardMessage} />}
+          </div>
+        </details>
       )}
     </div>
   )

@@ -3,13 +3,36 @@
 .ranking-tab { min-height: 44px; padding: .5rem 1rem; border-radius: .75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-muted); font-weight: 600; cursor: pointer; }
 .ranking-tab.is-active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 
-.ranking-prize-banner { display: grid; gap: .45rem; padding: 1rem 1.15rem; border-radius: 1rem; border: 1px solid color-mix(in srgb, var(--color-primary) 40%, var(--color-border)); background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)) 0%, var(--color-surface) 100%); }
-.ranking-prize-banner h2 { margin: 0; font-size: 1.05rem; font-family: var(--font-display); letter-spacing: .01em; }
-.ranking-prize-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
-.ranking-prize-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .65rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-bg); font-size: .78rem; font-weight: 700; }
-
-.ranking-self-card { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .9rem 1.1rem; border-radius: .95rem; border: 2px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)); }
-.ranking-self-card strong { font-size: 1rem; }
+.ranking-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.ranking-self-card, .ranking-prize-banner, .ranking-empty {
+  min-width: 0;
+  padding: clamp(.9rem, 3vw, 1.35rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+.ranking-self-card, .ranking-prize-banner { display: grid; align-content: start; justify-items: start; gap: .85rem; }
+.ranking-self-card { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); }
+.ranking-overview h2, .ranking-empty h2 { font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+.ranking-overview h2 { display: flex; align-items: center; gap: .5rem; }
+.ranking-overview h2 svg, .ranking-empty > svg { flex: none; color: var(--color-primary); }
+.ranking-self-score { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+.ranking-self-score > strong { font-size: clamp(1.1rem, 3vw, 1.45rem); line-height: 1.3; }
+.ranking-self-points { display: grid; gap: .35rem; justify-items: start; }
+.ranking-self-points small { color: var(--color-text-muted); font-size: .75rem; }
+.ranking-self-card > p { color: var(--color-text-muted); font-size: .88rem; }
+.ranking-prize-banner header p { margin-top: .3rem; }
+.ranking-prize-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; width: 100%; padding: 0; margin: 0; list-style: none; }
+.ranking-prize-chip { display: grid; justify-items: center; gap: .3rem; padding: .5rem .18rem; border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-bg); min-width: 0; }
+.ranking-prize-chip > div { display: grid; justify-items: center; gap: .3rem; min-width: 0; text-align: center; }
+.ranking-prize-chip strong { font-size: .78rem; }
+.ranking-prize-chip .points-badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: clamp(.58rem, 2.5vw, .82rem); }
+.ranking-prize-chip div > .muted { font-size: clamp(.6rem, 2.5vw, .75rem); overflow-wrap: anywhere; }
+.ranking-empty { display: flex; align-items: center; gap: .75rem; }
+.ranking-empty p { margin-top: .25rem; }
+@media (min-width: 760px) {
+  .ranking-overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+}
 
 .ranking-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
 .ranking-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: .9rem; border: 1px solid var(--color-border); background: var(--color-surface); }
@@ -23,8 +46,11 @@
 .ranking-score { text-align: right; display: grid; gap: .1rem; justify-items: end; }
 .ranking-score small { font-size: .72rem; color: var(--color-text-muted); }
 
-.ranking-admin-closure { display: grid; gap: .75rem; padding: 1rem 1.15rem; border-radius: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
-.ranking-admin-closure h2 { margin: 0; font-size: 1.05rem; }
+.ranking-admin-closure { border-radius: .75rem; border: 1px solid var(--color-border); background: var(--color-surface); }
+.ranking-admin-closure summary { cursor: pointer; min-height: 44px; padding: .7rem 1rem; font-size: .9rem; font-weight: 650; }
+.ranking-admin-closure summary small { display: inline-block; margin-inline-start: .55rem; color: var(--color-text-muted); font-size: .8rem; font-weight: 500; }
+.ranking-closure-content { display: grid; gap: .75rem; padding: .25rem 1rem 1rem; }
+.ranking-closure-content .ranking-list > li > .points-badge { max-width: 100%; white-space: normal; }
 .ranking-privacy-box { display: grid; gap: .6rem; padding: 1rem; border-radius: .95rem; border: 1px solid var(--color-border); background: var(--color-surface); }
 .ranking-privacy-box h2 { margin: 0; font-size: 1rem; }
 
@@ -65,7 +91,7 @@
 .ranking-podium-prize-label { font-size:.75rem; color:var(--color-text-muted); }
 .ranking-podium-prize strong { font-size:.9rem; overflow-wrap:anywhere; }
  .ranking-medal { flex: 0 0 auto; display: block; width: clamp(3rem, 6vw, 4.6rem); height: auto; object-fit: contain; }
-.ranking-prize-chip { border-color:var(--rank-metal); }
+.ranking-prize-chip { border-top: 2px solid var(--rank-metal); }
 .ranking-prize-chip .ranking-medal { width:1.35rem; height:1.65rem; }
 .ranking-rank-badge .ranking-medal { width:1.75rem; height:2.1rem; }
 .ranking-self-card p { margin: 0; }
@@ -77,8 +103,6 @@
   .ranking-podium-result { gap:.5rem; }
   .ranking-podium-score { justify-content:flex-start; }
   .ranking-row { padding:.6rem; gap:.4rem; }
-  .ranking-prize-banner { padding:.8rem; }
-  .ranking-prize-chip { padding:.25rem .45rem; font-size:.72rem; }
 }
 /* Mirror the sketch's three distinct columns when the horizontal frame fits. */
 @media (min-width: 760px) {
