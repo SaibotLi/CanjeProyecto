@@ -59,7 +59,7 @@
 @media (prefers-reduced-motion: reduce) { .achievement-identity::after { animation: none !important; } }
 
 /* The actual reward card is the header account control, not a duplicate in the page. */
-.header-profile-card { margin-left: auto; padding: 0; border: 0; border-radius: 1rem; background: transparent; color: inherit; cursor: pointer; text-align: left; flex: 0 1 19rem; min-width: 0; }
+.header-profile-card { margin-left: auto; padding: 0; border: 0; border-radius: 1rem; background: transparent; color: inherit; cursor: pointer; text-align: left; min-width: 0; }
 .header-profile-card .achievement-identity-compact { padding: .6rem .9rem; gap: .8rem; border-radius: 1rem; }
 .achievement-identity.achievement-identity-compact { gap: .8rem; padding: .6rem .9rem; }
 .achievement-identity-compact .user-avatar { width: 48px; height: 48px; }
@@ -67,20 +67,12 @@
 .achievement-identity-compact .achievement-user-name { font-size: 1.1rem; }
 .achievement-identity-compact .achievement-equipped-title { font-size: .72rem; }
 .achievement-identity-compact .achievement-identity-copy { gap: .2rem; }
-.header-inner .location-label { display: none; }
 @media (max-width: 600px) {
-  .header-inner { gap: .7rem; padding-inline: 1rem; }
-  .header-inner .brand-logo { width: 30px; height: 30px; }
-  .header-inner .brand-lockup { gap: .4rem; flex: 1 1 42%; }
-  .header-inner .brand-copy strong { font-size: 1rem; letter-spacing: .02em; }
-  .header-inner .brand-copy small { font-size: .5rem; }
-  .header-profile-card { flex: 0 1 54%; }
   .achievement-identity.achievement-identity-compact, .header-profile-card .achievement-identity-compact { gap: .5rem; padding: .5rem; }
   .achievement-identity-compact .user-avatar { width: 36px; height: 36px; }
   .achievement-identity-compact .user-avatar svg { width: 20px; height: 20px; }
   .achievement-identity-compact .achievement-user-name { font-size: .95rem; }
   .achievement-identity-compact .achievement-equipped-title { font-size: .6rem; overflow-wrap: anywhere; }
-  .admin-header-actions .header-profile-card { flex-basis: 16rem; }
 }
 
 .achievement-bonus-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: 0; }

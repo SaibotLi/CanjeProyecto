@@ -25,13 +25,18 @@ export function ProfileIdentity({compact = false}: {compact?: boolean}) {
 }
 
 const QuickProfileEditor=lazy(async()=>({default:(await import('./QuickProfileEditor')).QuickProfileEditor}))
-export function ProfilePopover({editable=true}:{editable?:boolean}={}) {
+function ProfileTriggerAvatar() {
+  const avatar = useAvatar()
+  return <AvatarImage {...avatar}/>
+}
+
+export function ProfilePopover({editable=true, avatarOnly=false}:{editable?:boolean; avatarOnly?:boolean}={}) {
   const dialog = useRef<HTMLDialogElement>(null), auth=useAuth(),[open,setOpen]=useState(false)
   const business=useBusinessOptional()?.business
   const close=()=>{dialog.current?.close();setOpen(false)}
   return <>
-    <button type="button" className="header-profile-card" aria-label="Abrir tarjeta de perfil" aria-haspopup="dialog" onClick={() => {setOpen(true);dialog.current?.showModal()}}>
-      <ProfileIdentity compact />
+    <button type="button" className={avatarOnly ? 'header-profile-card header-profile-avatar' : 'header-profile-card'} aria-label="Abrir tarjeta de perfil" aria-haspopup="dialog" onClick={() => {setOpen(true);dialog.current?.showModal()}}>
+      {avatarOnly ? <ProfileTriggerAvatar /> : <ProfileIdentity compact />}
     </button>
     <dialog ref={dialog} className="profile-popover" aria-labelledby="profile-popover-title" onClose={e=>{if(!e.currentTarget.open)setOpen(false)}} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div className="profile-popover-heading">

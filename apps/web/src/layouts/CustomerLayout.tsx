@@ -3,10 +3,9 @@ import {Link,Outlet,useLocation,matchPath} from 'react-router-dom'
 import {Navigation} from '../components/Navigation'
 import {useAuthority} from '../features/authority/authorityContext'
 import {useBusinessOptional} from '../features/business/businessContext'
-import {BusinessBrand} from '../features/business/BusinessBrand'
+import {SiteHeader} from '../components/SiteHeader'
 import {businessPath} from '../features/business/businessRoutes'
 import {platformBrand} from '../config/platform'
-import {ProfilePopover} from '../features/achievements/ProfileRewards'
 import {ManagementNavigation} from '../features/admin/ManagementNavigation'
 import {BrandMark} from '../components/BrandMark'
 
@@ -15,13 +14,14 @@ export function CustomerLayout(){
   const pathname=useLocation().pathname
   const isMenu=!!business&&!!matchPath({path:businessPath(business.slug),end:true},pathname)
   const currentOperator=authority.status==='ready'&&!authority.checking&&authority.data?.operatorTenant?.id===business?.id?authority.data?.operatorTenant:null
-  const isWork=!!business&&!!currentOperator&&pathname===businessPath(business.slug,'operar')
+  const isOperations=!!business&&pathname===businessPath(business.slug,'operar')
+  const isWork=isOperations&&!!currentOperator
   const isAdmin=authority.status==='ready'&&!authority.checking&&authority.data?.tenant?.id===business?.id&&!!business
   const p=business?.presentation
   useEffect(()=>{document.title=business?`${business.name} · Carta`:platformBrand.name},[business?.name,business])
   return <div className={isMenu?'app-shell menu-app':isWork?'app-shell work-shell':'app-shell'}>
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
-    <header className="site-header"><div className="header-inner"><BusinessBrand/>{business&&<span className="location-label">{[p?.city,p?.region].filter(Boolean).join(' · ')}</span>}<ProfilePopover/></div></header>
+    <SiteHeader avatarOnly={isOperations}/>
     {!isWork&&<Navigation/>}
     <main id="main-content" className={isMenu?'main-container menu-main':'main-container'}>{isWork&&<ManagementNavigation slug={business.slug} loyaltyEnabled={business.loyaltyEnabled} role={currentOperator.role}/>}<Outlet/></main>
     <footer className="site-footer business-footer">

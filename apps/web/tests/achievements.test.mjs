@@ -124,12 +124,20 @@ test('guest account card is accessible and preview-only',()=>{
   assert.doesNotMatch(markup(React.createElement(ProfileIdentity)),/DESBLOQUEADO/)
 })
 
-test('header trigger contains the horizontal identity, not only an avatar icon',()=>{
+test('public header trigger contains the horizontal identity',()=>{
   const html=markup(React.createElement(ProfilePopover)), trigger=html.slice(0,html.indexOf('</button>'))
   assert.match(trigger,/header-profile-card/)
   assert.match(trigger,/achievement-identity-compact/)
   assert.match(trigger,/achievement-user-name/)
   assert.doesNotMatch(trigger,/<h2/)
+})
+test('workspaces show the avatar trigger and keep the profile dialog available',()=>{
+  const html=markup(React.createElement(ProfilePopover,{avatarOnly:true}))
+  const trigger=html.slice(0,html.indexOf('</button>'))
+  assert.match(trigger,/header-profile-avatar/)
+  assert.match(trigger,/user-avatar/)
+  assert.doesNotMatch(trigger,/achievement-identity-compact/)
+  assert.match(html,/Tu tarjeta/)
 })
 test('admin preview keeps cosmetic equipment available without inventing customer progress',()=>{
   const preview=readAchievementProfile({...snapshot,enabled:false,admin_preview:true,visits:0,quiet_visits:0,unlocked:['first','regular','quiet'],frame:'quiet'})
@@ -299,9 +307,11 @@ test('Quick profile editor is enabled across customer and admin header cards whi
  const adminLayout=readFileSync(new URL('../src/layouts/AdminLayout.tsx',import.meta.url),'utf8')
  const popup=readFileSync(new URL('../src/features/achievements/ProfileRewards.tsx',import.meta.url),'utf8')
  const editor=readFileSync(new URL('../src/features/achievements/QuickProfileEditor.tsx',import.meta.url),'utf8')
- assert.match(layout,/<ProfilePopover\/>/)
- assert.match(adminLayout,/<ProfilePopover\/>/)
- assert.match(popup,/ProfilePopover\(\{editable=true\}/)
+ const header=readFileSync(new URL('../src/components/SiteHeader.tsx',import.meta.url),'utf8')
+ assert.match(layout,/<SiteHeader avatarOnly=/)
+ assert.match(adminLayout,/<SiteHeader avatarOnly\/>/)
+ assert.match(header,/<ProfilePopover avatarOnly=/)
+ assert.match(popup,/ProfilePopover\(\{editable=true, avatarOnly=false\}/)
  assert.match(popup,/open&&\(editable&&auth.session/)
  assert.match(editor,/import\('\.\.\/auth\/AvatarEditor'\)/)
  assert.match(editor,/Ir a mi perfil y ver logros/)

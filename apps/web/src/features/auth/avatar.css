@@ -15,6 +15,4 @@
 .avatar-editor .user-avatar { width: 112px; height: 112px; border: 0; }
 .avatar-file-input { position: absolute; width: 1px !important; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .avatar-file-button { max-width: 100%; white-space: normal; }
-.header-inner .brand-lockup { flex: 1 1 auto; }
-.header-inner .brand-name { overflow-wrap: anywhere; }
 @media (max-width: 400px) { .user-avatar-link .user-avatar { width: 42px; height: 42px; } }

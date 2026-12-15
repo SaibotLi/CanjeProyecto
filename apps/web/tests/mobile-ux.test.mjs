@@ -148,18 +148,18 @@ test('Compact achievement cards keep progress and reward labels in shared rows w
   assert.match(css,/\.achievement-equip-actions button\s*\{[^}]*min-height:44px/)
 })
 
-test('Profile header keeps a single mobile row with balance in an independent upper-right row',()=>{
+test('Profile header shares its layout across routes and balances stay in their own row',()=>{
   const css=readFileSync(new URL('../src/features/achievements/profile-frames.css',import.meta.url),'utf8')
-  const layout=readFileSync(new URL('../src/features/achievements/achievements.css',import.meta.url),'utf8')
-  assert.match(css,/\.app-shell:not\(\.admin-shell\) \.header-profile-card:has\(\.achievement-identity-framed\)\s*\{\s*flex-basis:54%/)
-  assert.match(css,/\.header-profile-card:has\(\.achievement-identity-framed\)\s*\{\s*flex:0 1 17rem; max-width:17rem/)
-  assert.doesNotMatch(layout,/\.header-inner:has\([^\r\n]*achievement-identity-framed/)
+  const layout=readFileSync(new URL('../src/styles/global.css',import.meta.url),'utf8')
+  assert.match(layout,/\.header-inner\s*\{[^}]*--header-card-width: 17rem;[^}]*block-size: 10rem/)
+  assert.match(layout,/--header-card-width: min\(54%, 12\.5rem\); block-size: clamp/)
+  assert.match(layout,/--header-card-width: 22rem; block-size: 12rem/)
+  assert.match(layout,/scrollbar-gutter: stable/)
+  assert.doesNotMatch(css,/\.header-inner:has\(/)
   assert.match(css,/\.achievement-identity-framed\.achievement-identity-compact \.achievement-identity-points \.points-badge\s*\{[^}]*font-size:clamp\(\.58rem,3\.5cqw,\.8rem\)/)
   assert.match(css,/\.achievement-identity-points \.points-badge-bolt\s*\{\s*font-size:1em/)
   assert.match(css,/points-separated > \.achievement-identity-copy > \.achievement-identity-points\s*\{[^}]*position:static/)
   assert.match(css,/points-separated > \.achievement-identity-copy\s*\{[^}]*top:var\(--avatar-y\); align-self:center/)
-  assert.match(css,/flex-wrap:nowrap/)
-  assert.match(css,/flex-basis:22rem; max-width:22rem/)
 })
 
 test('Points and rewards share the large balance badge; rewards strip contains only balance and tickets', () => {
@@ -171,10 +171,11 @@ test('Points and rewards share the large balance badge; rewards strip contains o
   assert.doesNotMatch(rewards, /rewards-balance-detail/)
 })
 
-test('Management header reserves identity space without a separate return-to-menu button',()=>{
- const layout=readFileSync(new URL('../src/layouts/AdminLayout.tsx',import.meta.url),'utf8')
- const css=readFileSync(new URL('../src/features/admin/management-navigation.css',import.meta.url),'utf8')
- assert.match(layout,/<BusinessBrand\/><ProfilePopover\/>/)
- assert.doesNotMatch(layout,/admin-header-actions|>Ver carta</)
- assert.match(css,/\.admin-shell \.header-inner > \.header-profile-card[^}]*min-width:44px/)
+test('Customer and management layouts reuse the header with an avatar trigger in workspaces',()=>{
+  const customer=readFileSync(new URL('../src/layouts/CustomerLayout.tsx',import.meta.url),'utf8')
+  const admin=readFileSync(new URL('../src/layouts/AdminLayout.tsx',import.meta.url),'utf8')
+  const header=readFileSync(new URL('../src/components/SiteHeader.tsx',import.meta.url),'utf8')
+  assert.match(customer,/<SiteHeader avatarOnly=\{isOperations\}\/>/)
+  assert.match(admin,/<SiteHeader avatarOnly\/>/)
+  assert.match(header,/<ProfilePopover avatarOnly=\{avatarOnly\} \/>/)
 })

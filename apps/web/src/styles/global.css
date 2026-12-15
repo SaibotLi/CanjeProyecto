@@ -8,7 +8,7 @@
 @font-face { font-family: 'Space Grotesk Variable'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2'); }
 
 * { box-sizing: border-box; }
-html { min-width: 0; }
+html { min-width: 0; scrollbar-gutter: stable; }
 body { margin: 0; background: radial-gradient(circle at 50% -20%, rgba(244, 201, 0, 0.07), transparent 32rem), var(--color-bg); color: var(--color-text); font-family: var(--font-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
@@ -23,14 +23,40 @@ h3 { font-size: 1rem; font-weight: 600; }
 .skip-link { position: fixed; top: -5rem; left: var(--space-md); z-index: 50; background: var(--color-primary); color: var(--color-on-primary); padding: var(--space-md); }
 .skip-link:focus { top: var(--space-md); }
 .site-header { border-bottom: 1px solid var(--color-border); }
-.header-inner { max-width: var(--content-max); padding: var(--space-lg) var(--page-gutter); margin: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.header-inner {
+  --header-card-width: 17rem;
+  max-width: 60rem;
+  block-size: 10rem;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.header-inner > .brand-lockup { flex: 1 1 0; }
+.header-inner > .header-profile-card { flex: 0 0 var(--header-card-width); min-block-size: var(--touch-min); }
+.header-inner > .header-profile-avatar {
+  flex: 0 0 var(--touch-min);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+@media (min-width: 900px) {
+  .header-inner { --header-card-width: 22rem; block-size: 12rem; }
+}
+@media (max-width: 600px) {
+  .header-inner { --header-card-width: min(54%, 12.5rem); block-size: clamp(5.5rem, 28vw, 7.25rem); gap: .7rem; }
+  .header-inner :is(.brand-logo, .brand-initial) { inline-size: 30px; block-size: 30px; }
+  .header-inner .brand-lockup { gap: .4rem; }
+}
 .brand-lockup { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
 .brand-logo { width: 2.75rem; height: 2.75rem; object-fit: cover; object-position: center 29%; border-radius: 0.35rem; flex-shrink: 0; }
 .brand-logo.platform-mark { object-fit: contain; border-radius: 0; }
-.brand-copy { display: flex; flex-direction: column; width: fit-content; line-height: 1; }
-.brand-copy > strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: 0.08em; }
-.brand-copy > small { font-size: 0.5rem; letter-spacing: 0.36em; margin-top: var(--space-sm); color: var(--color-primary); }
-.location-label { display: none; color: var(--color-text-muted); font-size: 0.65rem; letter-spacing: 0.16em; }
+.brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.brand-copy > strong { font-family: var(--font-display); font-size: clamp(1rem, 4vw, 1.35rem); font-weight: 600; letter-spacing: .04em; }
+.brand-copy > small { font-size: .7rem; margin-top: .35rem; color: var(--color-text-muted); }
+.brand-copy > :is(strong, small) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .header-tag { color: var(--color-text-muted); font-size: 0.75rem; }
 .main-container { width: 100%; max-width: var(--content-max); margin: auto; padding: var(--space-lg) var(--page-gutter) var(--space-xl); }
 .preview-notice { font-size: 0.7rem; color: var(--color-text-muted); display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xl); }
@@ -85,7 +111,6 @@ h3 { font-size: 1rem; font-weight: 600; }
 .admin-card h2 { font-size: 1.65rem; }
 .admin-card .button-secondary { margin-top: auto; }
 @media (min-width: 40rem) {
-  .location-label { display: inline; }
   .profile-grid { grid-template-columns: 1fr 1fr; }
   .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
