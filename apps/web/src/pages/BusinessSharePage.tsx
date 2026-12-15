@@ -1,4 +1,9 @@
 import {useEffect,useState} from 'react'
+import {useAuth} from '../features/auth/authContext'
+import {publicMenuImageUrl} from '../features/menu/publicMenu'
+import {legacyBusinessSlug} from '../config/platform'
+import valhallaPoster from '../assets/brand/valhalla/valhalla-table-poster.webp'
+import legacyLogo from '../assets/brand/valhalla/valhalla-logo-header.webp'
 import {marketing} from '../marketing/config'
 import {useBusiness} from '../features/business/businessContext'
 import {businessPath,publicBusinessUrl} from '../features/business/businessRoutes'
@@ -16,7 +21,11 @@ export function BusinessSharePage(){
 
 function BusinessShareKit(){
   const {business}=useBusiness(),url=publicBusinessUrl(business.slug,marketing.origin)
-  const operarUrl=new URL(businessPath(business.slug,'operar'),window.location.origin).href
+  const auth=useAuth()
+  const artworkUrl=business.slug===legacyBusinessSlug ? valhallaPoster : undefined
+  const logoPath=business.presentation.logo_path
+  const logoUrl=logoPath ? publicMenuImageUrl(auth.store.getClient(),logoPath) : business.slug===legacyBusinessSlug ? legacyLogo : undefined
+  const operarUrl=new URL(businessPath(business.slug,'operar'),url).href
   const canShare=business.isActive && business.isPublished
   const [qr,setQr]=useState(''),[operarQr,setOperarQr]=useState('')
   const [tablePoster,setTablePoster]=useState(''),[staffPoster,setStaffPoster]=useState('')
@@ -34,7 +43,7 @@ function BusinessShareKit(){
     setSheetError(false)
     try {
       const {renderPrintSheet}=await import('../features/business/shareSheet')
-      const poster=await renderTablePosterDataUrl({business,url,qrDataUrl:qr,copy:copyDraft,inkMode})
+      const poster=await renderTablePosterDataUrl({business,url,qrDataUrl:qr,copy:copyDraft,inkMode,logoUrl,artworkUrl})
       const objectUrl=URL.createObjectURL(await renderPrintSheet(poster))
       const download=document.createElement('a')
       download.href=objectUrl
@@ -56,7 +65,7 @@ function BusinessShareKit(){
       const [publicData,staffData]=await Promise.all([
         canShare ? m.default.toDataURL(url,{width:640,margin:4,errorCorrectionLevel:'M',color:{dark:'#000000',light:'#ffffff'}}) : Promise.resolve(''),
         business.loyaltyEnabled
-          ? m.default.toDataURL(operarUrl,{width:512,margin:3,errorCorrectionLevel:'M',color:{dark:'#000000',light:'#ffffff'}})
+          ? m.default.toDataURL(operarUrl,{width:512,margin:4,errorCorrectionLevel:'M',color:{dark:'#000000',light:'#ffffff'}})
           : Promise.resolve(''),
       ])
       if(active){setQr(publicData);setOperarQr(staffData)}
@@ -67,23 +76,23 @@ function BusinessShareKit(){
   useEffect(()=>{
     if(!qr || !canShare)return
     let active=true
-    void renderTablePosterDataUrl({business,url,qrDataUrl:qr,copy:copyDraft,inkMode})
+    void renderTablePosterDataUrl({business,url,qrDataUrl:qr,copy:copyDraft,inkMode,logoUrl,artworkUrl})
       .then(data=>{if(active)setTablePoster(data)})
       .catch(()=>{if(active)setError(true)})
     return()=>{active=false}
-  },[business,url,qr,copyDraft,inkMode,canShare])
+  },[business,url,qr,copyDraft,inkMode,canShare,logoUrl,artworkUrl])
 
   useEffect(()=>{
     if(!qr || !canShare)return
     let active=true
-    void renderTablePosterDataUrl({business,url,qrDataUrl:qr,inkMode:'brand',copy:{
+    void renderTablePosterDataUrl({business,url,qrDataUrl:qr,inkMode:'brand',logoUrl,artworkUrl,copy:artworkUrl ? defaultShareKitCopy(business) : {
       headline:'CARTA DIGITAL',
       subline:'',
       footerCta:'Escaneá para ver la carta',
     }}).then(data=>{if(active)setWhatsappPoster(data)})
       .catch(()=>{if(active)setError(true)})
     return()=>{active=false}
-  },[business,url,qr,canShare])
+  },[business,url,qr,canShare,logoUrl,artworkUrl])
 
   useEffect(()=>{
     if(!business.loyaltyEnabled||!operarQr)return
@@ -146,7 +155,7 @@ function BusinessShareKit(){
         {business.loyaltyEnabled&&(
           <article className="share-kit-card">
             <h3>Guía rápida para barra (Staff)</h3>
-            <p className="muted">Pegala en el área de atención para que el personal sume y entregue premios sin dudas.</p>
+            <p className="muted">Guía para aceptar o rechazar pedidos, acreditar compras en barra y entregar premios.</p>
             {staffPoster
               ? <><img className="share-poster-preview" src={staffPoster} alt={`Guía rápida de barra para ${business.name}`} /><a className="button-primary" href={staffPoster} download={`${business.slug}-guia-barra.png`}>Descargar guía de barra</a></>
               : <p role="status">Generando guía de barra…</p>}

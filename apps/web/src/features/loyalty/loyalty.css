@@ -132,3 +132,7 @@
 .points-workspace .balance-rewards-footer .button-primary:hover { background:#ffe17a; border-color:#ffe17a; }
 .points-workspace .balance-rewards-card :focus-visible { outline:3px solid #fff; outline-offset:4px; }
 @media(forced-colors:active) { .points-workspace .balance-rewards-card,.points-workspace .balance-rewards-card .balance-number > .points-badge,.points-workspace .balance-rewards-card > .button-secondary,.points-workspace .balance-rewards-footer .button-primary { background:Canvas; color:CanvasText; border-color:CanvasText; } }
+
+@media (max-width: 420px) {
+  .operator-section-nav a svg { display: none; }
+}

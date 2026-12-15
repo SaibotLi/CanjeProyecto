@@ -1,5 +1,5 @@
 import type {Business} from './businessData'
-import {platformBrand} from '../../config/platform'
+import {legacyBusinessSlug, platformBrand} from '../../config/platform'
 import {isThemeAccent, isThemeTemplate, isLightTemplate, themeAccents, themeTemplates} from './themeCatalog'
 
 export type PosterInkMode = 'brand' | 'print'
@@ -10,7 +10,14 @@ export type ShareKitCopy = {
   footerCta: string
 }
 
-export function defaultShareKitCopy(business: Pick<Business, 'loyaltyEnabled'>): ShareKitCopy {
+export function defaultShareKitCopy(business: Pick<Business, 'loyaltyEnabled'> & Partial<Pick<Business, 'slug'>>): ShareKitCopy {
+  if (business.slug === legacyBusinessSlug) {
+    return {
+      headline: 'CARTA DIGITAL',
+      subline: business.loyaltyEnabled ? '¡SUMÁ PUNTOS Y CANJEÁ LOGROS!' : 'CONSULTÁ LA CARTA CON TU CELULAR',
+      footerCta: 'ESCANEÁ EL QR',
+    }
+  }
   if (business.loyaltyEnabled) {
     return {
       headline: 'ESCANEÁ LA CARTA Y SUMÁ PUNTOS',
@@ -85,13 +92,48 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return lines
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+function loadImage(src: string, useCors = false): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
+    if (useCors) img.crossOrigin = 'anonymous'
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('No pudimos cargar el QR para la plantilla.'))
+    img.onerror = () => reject(new Error('No pudimos cargar la imagen para la plantilla.'))
     img.src = src
   })
+}
+
+async function renderValhallaPoster(artworkUrl: string, qr: HTMLImageElement, copy: ShareKitCopy): Promise<string> {
+  const artwork = await loadImage(artworkUrl)
+  const canvas = document.createElement('canvas')
+  canvas.width = artwork.naturalWidth
+  canvas.height = artwork.naturalHeight
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas no disponible')
+  ctx.drawImage(artwork, 0, 0)
+
+  // Cover the original QR completely with the current public link and its quiet zone.
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(393, 711, 626, 618)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(qr, 398, 712, 616, 616)
+  ctx.imageSmoothingEnabled = true
+
+  const bands = [
+    {text: copy.headline, original: 'CARTA DIGITAL', x: 170, y: 402, width: 1108, height: 198, fontSize: 112},
+    {text: copy.footerCta, original: 'ESCANEÁ EL QR', x: 170, y: 1424, width: 1108, height: 176, fontSize: 88},
+    {text: copy.subline, original: '¡SUMÁ PUNTOS Y CANJEÁ LOGROS!', x: 64, y: 1720, width: 1320, height: 138, fontSize: 68},
+  ]
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (const {text, original, x, y, width, height, fontSize} of bands) {
+    if (text === original) continue
+    ctx.fillStyle = '#17110c'
+    ctx.fillRect(x, y, width, height)
+    ctx.fillStyle = '#f4d38e'
+    ctx.font = `800 ${fontSize}px "Oswald Variable", Impact, system-ui, sans-serif`
+    ctx.fillText(text, canvas.width / 2, y + height / 2, width - 48)
+  }
+  return canvas.toDataURL('image/png')
 }
 
 export async function renderTablePosterDataUrl(params: {
@@ -100,10 +142,14 @@ export async function renderTablePosterDataUrl(params: {
   qrDataUrl: string
   copy: ShareKitCopy
   inkMode: PosterInkMode
+  logoUrl?: string
+  artworkUrl?: string
 }): Promise<string> {
-  const {business, url, qrDataUrl, copy, inkMode} = params
-  const colors = resolvePosterColors(business, inkMode)
+  const {business, url, qrDataUrl, copy, inkMode, logoUrl, artworkUrl} = params
   const qrImg = await loadImage(qrDataUrl)
+  if (artworkUrl && inkMode === 'brand') return renderValhallaPoster(artworkUrl, qrImg, copy)
+  const colors = resolvePosterColors(business, inkMode)
+  const logo = logoUrl ? await loadImage(logoUrl, true).catch(() => null) : null
 
   const W = 1080
   const H = 1520
@@ -125,17 +171,25 @@ export async function renderTablePosterDataUrl(params: {
   ctx.strokeStyle = colors.border
   ctx.stroke()
 
-  // Top business pill
-  const pillText = business.name.trim().toUpperCase()
-  ctx.font = '700 32px Inter, system-ui, sans-serif'
-  const pillW = Math.min(W - 180, ctx.measureText(pillText).width + 92)
-  drawRoundedRect(ctx, (W - pillW) / 2, 108, pillW, 66, 33)
-  ctx.fillStyle = colors.accent
-  ctx.fill()
-  ctx.fillStyle = colors.onAccent
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(pillText, W / 2, 142, pillW - 44)
+  const name = business.name.trim().toUpperCase()
+  ctx.font = '700 32px Inter, system-ui, sans-serif'
+  if (logo) {
+    const scale = Math.min(210 / logo.naturalWidth, 98 / logo.naturalHeight)
+    const width = logo.naturalWidth * scale
+    const height = logo.naturalHeight * scale
+    ctx.drawImage(logo, (W - width) / 2, 68 + (98 - height) / 2, width, height)
+    ctx.fillStyle = colors.text
+    ctx.fillText(name, W / 2, 199, W - 200)
+  } else {
+    const pillW = Math.min(W - 180, ctx.measureText(name).width + 92)
+    drawRoundedRect(ctx, (W - pillW) / 2, 108, pillW, 66, 33)
+    ctx.fillStyle = colors.accent
+    ctx.fill()
+    ctx.fillStyle = colors.onAccent
+    ctx.fillText(name, W / 2, 142, pillW - 44)
+  }
 
   // Headline
   ctx.fillStyle = colors.text
@@ -201,6 +255,9 @@ export async function renderStaffPosterDataUrl(params: {
 }): Promise<string> {
   const {business, operarUrl, operarQrDataUrl} = params
   const qrImg = await loadImage(operarQrDataUrl)
+  const valhalla = business.slug === legacyBusinessSlug
+  const dark = valhalla ? '#211911' : '#0f172a'
+  const accent = valhalla ? '#f4cc7f' : '#f4c900'
 
   const W = 1080
   const H = 1520
@@ -220,28 +277,28 @@ export async function renderStaffPosterDataUrl(params: {
   ctx.strokeStyle = '#cbd5e1'
   ctx.stroke()
 
-  // Header banner
   drawRoundedRect(ctx, 76, 76, W - 152, 150, 24)
-  ctx.fillStyle = '#0f172a'
+  ctx.fillStyle = dark
   ctx.fill()
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#f4c900'
+  ctx.fillStyle = accent
   ctx.font = '700 26px Inter, system-ui, sans-serif'
-  ctx.fillText(`GUÍA RÁPIDA DE BARRA · ${business.name.toUpperCase()}`, 112, 124, W - 224)
+  ctx.fillText(`GUÍA DE BARRA · ${business.name.toUpperCase()}`, 112, 124, W - 224)
   ctx.fillStyle = '#ffffff'
-  ctx.font = '800 44px Oswald, Impact, system-ui, sans-serif'
-  ctx.fillText('SUMÁ PUNTOS Y ENTREGÁ PREMIOS EN 2 SEG', 112, 178, W - 224)
+  ctx.font = '800 48px "Oswald Variable", Impact, system-ui, sans-serif'
+  ctx.fillText('PEDIDOS, PUNTOS Y PREMIOS', 112, 176, W - 224)
 
   const steps = [
-    ['1', 'COBRÁ NORMAL', 'Efectivo, débito o transferencia. No hace falta esperar acreditación bancaria.'],
-    ['2', 'SUMÁ CON CALCULADORA RÁPIDA', 'Entrá a Operar, tocá los tragos o montos y elegí: Escanear cliente o mostrar QR de compra (90s).'],
-    ['3', 'ENTREGÁ PREMIOS EN 1 TOQUE', 'En Bandeja de pendientes tocá "Entregar" cuando el cliente muestre su cupón. Queda quemado al instante.'],
+    ['Revisá el pedido', 'Si los pedidos están habilitados, el cliente envía su solicitud desde la carta. Abrí la bandeja y verificá el nombre, los productos, el total y la mesa si figura.'],
+    ['Aceptá o rechazá', 'Confirmá el pago y tocá «Aceptar pago y acreditar». Los puntos se suman automáticamente. Si el pedido no corresponde, tocá «Rechazar».'],
+    ['Acreditá en barra', 'Para una compra sin solicitud, cargá el importe en Operar. Mostrale al cliente el QR de compra o escaneá su QR personal y confirmá.'],
+    ['Entregá el premio', 'Buscá el canje en «Entregar premios canjeados» o escaneá el QR del comprobante. Confirmá la entrega cuando des el premio.'],
   ]
 
-  let sy = 276
-  for (const [num, title, desc] of steps) {
-    drawRoundedRect(ctx, 76, sy, W - 152, 224, 24)
+  for (const [index, [title, description]] of steps.entries()) {
+    const y = 250 + index * 216
+    drawRoundedRect(ctx, 76, y, W - 152, 200, 24)
     ctx.fillStyle = '#ffffff'
     ctx.fill()
     ctx.lineWidth = 2.5
@@ -249,55 +306,45 @@ export async function renderStaffPosterDataUrl(params: {
     ctx.stroke()
 
     ctx.beginPath()
-    ctx.arc(146, sy + 112, 38, 0, Math.PI * 2)
-    ctx.fillStyle = '#0f172a'
+    ctx.arc(143, y + 56, 32, 0, Math.PI * 2)
+    ctx.fillStyle = dark
     ctx.fill()
+    ctx.fillStyle = accent
     ctx.textAlign = 'center'
-    ctx.fillStyle = '#f4c900'
-    ctx.font = '800 38px Oswald, sans-serif'
-    ctx.fillText(num, 146, sy + 114)
+    ctx.font = '800 30px Inter, system-ui, sans-serif'
+    ctx.fillText(String(index + 1), 143, y + 57)
 
     ctx.textAlign = 'left'
-    ctx.fillStyle = '#0f172a'
-    ctx.font = '800 32px Inter, system-ui, sans-serif'
-    ctx.fillText(title, 212, sy + 70, W - 310)
-
+    ctx.fillStyle = dark
+    ctx.font = '800 34px Inter, system-ui, sans-serif'
+    ctx.fillText(title, 202, y + 49)
     ctx.fillStyle = '#475569'
-    ctx.font = '500 27px Inter, system-ui, sans-serif'
-    const lines = wrapLines(ctx, desc, W - 320).slice(0, 3)
-    let dy = sy + 120
-    for (const line of lines) {
-      ctx.fillText(line, 212, dy)
-      dy += 38
+    ctx.font = '500 28px Inter, system-ui, sans-serif'
+    for (const [lineIndex, line] of wrapLines(ctx, description, W - 312).entries()) {
+      ctx.fillText(line, 202, y + 94 + lineIndex * 32)
     }
-    sy += 250
   }
 
-  // Bottom QR to /operar
-  drawRoundedRect(ctx, 76, 1054, W - 152, 366, 28)
-  ctx.fillStyle = '#0f172a'
+  drawRoundedRect(ctx, 76, 1124, W - 152, 310, 28)
+  ctx.fillStyle = dark
   ctx.fill()
-
-  drawRoundedRect(ctx, 114, 1094, 286, 286, 20)
-  ctx.fillStyle = '#ffffff'
-  ctx.fill()
-  ctx.drawImage(qrImg, 130, 1110, 254, 254)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(qrImg, 110, 1156, 246, 246)
+  ctx.imageSmoothingEnabled = true
 
   ctx.textAlign = 'left'
-  ctx.fillStyle = '#f4c900'
+  ctx.fillStyle = accent
   ctx.font = '700 26px Inter, system-ui, sans-serif'
-  ctx.fillText('ACCESO DIRECTO STAFF', 436, 1144)
+  ctx.fillText('ACCESO STAFF', 390, 1198)
   ctx.fillStyle = '#ffffff'
   ctx.font = '700 36px Inter, system-ui, sans-serif'
-  ctx.fillText('Escaneá para abrir Operar', 436, 1198, W - 540)
+  ctx.fillText('Escaneá para abrir Operar', 390, 1250, W - 490)
   ctx.fillStyle = '#cbd5e1'
   ctx.font = '500 25px Inter, system-ui, sans-serif'
-  for (const [idx, line] of wrapLines(ctx, 'Iniciá sesión con tu cuenta de Staff o Admin para acreditar y entregar premios.', W - 540).entries()) {
-    ctx.fillText(line, 436, 1254 + idx * 36)
-  }
+  ctx.fillText('Ingresá con tu cuenta de Staff o Admin.', 390, 1302, W - 490)
   ctx.fillStyle = '#94a3b8'
   ctx.font = '600 22px Inter, system-ui, sans-serif'
-  ctx.fillText(operarUrl.replace(/^https?:\/\//, ''), 436, 1366, W - 540)
+  ctx.fillText(operarUrl.replace(/^https?:\/\//, ''), 390, 1355, W - 490)
 
   return canvas.toDataURL('image/png')
 }

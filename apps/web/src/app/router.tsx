@@ -1,5 +1,6 @@
 import {CommercialPlansRedirect} from './CommercialPlansRedirect'
 import { createBrowserRouter } from 'react-router-dom'
+import { RouteScroll } from './RouteScroll'
 import { CustomerLayout } from '../layouts/CustomerLayout'
 import { MenuPage } from '../pages/MenuPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
@@ -21,7 +22,7 @@ const loadProfile = async () => {
   return { Component: () => <AuthRequired><ProfilePage /></AuthRequired> }
 }
 
-export const router = createBrowserRouter([
+const routes: Parameters<typeof createBrowserRouter>[0] = [
   {path:'/planes',element:<CommercialPlansRedirect/>},
   ...[googleStartPath, googleCallbackPath].map(path => ({
     path,
@@ -71,4 +72,6 @@ export const router = createBrowserRouter([
       {path:'share',lazy:async()=>({Component:(await import('../pages/BusinessSharePage')).BusinessSharePage})},
     ]},
   ]},
-])
+]
+
+export const router = createBrowserRouter([{element: <RouteScroll />, children: routes}])

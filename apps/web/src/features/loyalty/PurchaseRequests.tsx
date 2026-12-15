@@ -9,6 +9,7 @@ import {readRewards,type RewardOffer} from './rewardData'
 import {formatPoints} from './loyaltyData'
 import {safeCents} from './quickBarModel'
 import type {MenuItem} from '../menu/types'
+import {Icon} from '../../components/Icon'
 import {PointsBadge} from '../../components/PointsBadge'
 import {nextReward,rewardProgress,readPurchaseDraft,serializePurchaseDraft,purchaseDraftKey,emptyPurchaseDraft,type PurchaseDraft} from './purchaseRequestModel'
 import {parsePurchaseInbox,parsePurchaseSettings,parsePurchaseRow,purchaseError,purchasePollDelay,shouldPollPurchases} from './purchaseRequestData'
@@ -62,7 +63,17 @@ export function StaffShortcut(){
 }
 function StaffCount(){
  const {business}=useBusiness(),orders=useOrders(true)
- return <Link className="purchase-panel purchase-shortcut" to={businessPath(business.slug,'operar')+'#purchase-inbox'}><strong>Bandeja de pedidos y canjes</strong><span>{orders.data?orders.data.pending+orders.data.rewards:'…'} solicitudes y canjes pendientes →</span></Link>
+ const count=orders.data ? orders.data.pending + orders.data.rewards : null
+ return (
+   <Link className="purchase-shortcut" to={businessPath(business.slug,'operar')+'#purchase-inbox'}>
+     <span className="purchase-shortcut-icon"><Icon name="menu"/></span>
+     <span className="purchase-shortcut-copy">
+       <strong>Abrir bandeja de pedidos y canjes</strong>
+       <small>{orders.error ? 'Revisá la bandeja para consultar pendientes' : count === null ? 'Consultando pendientes…' : count === 0 ? 'Sin pendientes' : count === 1 ? '1 pendiente' : `${count} pendientes`}</small>
+     </span>
+     <Icon name="arrow" className="purchase-shortcut-arrow"/>
+   </Link>
+ )
 }
 export function PurchaseBuilder({items,divisor}:{items:MenuItem[];divisor:number}){
  const authority=useAuthority(),auth=useAuth(),{business}=useBusiness()
@@ -118,7 +129,7 @@ export function PurchaseInbox({disabled,onApproved}:{disabled:boolean;onApproved
  const [busy,setBusy]=useState(false),[error,setError]=useState(false),[filter,setFilter]=useState<"pending"|"spam"|"history">("pending")
  async function decide(id:string,accept:boolean){if(disabled||busy)return;setBusy(true);setError(false);try{const {error}=await auth.store.getClient().rpc('decide_purchase_request',{business_id:business.id,order_id:id,accept});if(error)throw error;await orders.refresh();onApproved()}catch{setError(true)}finally{setBusy(false)}}
  const rows=orders.data?.rows.filter(r=>filter==='history'?r.status==='approved'||r.status==='rejected':r.status===filter)
- return <section id="purchase-inbox" className="purchase-panel"><h2>Solicitudes de compra</h2><div className="purchase-builder-heading">{(["pending","history","spam"] as const).map(value=><button key={value} type="button" className="button-secondary" aria-pressed={filter===value} onClick={()=>setFilter(value)}>{value==="pending"?"Pendientes":value==="history"?"Historial":"Spam"}</button>)}</div>{error&&<p role="alert">No se pudo confirmar. Actualizá y reintentá.</p>}{orders.error&&<p role="alert">No se pudo cargar la bandeja.</p>}{!orders.busy&&!orders.error&&orders.data&&!rows?.length&&<p className="muted">{filter==='spam'?'No hay solicitudes marcadas como spam.':filter==='history'?'No hay decisiones registradas.':'No hay solicitudes pendientes.'}</p>}{rows?.map(r=><article key={r.id} className="purchase-panel"><strong>{r.customer_name??r.display_name??'Cliente'}{r.table_number&& ' · Mesa '+r.table_number}</strong><p>{r.items.map(i=>i.quantity+' × '+i.name).join(' · ')}</p><p>{money(r.total)} · {r.points} PTS</p>{r.has_prior_confirmed_purchases===false&&<small className="purchase-state">Cuenta nueva</small>}{filter==='history'&&<p>{shortLabels[r.status]} · {r.decided_by_name??'Operador no identificado'}</p>}{filter==='pending'&&<><button className="button-primary" disabled={disabled||busy||r.customer_id===auth.session?.user.id} onClick={()=>void decide(r.id,true)}>Aceptar pago y acreditar</button><button className="button-secondary" disabled={disabled||busy} onClick={()=>void decide(r.id,false)}>Rechazar</button></>}</article>)}</section>
+ return <section id="purchase-inbox" className="purchase-panel operator-section-anchor" tabIndex={-1} aria-labelledby="purchase-inbox-title"><h2 id="purchase-inbox-title">Solicitudes de compra</h2><div className="purchase-builder-heading">{(["pending","history","spam"] as const).map(value=><button key={value} type="button" className="button-secondary" aria-pressed={filter===value} onClick={()=>setFilter(value)}>{value==="pending"?"Pendientes":value==="history"?"Historial":"Spam"}</button>)}</div>{error&&<p role="alert">No se pudo confirmar. Actualizá y reintentá.</p>}{orders.error&&<p role="alert">No se pudo cargar la bandeja.</p>}{!orders.busy&&!orders.error&&orders.data&&!rows?.length&&<p className="muted">{filter==='spam'?'No hay solicitudes marcadas como spam.':filter==='history'?'No hay decisiones registradas.':'No hay solicitudes pendientes.'}</p>}{rows?.map(r=><article key={r.id} className="purchase-panel"><strong>{r.customer_name??r.display_name??'Cliente'}{r.table_number&& ' · Mesa '+r.table_number}</strong><p>{r.items.map(i=>i.quantity+' × '+i.name).join(' · ')}</p><p>{money(r.total)} · {r.points} PTS</p>{r.has_prior_confirmed_purchases===false&&<small className="purchase-state">Cuenta nueva</small>}{filter==='history'&&<p>{shortLabels[r.status]} · {r.decided_by_name??'Operador no identificado'}</p>}{filter==='pending'&&<><button className="button-primary" disabled={disabled||busy||r.customer_id===auth.session?.user.id} onClick={()=>void decide(r.id,true)}>Aceptar pago y acreditar</button><button className="button-secondary" disabled={disabled||busy} onClick={()=>void decide(r.id,false)}>Rechazar</button></>}</article>)}</section>
 }
 
 

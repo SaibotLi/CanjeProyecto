@@ -151,6 +151,7 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
       />
       <nav className="operator-section-nav" aria-label="Operaciones">
         {context.business.loyaltyEnabled && <a href="#operator-credit"><Icon name="points"/> Acreditar</a>}
+        <a href="#purchase-inbox"><Icon name="menu"/> Pedidos</a>
         <a href="#reward-validation-title"><Icon name="gift"/> Entregar</a>
         <a href="#operational-history"><Icon name="history"/> Historial</a>
       </nav>

@@ -46,6 +46,7 @@ export default defineConfig({
         // The commercial website is deliberately outside the SPA fallback.
         // Its screenshots, logo and documents must not be downloaded by QR visits.
         globIgnores: [
+          'assets/valhalla-table-poster-*.webp',
           '**/menu-library/**', '**/marketing/**', '**/frames/**', '**/ranking/**', 'index.html', 'planes/**', 'contacto/**', 'privacidad/**',
           // These chunks are lazy routes or their feature-only dependencies.
           // A first QR scan must not install the admin/camera/reward UI. Offline

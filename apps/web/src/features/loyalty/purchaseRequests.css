@@ -1,5 +1,12 @@
 .purchase-panel {display:grid;gap:.7rem;padding:1rem;border:1px solid var(--color-border);border-radius:1rem;margin-block:.8rem;background:var(--color-surface)}
-.purchase-shortcut {text-decoration:none;color:inherit}
+.purchase-shortcut {display:flex;align-items:center;gap:.85rem;margin-block:.8rem;padding:.85rem 1rem;border:1px solid var(--color-primary);border-radius:1rem;background:color-mix(in srgb,var(--color-primary) 9%,var(--color-surface));color:var(--color-text);text-decoration:none}
+.purchase-shortcut:hover {background:color-mix(in srgb,var(--color-primary) 16%,var(--color-surface))}
+.purchase-shortcut:focus-visible {outline:2px solid var(--color-primary);outline-offset:3px}
+.purchase-shortcut-icon {display:grid;place-items:center;flex:0 0 2.5rem;height:2.5rem;border-radius:.65rem;background:var(--color-primary);color:var(--color-on-primary)}
+.purchase-shortcut-copy {display:grid;gap:.15rem;min-width:0}
+.purchase-shortcut-copy small {color:var(--color-text-muted)}
+.purchase-shortcut-arrow {flex:none;margin-left:auto}
+#purchase-inbox:focus-visible {outline:2px solid var(--color-primary);outline-offset:2px}
 .purchase-items {max-height:24rem;overflow:auto;display:grid;gap:.3rem;padding:.25rem}
 .purchase-line {display:grid;grid-template-columns:minmax(0,1fr) 36px 2rem 36px;align-items:center;gap:.4rem;padding:.45rem;border:1px solid transparent;border-radius:8px}
 .purchase-line-selected {background:color-mix(in srgb,var(--color-primary) 9%,var(--color-surface));border-color:color-mix(in srgb,var(--color-primary) 25%,var(--color-border))}
