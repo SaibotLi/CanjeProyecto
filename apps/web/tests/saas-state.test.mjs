@@ -19,7 +19,7 @@ import {readBusiness} from '../src/features/business/businessData.ts'
 import {presentationPayload} from '../src/features/business/businessSettings.ts'
 import {categorySlug} from '../src/features/admin/adminData.ts'
 import {mapPublicMenu} from '../src/features/menu/menuMapper.ts'
-import {safeAuthDestination,confirmationDestination,mfaLoginDestination,authPathAfterCleanup} from '../src/features/auth/authNavigation.ts'
+import {safeAuthDestination,authBusinessMenu,authEntryPath,mfaLoginDestination,authPathAfterCleanup} from '../src/features/auth/authNavigation.ts'
 
 const presentation={business_id:'B',tagline:'Café de barrio',description:'',city:'Córdoba',region:'Córdoba',country_code:'AR',address:'',contact_phone:'',instagram_handle:'',website_url:'',template:'light',accent:'teal',logo_path:null,created_at:'',updated_at:''}
 const B={id:'B',slug:'cafe-demo',name:'Café Demo',isActive:true,currency:'ARS',timezone:'America/Argentina/Cordoba',loyaltyEnabled:false,presentation}
@@ -51,13 +51,16 @@ test('One global membership snapshot scopes Admin/Staff independently per busine
 test('Tenant return intent crosses global login/MFA/confirmation safely without new redirect URLs',()=>{
   assert.equal(safeAuthDestination('/cafe-demo/admin/products'),'/cafe-demo/admin/products')
   assert.equal(mfaLoginDestination('/cafe-demo/admin'),'/auth/mfa?returnTo=%2Fcafe-demo%2Fadmin')
-  assert.equal(confirmationDestination('/cafe-demo/points'),'/cafe-demo/profile')
-  assert.equal(confirmationDestination('https://evil.test/foo'),'/profile')
+  assert.equal(authBusinessMenu('/cafe-demo/points'),'/cafe-demo')
+  assert.equal(authEntryPath('/login','/cafe-demo'),'/login?returnTo=%2Fcafe-demo')
+  assert.equal(authBusinessMenu('https://evil.test/foo'),null)
+  assert.equal(authEntryPath('/register','//evil.test'),'/register')
 })
 test('MFA direct reload keeps only safe continuation; callback/recovery still strip URL inputs',()=>{
   assert.equal(authPathAfterCleanup('/auth/mfa','?returnTo=%2Fcafe-demo%2Fadmin&unexpected=value'),'/auth/mfa?returnTo=%2Fcafe-demo%2Fadmin')
   assert.equal(authPathAfterCleanup('/auth/mfa','?continue=platform&unexpected=value'),'/auth/mfa?continue=platform')
   assert.equal(authPathAfterCleanup('/auth/mfa','?returnTo=//evil.test'),'/auth/mfa')
+  assert.equal(authPathAfterCleanup('/auth/forgot-password','?returnTo=%2Fcafe-demo&unexpected=value'),'/auth/forgot-password?returnTo=%2Fcafe-demo')
   assert.equal(authPathAfterCleanup('/auth/callback','?unexpected=value'),'/auth/callback')
   assert.equal(authPathAfterCleanup('/auth/recovery','?unexpected=value'),'/auth/recovery')
 })

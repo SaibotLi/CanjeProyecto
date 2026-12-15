@@ -7,12 +7,14 @@ type WorkLink = { label: string; to: string; icon: IconName; section: string }
 /** Presentation only: authorization remains in route guards and RPCs. */
 export function managementNavigation(slug: string, loyaltyEnabled: boolean, role: ManagementRole) {
   const link = (section: string, label: string, icon: IconName): WorkLink => ({ section, label, icon, to: businessPath(slug, section) })
+  const home = link('', 'Volver al inicio', 'home')
   if (role === 'staff') return {
-    primary: [link('operar', loyaltyEnabled ? 'Operar' : 'Historial', 'scan'), link('', 'Carta', 'menu'), link('profile', 'Mi cuenta', 'user')],
+    primary: [home, link('operar', loyaltyEnabled ? 'Operar' : 'Historial', 'scan'), link('profile', 'Mi cuenta', 'user')],
     catalog: [], more: [],
   }
   return {
     primary: [
+      home,
       ...(loyaltyEnabled ? [link('operar', 'Operar', 'scan')] : [link('admin', 'Panel', 'dashboard')]),
       link('admin/products', 'Carta', 'menu'),
       link('admin/metrics', 'Métricas', 'chart'),

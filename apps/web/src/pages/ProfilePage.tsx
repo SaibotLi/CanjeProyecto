@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../features/auth/authContext'
-import { authMessage, displayNameMaxLength, updateDisplayName } from '../features/auth/authData'
+import { displayNameMaxLength, updateDisplayName } from '../features/auth/authData'
 import { needsMfa } from '../features/auth/sessionStore'
+import { LogoutButton } from '../features/auth/components/LogoutButton'
 import { AuthStatus } from '../features/auth/components/AuthStatus'
 import { useAuthority } from '../features/authority/authorityContext'
 import {useBusinessOptional} from '../features/business/businessContext'
@@ -41,7 +42,7 @@ function ProfileWorkspace() {
     {auth.profileStatus === 'error' && <><AuthStatus error message="No pudimos cargar tu perfil." /><button type="button" className="button-secondary" onClick={() => { void auth.store.reload() }}>Reintentar</button></>}
     {auth.profile && auth.profile.id === auth.session.user.id && <><ProfileForm key={auth.profile.id} displayName={auth.profile.displayName ?? ''} /><RankingPrivacyForm key={`ranking-privacy:${auth.profile.id}`} /></>}
     <div className="auth-security"><h2>Seguridad de tu cuenta</h2><p className="muted">{needsMfa(auth.assurance) ? 'Verificá tu segundo factor para completar esta sesión.' : auth.assurance?.currentLevel === 'aal2' ? 'Segundo factor verificado en esta sesión.' : 'Podés activar un segundo factor con una app de autenticación.'}</p><Link className="text-link" to="/auth/mfa">{needsMfa(auth.assurance) ? 'Verificar segundo factor' : 'Configurar segundo factor'}</Link></div>
-    <LogoutButton />
+    <LogoutButton label="Cerrar sesión en este navegador" />
     {business?.loyaltyEnabled&&<Link className="button-secondary" to={businessPath(business.slug,'points')}>Ver mis puntos y mi código</Link>}
     {business?.loyaltyEnabled&&authority.status === 'ready' && !authority.checking && authority.data?.operatorTenant?.id===business.id && <Link className="button-primary" to={businessPath(business.slug,'operar')}>Acreditar consumos</Link>}
     {business&&authority.status === 'ready' && !authority.checking && authority.data?.tenant?.id===business.id && <Link className="button-secondary" to={businessPath(business.slug,'admin')}>Administrar mi carta</Link>}
@@ -70,15 +71,4 @@ function ProfileForm({ displayName }: { displayName: string }) {
     finally { submitting.current = false; setBusy(false) }
   }
   return <form className="auth-form" onSubmit={submit} aria-busy={busy}><label htmlFor="display-name">Cómo te llamamos</label><input id="display-name" name="display-name" autoComplete="nickname" maxLength={displayNameMaxLength} value={name} onChange={e => setName(e.target.value)} /><small className="muted">Tu nombre visible o apodo. Opcional, hasta {displayNameMaxLength} caracteres.</small>{message && <AuthStatus error={error} message={message} />}<button className="button-primary" type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar nombre'}</button></form>
-}
-function LogoutButton() {
-  const { store } = useAuth()
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  async function logout() {
-    if (busy) return
-    setBusy(true)
-    try { await store.signOut() } catch (failure) { setError(authMessage(failure)); setBusy(false) }
-  }
-  return <div className="auth-logout">{error && <AuthStatus error message={error} />}<button className="button-secondary" type="button" disabled={busy} onClick={() => { void logout() }}>{busy ? 'Cerrando…' : 'Cerrar sesión en este navegador'}</button></div>
 }

@@ -203,5 +203,5 @@ test('Guest draft preserves quantities, name and table across auth redirects and
  const source=readFileSync(new URL('../src/features/loyalty/PurchaseRequests.tsx',import.meta.url),'utf8')
  assert.match(source,/Crear cuenta o ingresar para enviar/)
  assert.match(source,/Tu selección queda guardada/)
- assert.match(source,/navigate\('\/login',\{state:\{returnTo:businessPath\(business.slug\)\}\}\)/)
+ assert.match(source,/navigate\(authEntryPath\('\/login',businessPath\(business\.slug\)\)\)/)
 })

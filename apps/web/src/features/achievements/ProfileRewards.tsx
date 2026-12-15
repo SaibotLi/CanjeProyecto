@@ -3,6 +3,8 @@ import {Link} from 'react-router-dom'
 import {businessPath} from '../business/businessRoutes'
 import {PointsBadge} from '../../components/PointsBadge'
 import {Icon} from '../../components/Icon'
+import {authEntryPath} from '../auth/authNavigation'
+import {LogoutButton} from '../auth/components/LogoutButton'
 import {useAuth} from '../auth/authContext'
 import {AvatarImage} from '../auth/UserAvatar'
 import {useAvatar} from '../auth/useAvatar'
@@ -37,11 +39,12 @@ export function ProfilePopover({editable=true}:{editable?:boolean}={}) {
         <button type="button" className="button-secondary" aria-label="Cerrar tarjeta de perfil" onClick={close}>Cerrar</button>
       </div>
       {open&&(editable&&auth.session&&!auth.signingOut?<Suspense fallback={<p role="status">Cargando tu tarjeta…</p>}><QuickProfileEditor key={auth.session.user.id} onClose={close}/></Suspense>:<ProfileIdentity />)}
-      {open&&!auth.session&&!auth.initializing&&!auth.signingOut&&<div className="profile-popover-actions">
+      {open&&!auth.session&&!auth.initializing&&!auth.signingOut&&!auth.logoutError&&<div className="profile-popover-actions">
         <p className="muted" style={{margin:0,flexBasis:'100%'}}>¿Todavía no tenés cuenta? Creá una nueva o ingresá con la que ya tenías para sumar puntos.</p>
-        <Link className="button-primary" to="/register" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Creá una cuenta nueva</Link>
-        <Link className="button-secondary" to="/login" state={{returnTo:business?businessPath(business.slug):'/profile'}} onClick={close}>Ingresar a mi cuenta</Link>
+        <Link className="button-primary" to={authEntryPath('/register',business?businessPath(business.slug):'/profile')} onClick={close}>Creá una cuenta nueva</Link>
+        <Link className="button-secondary" to={authEntryPath('/login',business?businessPath(business.slug):'/profile')} onClick={close}>Ingresar a mi cuenta</Link>
       </div>}
+      {open&&(auth.session||auth.signingOut||auth.logoutError)&&<LogoutButton onDone={close}/>}
     </dialog>
   </>
 }

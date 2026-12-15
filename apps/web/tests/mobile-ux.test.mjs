@@ -18,10 +18,10 @@ import { businessDestination } from '../src/features/business/businessRoutes.ts'
 const slug = 'cafe-demo'
 const renderNav = (role, loyaltyEnabled, pathname) => renderToStaticMarkup(React.createElement(MemoryRouter, {initialEntries:[pathname]}, React.createElement(ManagementNavigation, {slug, loyaltyEnabled, role})))
 
-test('Management navigation has three main links plus More, preserves every tenant route and never exposes admin controls to Staff', () => {
+test('Management navigation offers a direct return to the public menu, preserves every tenant route and never exposes admin controls to Staff', () => {
   const admin = managementNavigation(slug, true, 'admin')
-  assert.equal(admin.primary.length, 3)
-  assert.deepEqual(admin.primary.map(link => link.section), ['operar','admin/products','admin/metrics'])
+  assert.equal(admin.primary.length, 4)
+  assert.deepEqual(admin.primary.map(link => link.section), ['','operar','admin/products','admin/metrics'])
   assert.ok(admin.more.some(link => link.section === 'admin/settings'))
   assert.ok(admin.more.some(link => link.section === 'admin/share'))
   assert.ok(admin.more.some(link => link.section === 'admin/achievements' && link.label === 'Logros'))
@@ -29,6 +29,8 @@ test('Management navigation has three main links plus More, preserves every tena
   for (const link of [...admin.primary,...admin.catalog,...admin.more]) assert.ok(link.to.startsWith(`/${slug}`))
   const staff = renderNav('staff', true, `/${slug}/operar`)
   assert.match(staff, /Herramientas de barra/)
+  assert.equal(managementNavigation(slug, true, 'staff').primary.filter(link => link.to === `/${slug}`).length, 1)
+  assert.match(staff, /Volver al inicio/)
   assert.doesNotMatch(staff, /\/admin|Métricas|Mi comercio/)
   assert.match(staff, /aria-current="page"/)
   const catalogOnly = renderNav('admin', false, `/${slug}/admin`)

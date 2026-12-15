@@ -39,8 +39,9 @@ function takeIntent(phase: PendingGoogleIntent['phase']): GoogleIntent {
   return { nonce: pending.nonce, createdAt: pending.createdAt, returnTo: safeAuthDestination(pending.returnTo) }
 }
 
-export async function beginGoogleSignIn(client: AppClient) {
+export async function beginGoogleSignIn(client: AppClient, onReturnTo?: (target: string | null) => void) {
   const intent = takeIntent('start')
+  onReturnTo?.(intent.returnTo)
   const redirect = new URL(googleCallbackPath, window.location.origin)
   redirect.searchParams.set('attempt', intent.nonce)
   const { data, error } = await client.auth.signInWithOAuth({
@@ -55,8 +56,9 @@ export async function beginGoogleSignIn(client: AppClient) {
   window.location.replace(data.url)
 }
 
-export async function finishGoogleSignIn(client: AppClient, url: URL) {
+export async function finishGoogleSignIn(client: AppClient, url: URL, onReturnTo?: (target: string | null) => void) {
   const intent = takeIntent('callback')
+  onReturnTo?.(intent.returnTo)
   const attempts = url.searchParams.getAll('attempt')
   const codes = url.searchParams.getAll('code')
   if (

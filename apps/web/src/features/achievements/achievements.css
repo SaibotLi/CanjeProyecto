@@ -11,6 +11,7 @@
 .profile-popover::backdrop { background: #03070cc4; backdrop-filter: blur(6px); }
 .profile-popover > * + * { margin-top: 1.25rem; }
 .profile-popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.profile-popover .auth-logout { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--color-border); }
 .profile-popover-heading h2 { font-size: 1.3rem; }
 .profile-popover .button-primary { width: 100%; white-space: normal; text-align: center; }
 .profile-popover-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }

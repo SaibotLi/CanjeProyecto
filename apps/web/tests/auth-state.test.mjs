@@ -11,7 +11,7 @@ import { AuthRequired } from '../src/features/auth/AuthRequired.tsx'
 import { AuthPage } from '../src/pages/AuthPage.tsx'
 import { AuthCallbackPage } from '../src/pages/AuthCallbackPage.tsx'
 import { RecoveryPage } from '../src/pages/RecoveryPage.tsx'
-import { mfaLoginDestination, normalLoginDestination, safeAuthDestination } from '../src/features/auth/authNavigation.ts'
+import { mfaLoginDestination, normalLoginDestination, rememberEmailAuthBusiness, safeAuthDestination, takeEmailAuthBusiness } from '../src/features/auth/authNavigation.ts'
 import { createClient } from '@supabase/supabase-js'
 import { authOptionsForDocument } from '../src/lib/supabase.ts'
 import { beginGoogleSignIn, finishGoogleSignIn, googleCallbackPath, googleStartPath, prepareGoogleSignIn } from '../src/features/auth/googleOAuth.ts'
@@ -128,6 +128,30 @@ test('MFA keeps the existing Platform continuation and safely carries other logi
   assert.equal(mfaLoginDestination('/'), '/auth/mfa?returnTo=%2F')
   assert.equal(mfaLoginDestination('/points'), '/auth/mfa?returnTo=%2Fpoints')
   assert.equal(mfaLoginDestination('//example.test'), '/auth/mfa?returnTo=%2Fprofile')
+})
+
+test('email flows keep the originating menu across tabs and consume it only for that account', () => {
+  const previous = globalThis.window
+  const localStorage = memoryStorage()
+  globalThis.window = {localStorage, sessionStorage:memoryStorage()}
+  try {
+    rememberEmailAuthBusiness('signup', 'test.name+new@gmail.com', '/valhalla-space')
+    rememberEmailAuthBusiness('signup', 'otra@example.test', '/cafe-demo/points')
+    rememberEmailAuthBusiness('recovery', 'testname@gmail.com', '/cafe-demo')
+    globalThis.window = {localStorage, sessionStorage:memoryStorage()}
+    assert.equal(takeEmailAuthBusiness('signup', 'desconocido@example.test'), null)
+    assert.equal(takeEmailAuthBusiness('signup', 'testname@gmail.com'), '/valhalla-space')
+    assert.equal(takeEmailAuthBusiness('signup', 'testname@gmail.com'), null)
+    assert.equal(takeEmailAuthBusiness('signup', 'otra@example.test'), '/cafe-demo')
+    assert.equal(takeEmailAuthBusiness('recovery', 'testname@gmail.com'), '/cafe-demo')
+    rememberEmailAuthBusiness('signup', 'testname@gmail.com', '//other.example')
+    assert.equal(takeEmailAuthBusiness('signup', 'testname@gmail.com'), null)
+    globalThis.window.sessionStorage.setItem('canje.signup-destination', '/valhalla-space/points')
+    assert.equal(takeEmailAuthBusiness('signup', 'testname@gmail.com'), '/valhalla-space')
+  } finally {
+    if (previous === undefined) delete globalThis.window
+    else globalThis.window = previous
+  }
 })
 
 test('only duplicate email signup errors share the generic confirmation response', () => {

@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Link,useNavigate} from 'react-router-dom'
+import {authEntryPath} from '../auth/authNavigation'
 import {useAuth} from '../auth/authContext'
 import {useAuthority} from '../authority/authorityContext'
 import {useBusiness} from '../business/businessContext'
@@ -103,7 +104,7 @@ function CustomerPurchaseBuilder({items,divisor,requireTable}:{items:MenuItem[];
  const rate=safeCents(String(divisor)),points=rate>0n?total/rate:0n
  function change(id:string,delta:number){const next={...cart,[id]:Math.min(99,Math.max(0,(cart[id]??0)+delta))};saveDraft({...draft,cart:next});request.current=null}
  async function send(){
- if(!auth.session){if(!saveDraft(draft)){setMessage('No pudimos guardar tu selección en este navegador. Revisá el almacenamiento antes de continuar.');return}navigate('/login',{state:{returnTo:businessPath(business.slug)}});return}
+ if(!auth.session){if(!saveDraft(draft)){setMessage('No pudimos guardar tu selección en este navegador. Revisá el almacenamiento antes de continuar.');return}navigate(authEntryPath('/login',businessPath(business.slug)));return}
  if(busy||!selected.length||name.trim().length<2||(requireTable&&!/^[1-9][0-9]{0,3}$/.test(table)))return
  setBusy(true);setMessage('')
  try{

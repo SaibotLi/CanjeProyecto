@@ -1,5 +1,6 @@
-export type IconName = 'menu' | 'points' | 'gift' | 'user' | 'arrow' | 'scan' | 'history' | 'settings' | 'trophy' | 'chart' | 'more' | 'dashboard' | 'sparkle' | 'calendar' | 'crown' | 'award'
+export type IconName = 'home' | 'menu' | 'points' | 'gift' | 'user' | 'arrow' | 'scan' | 'history' | 'settings' | 'trophy' | 'chart' | 'more' | 'dashboard' | 'sparkle' | 'calendar' | 'crown' | 'award'
 const paths: Record<IconName, string> = {
+  home: 'M3 10l9-7 9 7v10h-6v-6H9v6H3z',
   menu: 'M4 5h16M4 12h16M4 19h16',
   points: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z',
   gift: 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C4 8 5 1 9 3c2 1 3 5 3 5s1-4 3-5c4-2 5 5-3 5',
