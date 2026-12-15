@@ -105,3 +105,23 @@
 .drink-detail-body p {margin:0;line-height:1.5;color:var(--card-muted,var(--color-text-muted));overflow-wrap:anywhere}
 .drink-detail-summary {display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:1.2rem;flex-wrap:wrap;padding-top:.25rem}
 .drink-detail-body small {color:var(--card-muted,var(--color-text-muted))}
+
+[data-product-layout='vertical'] .drink-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-product-layout='vertical'] .drink-media {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+[data-product-layout='horizontal'] .drink-item {
+  display: grid;
+  grid-template-columns: minmax(5rem, 28%) minmax(0, 1fr);
+}
+[data-product-layout='horizontal'] .drink-featured .drink-media {
+  height: 100%;
+  min-height: 8rem;
+  max-height: none;
+  aspect-ratio: auto;
+}

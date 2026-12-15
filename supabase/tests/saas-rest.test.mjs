@@ -114,8 +114,8 @@ test('SaaS LOCAL: provisioning, capabilities, isolation and immutable economy',{
       assert.equal(localSql('select count(*) from public.point_transactions;'),before)
       localSql(`update public.business_entitlements set loyalty_enabled=true where business_id=${q(A)};`)
     })
-    await t.test('Admin-only full reversal, concurrent replay and disabled-module reversal recovery',async()=>{
-      deny(await rpc('reverse_credit',actors.staff,reverseBody))
+    await t.test('Admin full reversal, concurrent replay and disabled-module reversal recovery',async()=>{
+      ok(await rpc('preview_credit_reversal',actors.staff,{p_business:A,p_credit:credit.id}))
       const rows=(await Promise.all(Array.from({length:6},()=>rpc('reverse_credit',actors.adminA,reverseBody)))).map(ok)
       assert.equal(new Set(rows.map(r=>r.id)).size,1);reversal=rows[0];assert.equal(reversal.points_delta,'-6');assert.equal(reversal.reverses_id,credit.id)
       localSql(`update public.business_entitlements set loyalty_enabled=false where business_id=${q(A)};`)

@@ -980,6 +980,7 @@ export type Database = {
                     "instagram_handle": string;
                     "logo_path": string | null;
                     "radius": string;
+                    "product_layout": string;
                     "region": string;
                     "tagline": string;
                     "template": string;
@@ -1003,6 +1004,7 @@ export type Database = {
                     "instagram_handle"?: string;
                     "logo_path"?: string | null;
                     "radius"?: string;
+                    "product_layout"?: string;
                     "region"?: string;
                     "tagline"?: string;
                     "template"?: string;
@@ -1026,6 +1028,7 @@ export type Database = {
                     "instagram_handle"?: string;
                     "logo_path"?: string | null;
                     "radius"?: string;
+                    "product_layout"?: string;
                     "region"?: string;
                     "tagline"?: string;
                     "template"?: string;

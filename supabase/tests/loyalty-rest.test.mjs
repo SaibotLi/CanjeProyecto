@@ -138,7 +138,14 @@ test('Sprint 3B real LOCAL economic RPC contract', {concurrency:false}, async t 
     })
 
     await t.test('Concurrent complete reversals are atomic, unique and idempotent',async()=>{
-      denied(await rpc('reverse_credit',actors.staffA,{business_id:A,original_id:concurrent.id,reason:'Forbidden',request_id:randomUUID()}))
+      const ownCredit=await credit('1000',actors.staffA)
+      const ownReversal={business_id:A,original_id:ownCredit.id,reason:'Corrección de carga propia',request_id:randomUUID()}
+      const ownReceipt=ok(await rpc('reverse_credit',actors.staffA,ownReversal))
+      assert.equal(ownReceipt.points_delta,'-1')
+      assert.deepEqual(ok(await rpc('reverse_credit',actors.staffA,ownReversal)),ownReceipt)
+      const adminCredit=await credit('1000',actors.adminA)
+      denied(await rpc('reverse_credit',actors.staffA,{...ownReversal,original_id:adminCredit.id,request_id:randomUUID()}))
+      ok(await rpc('reverse_credit',actors.adminA,{...ownReversal,original_id:adminCredit.id,request_id:randomUUID()}))
       const body={business_id:A,original_id:concurrent.id,reason:'LOCAL correction',request_id:randomUUID()}
       const results=await Promise.all(Array.from({length:8},()=>rpc('reverse_credit',actors.adminA,body)))
       const receipts=results.map(ok); assert.equal(new Set(receipts.map(r=>r.id)).size,1); reversed=receipts[0]

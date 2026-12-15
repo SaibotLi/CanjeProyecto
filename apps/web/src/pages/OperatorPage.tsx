@@ -109,6 +109,19 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
   const ownCode = useLoyaltyRead(loadOwnCode, auth.revision)
   const selfCredit = !!ownCode.data && !ownCode.error && state.pending?.kind === 'credit' && state.pending.code === ownCode.data
   const selected = history.entries.find(row => row.id === state.reversal?.originalId)
+  const previewId = selected?.id
+  const [reversalPreview, setReversalPreview] = useState<{id: string; balance?: string} | null>(null)
+  useEffect(() => {
+    if (!previewId || !allowed) return
+    let active = true
+    void client.rpc('preview_credit_reversal', {p_business: businessId, p_credit: previewId}).then(({data, error}) => {
+      if (active) setReversalPreview({id: previewId, balance: error ? undefined : data?.balance_after})
+    })
+    return () => { active = false }
+  }, [previewId, allowed, client, businessId])
+  const reversalBalance = reversalPreview?.id === previewId ? reversalPreview?.balance : undefined
+  const staffCanReverse = !!selected
+    && reversalBalance !== undefined && !reversalBalance.startsWith('-')
 
   const showDirectMode = creditMode === 'direct' || !!state.customer || !!state.draft.code
   const onPurchaseClaimed = useCallback(() => {
@@ -435,6 +448,9 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
             </p>
           )}
           <p>Se conservará el crédito original y se registrará un movimiento compensatorio completo.</p>
+          <p>{reversalBalance !== undefined ? `Saldo estimado después de revertir: ${formatPoints(reversalBalance)} PTS.` :
+            reversalPreview?.id === previewId ? 'No pudimos verificar el saldo o el plazo de esta reversión.' : 'Consultando saldo…'}</p>
+          {reversalBalance?.startsWith('-') && <p>{admin ? 'Esta reversión dejará saldo negativo.' : 'El saldo no alcanza. Consultá con administración.'}</p>}
           <label htmlFor="reversal-reason">Motivo obligatorio</label>
           <textarea
             id="reversal-reason"
@@ -450,7 +466,7 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
             <button
               type="button"
               className="button-primary"
-              disabled={locked || !admin || !business?.isActive || !selected || !state.reversal.reason.trim()}
+              disabled={locked || !allowed || (!admin && !staffCanReverse) || !business?.isActive || !selected || !state.reversal.reason.trim()}
               onClick={() => { void store.reverse() }}
             >
               Confirmar reversa completa

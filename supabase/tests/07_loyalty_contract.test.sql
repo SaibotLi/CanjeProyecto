@@ -84,7 +84,7 @@ select throws_ok($$update public.point_transactions set points_delta=100$$,'PT40
 select throws_ok($$delete from public.point_transactions$$,'PT403','ledger_immutable','Owner DELETE blocked');
 select throws_ok($$truncate public.point_transactions$$,'PT403','ledger_immutable','Owner TRUNCATE blocked');
 select throws_ok($$delete from auth.users where id='c03b0000-0000-4000-8000-000000000001'$$,'23503',null,'Auth deletion cannot cascade economic history');
-select throws_ok(format('select public.reverse_credit(%L,%L,%L,%L)','a11a0000-0000-4000-8000-000000000001',receipt->>'id','Correction','de3b0000-0000-4000-8000-000000000002'),'PT403','business_access_denied','Staff cannot reverse') from economic_receipts;
+select is(public.preview_credit_reversal('a11a0000-0000-4000-8000-000000000001',(receipt->>'id')::uuid)->>'balance_after','0','Staff can preview the resulting balance for its own credit') from economic_receipts;
 set local request.jwt.claims = '{"sub":"ad3b0000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 select is(public.reverse_credit('a11a0000-0000-4000-8000-000000000001',(receipt->>'id')::uuid,'Correction','de3b0000-0000-4000-8000-000000000002')->>'points_delta','-1','Admin appends exact compensating reversal') from economic_receipts;
 select throws_ok(format('select public.reverse_credit(%L,%L,%L,%L)','a11a0000-0000-4000-8000-000000000001',receipt->>'id','Again','de3b0000-0000-4000-8000-000000000003'),'PT409','credit_already_reversed','Only one complete reversal') from economic_receipts;

@@ -59,14 +59,15 @@ function history(value: unknown, businessId: string, self: boolean): History {
   if (entries.some(r => r.business_id !== businessId)) throw new LoyaltyError('No pudimos verificar tus movimientos.')
   return { business_id: businessId, history: entries, ...(self ? { balance: row.balance as string } : {}) }
 }
-function check(error: { code?: string } | null, status: number) {
+function check(error: { code?: string; message?: string } | null, status: number) {
   if (!error) return
   const messages: Record<string, string> = {
     PT400: 'Revisá los datos de la operación.', PT401: 'Ingresá de nuevo para recuperar el intento.',
     PT403: 'No se autorizó la operación. Revisá tu sesión, membresía y el estado del negocio.',
     PT404: 'El cliente o crédito ya no está disponible.', PT409: 'Este intento tiene un conflicto. Revisá el historial antes de continuar.',
   }
-  throw new LoyaltyError(messages[error.code ?? ''] ?? 'No pudimos confirmar el resultado. Conservamos el intento para recuperarlo.',
+  throw new LoyaltyError((error.message === 'staff_reversal_window' ? 'Solo podés revertir cargas propias durante los primeros 30 minutos.' :
+    error.message === 'reversal_insufficient_balance' ? 'El saldo ya no alcanza para revertir. Consultá con administración.' : messages[error.code ?? '']) ?? 'No pudimos confirmar el resultado. Conservamos el intento para recuperarlo.',
     status >= 400 && status < 500 && ['PT400', 'PT401', 'PT403', 'PT404', 'PT409', '42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(error.code ?? ''))
 }
 export async function readLoyalty(client: AppClient, businessId: string, self: boolean, before?: Receipt): Promise<History> {
@@ -86,14 +87,14 @@ export async function readRule(client: AppClient, businessId: string) {
   return { divisor: decimal(String(data.currency_per_point)), enabled: data.points_enabled }
 }
 export function createLoyaltyActions(auth: AuthStore, authority: AuthorityStore) {
-  const context = async (userId: string, businessId: string, admin = false) => {
+  const context = async (userId: string, businessId: string) => {
     const initial = auth.getSnapshot(), session = initial.session
     if (!session || session.user.id !== userId || initial.signingOut || initial.logoutError) throw new LoyaltyError('Ingresá con la cuenta que inició este intento.', true)
     const permission = await authority.reload(), current = auth.getSnapshot()
     if (current.session?.user.id !== userId || current.epoch !== initial.epoch || current.signingOut) throw new LoyaltyError('La sesión cambió. Conservamos tus datos para reintentar.', true)
     const business = permission?.operatorBusinesses.find(b => b.id === businessId)
     if (!permission) throw new LoyaltyError('No pudimos comprobar tus permisos. Conservamos el intento.')
-    if (!business || (admin && business.role !== 'admin')) throw new LoyaltyError('Ya no tenés permiso para esta operación.', true)
+    if (!business) throw new LoyaltyError('Ya no tenés permiso para esta operación.', true)
     // Token stays in SDK memory and binds this request to the checked identity.
     // A later account switch must not send its JWT for another owner's intent.
     return { client: auth.getClient(), token: session.access_token }
@@ -108,7 +109,7 @@ export function createLoyaltyActions(auth: AuthStore, authority: AuthorityStore)
       return row as Customer
     },
     send: async (intent: Intent): Promise<Receipt> => {
-      const ctx = await context(intent.userId, intent.businessId, intent.kind === 'reversal')
+      const ctx = await context(intent.userId, intent.businessId)
       const query = intent.kind === 'credit'
         ? ctx.client.rpc('credit_points', { business_id: intent.businessId, customer_code: intent.code, paid_amount: intent.amount, request_id: intent.requestId, ...(intent.reference ? { reference: intent.reference } : {}) })
         : ctx.client.rpc('reverse_credit', { business_id: intent.businessId, original_id: intent.originalId, reason: intent.reason, request_id: intent.requestId })
