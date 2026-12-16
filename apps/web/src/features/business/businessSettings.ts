@@ -3,14 +3,14 @@ import type {AuthorityStore} from '../authority/authorityStore'
 import type {Presentation} from './businessData'
 import {AdminError,uploadMenuImage,type UploadedAsset} from '../admin/adminData'
 import {isCardPalette} from './cardPalettes'
-import {isProductLayout,isThemeAccent,isThemeRadius,isThemeBackdrop,isThemeFont,isThemeTemplate,isThemeTextTone} from './themeCatalog'
+import {isThemeAccent,isThemeRadius,isThemeBackdrop,isThemeFont,isThemeTemplate,isThemeTextTone} from './themeCatalog'
 
 import {isGoogleMapsUrl} from './googleMapsUrl'
 
 export type PresentationDraft = Pick<
   Presentation,
   'tagline' | 'description' | 'city' | 'region' | 'country_code' | 'address' | 'contact_phone' | 'instagram_handle' | 'website_url' | 'google_maps_url' | 'template' | 'accent' | 'font_preset' | 'text_tone'
-> & {name: string; product_layout?: string; radius?: string; backdrop?: string; card_palette?: string}
+> & {name: string; radius?: string; backdrop?: string; card_palette?: string}
 
 export function presentationPayload(draft: PresentationDraft) {
   const fontPreset = draft.font_preset ?? 'industrial'
@@ -31,7 +31,6 @@ export function presentationPayload(draft: PresentationDraft) {
     font_preset: fontPreset,
     text_tone: textTone,
     ...(draft.radius !== undefined ? {radius:draft.radius} : {}),
-    ...(draft.product_layout !== undefined ? {product_layout:draft.product_layout} : {}),
     ...(draft.backdrop !== undefined ? {backdrop:draft.backdrop} : {}),
     ...(draft.card_palette !== undefined ? {card_palette:draft.card_palette} : {}),
   }
@@ -48,7 +47,6 @@ export function presentationPayload(draft: PresentationDraft) {
     || !isThemeFont(data.font_preset)
     || !isThemeTextTone(data.text_tone)
     || (draft.radius !== undefined && !isThemeRadius(draft.radius))
-    || (draft.product_layout !== undefined && !isProductLayout(draft.product_layout))
     || (draft.backdrop !== undefined && !isThemeBackdrop(draft.backdrop))
     || (draft.card_palette !== undefined && !isCardPalette(draft.card_palette))
   ) {

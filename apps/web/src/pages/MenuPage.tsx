@@ -28,8 +28,7 @@ export function MenuPage() {
   const auth=useAuth(),authority=useAuthority()
   const [editorOwner,setEditorOwner]=useState<string|null>(null)
   const [paletteSaved,setPaletteSaved]=useState(false)
-  const layoutOnly = authority.status === 'ready' && !authority.checking && authority.data?.operatorTenant?.id === business.id && authority.data.operatorTenant.role === 'staff'
-  const canEdit=!auth.signingOut&&!auth.logoutError&&business.isActive&&(canEditCardPalette(authority,business.id,auth.session?.user.id)||layoutOnly)
+  const canEdit=!auth.signingOut&&!auth.logoutError&&business.isActive&&canEditCardPalette(authority,business.id,auth.session?.user.id)
   const { state, retry } = usePublicMenu(business.slug)
   const menu = state.status === 'success' || state.status === 'empty' ? state.data : undefined
   const pointsEnabled=business.loyaltyEnabled&&menu?.pointsEnabled===true
@@ -38,7 +37,7 @@ export function MenuPage() {
   const paletteItem = orderedItems.find(item => item.isFeatured) ?? orderedItems[0]
   const { activeSlug, navRef, selectCategory } = useActiveCategory(categories)
   return <div className="digital-menu">
-    {editorOwner&&editorOwner===auth.session?.user.id&&<Suspense fallback={<p role="status">Cargando editor de apariencia…</p>}><CardPaletteEditor layoutOnly={layoutOnly} key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}} onSavedTheme={theme=>{confirmTheme?.(theme);setPaletteSaved(true)}}/></Suspense>}
+    {editorOwner&&editorOwner===auth.session?.user.id&&<Suspense fallback={<p role="status">Cargando editor de apariencia…</p>}><CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}} onSavedTheme={theme=>{confirmTheme?.(theme);setPaletteSaved(true)}}/></Suspense>}
     {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}

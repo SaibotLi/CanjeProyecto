@@ -9,7 +9,6 @@ import {cardPalettes,cardPaletteStyle,type CardPalette} from './cardPalettes'
 import {saveBusinessTheme} from './cardPaletteData'
 import {
   isLightTemplate,
-  productLayouts,
   normalizeBusinessTheme,
   themeRadii,
   themeBackdrops,
@@ -39,7 +38,6 @@ export function ThemeAppearanceEditor({
   currencyPerPoint,
   pointsEnabled,
   disabled = false,
-  layoutOnly = false,
   titleId,
   helpId,
   title,
@@ -53,7 +51,6 @@ export function ThemeAppearanceEditor({
   currencyPerPoint: number
   pointsEnabled: boolean
   disabled?: boolean
-  layoutOnly?: boolean
   titleId?: string
   helpId?: string
   title?: string
@@ -84,7 +81,6 @@ export function ThemeAppearanceEditor({
           <aside id="theme-live-preview" className="theme-preview-pane" aria-label="Vista previa en vivo">
             <div
               className="business-theme card-palette-preview theme-live-preview"
-              data-product-layout={theme.product_layout ?? 'vertical'}
               data-template={theme.template}
               data-accent={theme.accent}
               data-font={theme.font_preset}
@@ -112,16 +108,6 @@ export function ThemeAppearanceEditor({
         )}
 
         <div className="theme-controls-pane">
-          <fieldset className="card-palette-options" disabled={disabled}>
-            <legend>Disposición de los productos</legend>
-            {productLayouts.map(layout => <button key={layout} type="button"
-              className={(theme.product_layout ?? 'vertical') === layout ? 'button-primary' : 'button-secondary'}
-              aria-pressed={(theme.product_layout ?? 'vertical') === layout}
-              onClick={() => onChange(current => ({...current, product_layout: layout}))}>
-              {layout === 'vertical' ? 'Vertical · foto arriba' : 'Horizontal · foto al lado'}
-            </button>)}
-          </fieldset>
-          {!layoutOnly && <>
           <h3 className="theme-controls-heading">Estilos recomendados (1 clic)</h3>
           <div className="theme-preset-strip" role="group" aria-label="Estilos recomendados (1 clic)">
             {themePresets.map(preset => {
@@ -140,7 +126,7 @@ export function ThemeAppearanceEditor({
                   style={cardPaletteStyle(preset.values.card_palette) as CSSProperties}
                   aria-pressed={active}
                   disabled={disabled}
-                  onClick={() => onChange(current => ({...preset.values, product_layout: current.product_layout}))}
+                  onClick={() => onChange(() => preset.values)}
                 >
                   <span className="theme-preset-top">
                     <strong>{preset.name}</strong>
@@ -293,7 +279,6 @@ export function ThemeAppearanceEditor({
               </label>
             ))}
           </fieldset>
-          </>}
         </div>
       </div>
     </div>
@@ -308,7 +293,6 @@ export function CardPaletteEditor({
   onClose,
   onSaved,
   onSavedTheme,
-  layoutOnly = false,
 }: {
   business: Business
   item?: MenuItem
@@ -316,7 +300,6 @@ export function CardPaletteEditor({
   pointsEnabled: boolean
   onClose: () => void
   onSaved: (palette: CardPalette) => void
-  layoutOnly?: boolean
   onSavedTheme?: (theme: BusinessThemeValues) => void
 }) {
   const auth = useAuth(), authority = useAuthority(), dialog = useRef<HTMLDialogElement>(null)
@@ -335,14 +318,7 @@ export function CardPaletteEditor({
     if (saving.current) return
     saving.current = true; setBusy(true); setError('')
     try {
-      let confirmed = theme
-      if (layoutOnly) {
-        const layout = theme.product_layout ?? 'vertical'
-        const {data, error} = await auth.store.getClient().rpc('set_product_layout', {p_business: business.id, p_layout: layout})
-        if (error || data !== layout) throw new Error('No se pudo guardar la disposición.')
-      } else {
-        confirmed = await saveBusinessTheme(auth.store, authority.store, business.id, theme)
-      }
+      const confirmed = await saveBusinessTheme(auth.store, authority.store, business.id, theme)
       if (mounted.current) {
         onSaved(confirmed.card_palette)
         onSavedTheme?.(confirmed)
@@ -374,7 +350,6 @@ export function CardPaletteEditor({
           currencyPerPoint={currencyPerPoint}
           pointsEnabled={pointsEnabled}
           disabled={busy}
-          layoutOnly={layoutOnly}
           titleId="card-palette-title"
           helpId="card-palette-help"
           title={`Apariencia de ${business.name}`}

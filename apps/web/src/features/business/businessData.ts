@@ -3,7 +3,6 @@ import type { Database } from '../../../../../supabase/types/database.types'
 import { isBusinessSlug } from './businessRoutes'
 
 export type Presentation = Database['public']['Tables']['business_presentation']['Row'] & {
-  product_layout?: string
   font_preset?: string
   text_tone?: string
 }

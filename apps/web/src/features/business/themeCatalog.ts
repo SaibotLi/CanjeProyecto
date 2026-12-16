@@ -56,12 +56,7 @@ export const themeFonts = [
 export type ThemeFont = typeof themeFonts[number]['id']
 export const isThemeFont = (v: unknown): v is ThemeFont => themeFonts.some(f => f.id === v)
 
-export const productLayouts = ['vertical', 'horizontal'] as const
-export type ProductLayout = typeof productLayouts[number]
-export const isProductLayout = (value: unknown): value is ProductLayout => value === 'vertical' || value === 'horizontal'
-
 export type BusinessThemeValues = {
-  product_layout?: ProductLayout
   template: ThemeTemplate
   accent: ThemeAccent
   card_palette: CardPalette
@@ -113,7 +108,6 @@ export function normalizeBusinessTheme(source: {
   font_preset?: unknown
   text_tone?: unknown
   radius?: unknown
-  product_layout?: unknown
   backdrop?: unknown
 }): BusinessThemeValues {
   return {
@@ -123,7 +117,6 @@ export function normalizeBusinessTheme(source: {
     font_preset: isThemeFont(source.font_preset) ? source.font_preset : 'industrial',
     text_tone: isThemeTextTone(source.text_tone) ? source.text_tone : 'auto',
     radius: isThemeRadius(source.radius) ? source.radius : 'soft',
-    product_layout: isProductLayout(source.product_layout) ? source.product_layout : 'vertical',
     backdrop: isThemeBackdrop(source.backdrop) ? source.backdrop : 'solid',
   }
 }

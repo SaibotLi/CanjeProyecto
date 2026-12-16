@@ -42,7 +42,7 @@ function BusinessBoundary({slug,children}:{slug:string;children:ReactNode}){
   const fontPreset = isThemeFont(business.presentation.font_preset) ? business.presentation.font_preset : 'industrial'
   const textTone = isThemeTextTone(business.presentation.text_tone) ? business.presentation.text_tone : 'auto'
   return <BusinessContext.Provider value={{business,checking:state.checking,refreshError:state.status==='error',reload,confirmCardPalette,confirmTheme}}>
-    <div className="business-theme" data-product-layout={business.presentation.product_layout ?? 'vertical'} data-template={business.presentation.template} data-accent={business.presentation.accent} data-font={fontPreset} data-text-tone={textTone} data-radius={isThemeRadius(business.presentation.radius) ? business.presentation.radius : 'soft'} data-backdrop={isThemeBackdrop(business.presentation.backdrop) ? business.presentation.backdrop : 'solid'} style={cardPaletteStyle(business.presentation.card_palette)}>
+    <div className="business-theme" data-template={business.presentation.template} data-accent={business.presentation.accent} data-font={fontPreset} data-text-tone={textTone} data-radius={isThemeRadius(business.presentation.radius) ? business.presentation.radius : 'soft'} data-backdrop={isThemeBackdrop(business.presentation.backdrop) ? business.presentation.backdrop : 'solid'} style={cardPaletteStyle(business.presentation.card_palette)}>
       {state.status==='error'&&<p className="business-warning" role="alert">No pudimos actualizar el comercio. Se muestra la última información confirmada. <button onClick={reload}>Reintentar</button></p>}
       {children}
     </div>
