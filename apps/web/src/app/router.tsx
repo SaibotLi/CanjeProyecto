@@ -46,6 +46,10 @@ const routes: Parameters<typeof createBrowserRouter>[0] = [
       { path: '/auth/callback', element: <AuthCallbackPage /> },
       { path: '/auth/recovery', element: <RecoveryPage /> },
       { path: '/auth/mfa', lazy: async () => { const {MfaPage}=await import('../pages/MfaPage'); return {Component: () => <AuthRequired><MfaPage /></AuthRequired>} } },
+      { path: '/onboarding/:plan?', lazy: async () => {
+        const {CreateBusinessPage} = await import('../pages/CreateBusinessPage')
+        return { Component: () => <AuthRequired><CreateBusinessPage /></AuthRequired> }
+      } },
       { path: '/platform', lazy: async () => { const {PlatformPage}=await import('../pages/PlatformPage'); return {Component: () => <AuthRequired><PlatformRequired><PlatformPage /></PlatformRequired></AuthRequired>} } },
       { path: '*', element: <NotFoundPage /> },
     ],
@@ -69,6 +73,7 @@ const routes: Parameters<typeof createBrowserRouter>[0] = [
       {path:'achievements',lazy:async()=>({Component:(await import('../features/achievements/AchievementSettingsPanel')).AchievementSettingsPage})},
       {path:'metrics',lazy:async()=>({Component:(await import('../pages/BusinessMetricsPage')).BusinessMetricsPage})},
       {path:'equipo',lazy:async()=>({Component:(await import('../pages/BusinessTeamPage')).BusinessTeamPage})},
+      {path:'preview',element:<MenuPage/>},
       {path:'share',lazy:async()=>({Component:(await import('../pages/BusinessSharePage')).BusinessSharePage})},
     ]},
   ]},

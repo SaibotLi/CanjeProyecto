@@ -31,13 +31,14 @@ export function MenuPage() {
   const canEdit=!auth.signingOut&&!auth.logoutError&&business.isActive&&canEditCardPalette(authority,business.id,auth.session?.user.id)
   const { state, retry } = usePublicMenu(business.slug)
   const menu = state.status === 'success' || state.status === 'empty' ? state.data : undefined
-  const pointsEnabled=business.loyaltyEnabled&&menu?.pointsEnabled===true
+  const pointsEnabled=business.isPublished&&business.loyaltyEnabled&&menu?.pointsEnabled===true
   const categories = menu?.categories ?? noCategories
   const orderedItems = categories.flatMap(category => menu?.items.filter(item => item.categoryId === category.id) ?? [])
   const paletteItem = orderedItems.find(item => item.isFeatured) ?? orderedItems[0]
   const { activeSlug, navRef, selectCategory } = useActiveCategory(categories)
   return <div className="digital-menu">
     {editorOwner&&editorOwner===auth.session?.user.id&&<Suspense fallback={<p role="status">Cargando editor de apariencia…</p>}><CardPaletteEditor key={`${business.id}:${editorOwner}`} business={business} item={paletteItem} currencyPerPoint={menu?.previewCurrencyPerPoint??100} pointsEnabled={pointsEnabled} onClose={()=>setEditorOwner(null)} onSaved={palette=>{confirmCardPalette(palette);setPaletteSaved(true)}} onSavedTheme={theme=>{confirmTheme?.(theme);setPaletteSaved(true)}}/></Suspense>}
+    {!business.isPublished && <p className="context-note">Vista previa privada de tu carta.</p>}
     {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}

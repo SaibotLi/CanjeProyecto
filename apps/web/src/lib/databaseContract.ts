@@ -17,6 +17,7 @@ export type AppDatabase = Omit<Database, 'public'> & {
     Functions: Omit<Functions, 'equip_achievement' | 'submit_purchase_request' | 'get_purchase_settings' | 'save_purchase_settings' | 'list_purchase_requests' | 'decide_purchase_request'> & {
       preview_credit_reversal: { Args: { p_business: string; p_credit: string }; Returns: { balance_after: string } }
       set_product_layout: { Args: { p_business: string; p_layout: string }; Returns: string }
+      create_my_business_draft: { Args: { p_name: string; p_slug: string; p_loyalty: boolean; p_request: string }; Returns: string }
       platform_create_business: { Args: { p_name: string; p_slug: string; p_email: string; p_loyalty: boolean; p_request: string }; Returns: string }
       list_business_staff: { Args: { p_business: string }; Returns: { user_id: string; display_name: string | null }[] }
       add_business_staff: { Args: { p_business: string; p_email: string }; Returns: boolean }

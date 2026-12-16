@@ -38,7 +38,7 @@ function BusinessBoundary({slug,children}:{slug:string;children:ReactNode}){
   if(!isBusinessSlug(slug)||state.status==='missing')return <section className="auth-panel"><h1>Comercio no disponible</h1><p>Revisá el enlace. El comercio puede estar inactivo.</p><Link to="/">Volver al inicio</Link></section>
   if(!state.business)return <section className="auth-panel">{state.status==='error'?<><AuthStatus error message="No pudimos cargar el comercio. Revisá tu conexión."/><button className="button-secondary" onClick={reload}>Reintentar</button></>:<AuthStatus message="Abriendo el comercio…"/>}</section>
   const business=state.business
-  if(!business.isActive&&!privateView)return <section className="auth-panel"><h1>Comercio no disponible</h1><p>La carta no está publicada en este momento.</p><Link to="/">Volver al inicio</Link></section>
+  if((!business.isActive||!business.isPublished)&&!privateView)return <section className="auth-panel"><h1>Comercio no disponible</h1><p>La carta no está publicada en este momento.</p><Link to="/">Volver al inicio</Link></section>
   const fontPreset = isThemeFont(business.presentation.font_preset) ? business.presentation.font_preset : 'industrial'
   const textTone = isThemeTextTone(business.presentation.text_tone) ? business.presentation.text_tone : 'auto'
   return <BusinessContext.Provider value={{business,checking:state.checking,refreshError:state.status==='error',reload,confirmCardPalette,confirmTheme}}>

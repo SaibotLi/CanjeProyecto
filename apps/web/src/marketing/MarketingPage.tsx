@@ -6,7 +6,7 @@ import { BrandMark } from '../components/BrandMark'
 import './marketing.css'
 
 function Action({
-  children = 'Coordinar una presentación',
+  children = 'Crear mi carta',
   plan = 'demo',
   placement = 'hero',
 }: {
@@ -17,7 +17,7 @@ function Action({
   return (
     <a
       className="m-button"
-      href={`/contacto?plan=${plan}`}
+      href={plan === 'demo' ? '/onboarding' : `/onboarding/${plan}`}
       onClick={() =>
         measureCommercial({ action: 'demo_view', placement, plan })
       }
@@ -94,7 +94,7 @@ function Plans() {
             <li>Consulta de la carta sin registro</li>
           </ul>
           <Action plan="menu" placement="plan">
-            Consultar por Carta Digital
+            Crear carta digital
           </Action>
           <a className="m-text-link" href="/planes/carta-digital">
             Conocer la modalidad →
@@ -123,7 +123,7 @@ function Plans() {
             <li>Métricas comerciales y reversión de consumos por administrador</li>
           </ul>
           <Action plan="loyalty" placement="plan">
-            Consultar por Carta + Fidelización
+            Crear carta con fidelización
           </Action>
           <a className="m-text-link" href="/planes/fidelizacion">
             Ver cómo funcionan los puntos →
@@ -356,7 +356,7 @@ function Closing() {
         <br />
         empieza con una charla.
       </h2>
-      <Action placement="footer">Coordinar una presentación</Action>
+      <Action placement="footer">Crear mi carta</Action>
       <p>
         Conocé las herramientas de Cards y resolvé tus consultas antes de contratar.
       </p>
@@ -394,7 +394,7 @@ function Detail({ loyalty }: { loyalty: boolean }) {
             : 'Productos, fotos y precios bajo la identidad de tu comercio. Tus clientes abren el QR sin registrarse y vos actualizás el catálogo desde el celular.'}
         </p>
         <Action plan={loyalty ? 'loyalty' : 'menu'}>
-          Consultar por esta modalidad
+          Crear mi carta
         </Action>
       </section>
       {loyalty ? (

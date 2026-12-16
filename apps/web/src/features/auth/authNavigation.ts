@@ -1,7 +1,7 @@
 // Navigation intent only. Route guards and PostgreSQL still decide access.
 import {businessDestination,businessPath} from '../business/businessRoutes'
 import {normalizeSignupEmail} from './authData'
-const destinations = new Set(['/', '/profile', '/points', '/operar', '/admin', '/admin/categories', '/admin/products', '/platform'])
+const destinations = new Set(['/', '/profile', '/points', '/operar', '/admin', '/admin/categories', '/admin/products', '/platform', '/onboarding', '/onboarding/menu', '/onboarding/loyalty'])
 
 export function safeAuthDestination(value: unknown): string | null {
   return typeof value === 'string' && destinations.has(value) ? value : businessDestination(value)
@@ -36,6 +36,11 @@ export function authPathAfterCleanup(pathname:string,search=''):string{
 }
 // Email confirmation frequently opens in a new tab. Keep a short-lived hint
 // scoped to the email; it has no effect on authentication or authorization.
+function emailAuthDestination(requested: unknown): string | null {
+  const target = safeAuthDestination(requested)
+  return target && (target === '/onboarding' || target.startsWith('/onboarding/')) ? target : authBusinessMenu(requested)
+}
+
 type EmailAuthFlow = 'signup' | 'recovery'
 const hintLifetime = 24 * 60 * 60 * 1000
 type EmailAuthHint = {email: string; menu: string; expiresAt: number}
@@ -46,11 +51,11 @@ function readEmailHints(key: string): EmailAuthHint[] {
   if (!Array.isArray(hints)) return []
   const now = Date.now()
   return hints.filter(hint => typeof hint?.email === 'string' && typeof hint.menu === 'string' && Number.isFinite(hint.expiresAt) &&
-    hint.expiresAt > now && authBusinessMenu(hint.menu) === hint.menu)
+    hint.expiresAt > now && emailAuthDestination(hint.menu) === hint.menu)
 }
 
 export function rememberEmailAuthBusiness(flow: EmailAuthFlow, email: string, requested: unknown) {
-  const menu = authBusinessMenu(requested)
+  const menu = emailAuthDestination(requested)
   const normalized = normalizeSignupEmail(email)
   try {
     const key = emailHintKey(flow)
