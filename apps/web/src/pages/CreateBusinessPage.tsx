@@ -43,7 +43,7 @@ export function CreateBusinessPage() {
     </header>
     <div className="business-demo-grid">
       <section className="business-demo-editor" aria-labelledby="demo-editor">
-        <h2 id="demo-editor">Personalizá la demo</h2>
+        <p className="demo-step">PASO 1 · PERSONALIZÁ</p><h2 id="demo-editor">Así puede verse tu carta</h2><p className="muted">Editá los campos y mirá el resultado al instante.</p>
         <label>Nombre del comercio<input maxLength={80} value={name} onChange={event => setName(event.target.value)} /></label>
         <label>Logo
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
@@ -67,12 +67,18 @@ export function CreateBusinessPage() {
         <label>Producto de ejemplo<input maxLength={80} value={product} onChange={event => setProduct(event.target.value)} /></label>
         <label>Precio en ARS<input type="text" inputMode="numeric" maxLength={9} value={price} onChange={event => setPrice(event.target.value.replace(/[^0-9]/g, ''))} /></label>
       </section>
-      <section aria-label="Vista previa de la carta" className="business-demo-preview" style={{backgroundColor: colors.surface, color: colors.ink}}>
-        <p className="business-demo-caption">Vista previa</p>
-        {logoUrl && <img src={logoUrl} alt="Logo del comercio" />}
-        <h2>{name.trim() || 'Tu comercio'}</h2>
-        <h3 style={{color: colors.accent}}>{category.trim() || 'Categoría'}</h3>
-        <article><strong>{product.trim() || 'Tu producto'}</strong><span>$ {money(Number(price))}</span></article>
+      <section aria-label="Vista previa en vivo de la carta" className="business-demo-preview" style={{backgroundColor: colors.surface, color: colors.ink}}>
+        <div className="demo-preview-top"><span className="business-demo-caption">VISTA PREVIA EN VIVO</span><span className="demo-preview-device">Vista de cliente</span></div>
+        <div className="demo-menu">
+          <div className="demo-brand">{logoUrl ? <img src={logoUrl} alt="" /> : <span className="demo-brand-mark">{(name.trim()[0] || "C").toUpperCase()}</span>}<div><p>MENÚ DIGITAL</p><h2>{name.trim() || "Tu comercio"}</h2></div></div>
+          <div className="demo-menu-rule" style={{backgroundColor: colors.accent}} />
+          <h3 style={{color: colors.accent}}>{category.trim() || "Categoría"}</h3>
+          <article><div><strong>{product.trim() || "Tu producto"}</strong><p>Preparado para disfrutar</p></div><span>$ {money(Number(price))}</span></article>
+          <article><div><strong>Café de especialidad</strong><p>Una opción favorita de la casa</p></div><span>$ 3.800</span></article>
+          <article><div><strong>Algo dulce</strong><p>Ideal para acompañar</p></div><span>$ 2.500</span></article>
+          <p className="demo-preview-foot">CARTA DE {name.trim() || "TU COMERCIO"}</p>
+        </div>
+        <p className="demo-preview-note">Los productos secundarios son ejemplos visuales.</p>
       </section>
     </div>
     <section className="business-demo-checkout" aria-labelledby="demo-checkout">
