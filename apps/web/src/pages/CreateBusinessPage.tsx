@@ -1,80 +1,88 @@
-import {useRef, useState, type FormEvent} from 'react'
-import {Link, useNavigate, useParams} from 'react-router-dom'
-import {useAuth} from '../features/auth/authContext'
-import {AuthStatus} from '../features/auth/components/AuthStatus'
-import {useAuthority} from '../features/authority/authorityContext'
-import {businessPath, isBusinessSlug} from '../features/business/businessRoutes'
+import {useEffect, useState} from 'react'
+import {Link, useParams} from 'react-router-dom'
 import {marketing, money} from '../marketing/config'
+import './business-demo.css'
+
+const themes = {
+  natural: {surface: '#fff7e8', ink: '#40241b', accent: '#8b3d27'},
+  bosque: {surface: '#eef5ed', ink: '#183121', accent: '#286142'},
+  noche: {surface: '#22263a', ink: '#fff4df', accent: '#f6bc73'},
+}
 
 export function CreateBusinessPage() {
   const {plan} = useParams()
-  return <CreateBusinessForm key={plan} initialLoyalty={plan === 'loyalty'} />
-}
+  const [loyalty, setLoyalty] = useState(plan === 'loyalty')
+  const [name, setName] = useState('Café del Barrio')
+  const [theme, setTheme] = useState<keyof typeof themes>('natural')
+  const [category, setCategory] = useState('Cafetería')
+  const [product, setProduct] = useState('Café con medialunas')
+  const [price, setPrice] = useState('4500')
+  const [logo, setLogo] = useState<File | null>(null)
+  const [logoUrl, setLogoUrl] = useState('')
+  const [logoError, setLogoError] = useState('')
+  const colors = themes[theme]
 
-function CreateBusinessForm({initialLoyalty}: {initialLoyalty: boolean}) {
-  const auth = useAuth()
-  const {store} = useAuthority()
-  const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [slug, setSlug] = useState('')
-  const [loyalty, setLoyalty] = useState(initialLoyalty)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const request = useRef<{key: string; id: string} | null>(null)
-  const inFlight = useRef(false)
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (inFlight.current) return
-    const normalizedSlug = slug.trim()
-    if (!name.trim() || !isBusinessSlug(normalizedSlug)) {
-      setError('Ingresá un nombre y una URL válida. Usá letras minúsculas, números y guiones.')
+  useEffect(() => {
+    if (!logo) {
+      setLogoUrl('')
       return
     }
-    const key = JSON.stringify([name.trim(), normalizedSlug, loyalty])
-    if (request.current?.key !== key) request.current = {key, id: crypto.randomUUID()}
-    inFlight.current = true
-    setBusy(true)
-    setError('')
-    try {
-      const {data, error: failure} = await auth.store.getClient().rpc('create_my_business_draft', {
-        p_name: name.trim(), p_slug: normalizedSlug, p_loyalty: loyalty, p_request: request.current.id,
-      })
-      if (failure || !data) {
-        setError(failure?.code === '23505' ? 'Esa URL ya está en uso. Elegí otra o abrí tu borrador en Mis comercios.'
-          : failure?.code === 'PT403' ? 'Confirmá tu correo antes de crear una carta.'
-          : 'No pudimos confirmar la creación. Volvé a intentar.')
-        return
-      }
-      await store.reload()
-      navigate(businessPath(normalizedSlug, 'admin'), {replace: true})
-    } catch {
-      setError('No pudimos abrir el editor. Reintentá o buscá la carta en Mis comercios.')
-    } finally {
-      inFlight.current = false
-      setBusy(false)
-    }
-  }
+    const url = URL.createObjectURL(logo)
+    setLogoUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [logo])
 
-  return <section className="auth-panel">
-    <h1>Creá tu carta</h1>
-    <p>Armá tu carta en privado. Podés editarla y previsualizarla antes de coordinar el pago.</p>
-    <form className="auth-form" onSubmit={event => { void submit(event) }} aria-busy={busy}>
-      <fieldset disabled={busy}>
-        <label htmlFor="draft-name">Nombre del comercio</label>
-        <input id="draft-name" maxLength={120} required value={name} onChange={event => setName(event.target.value)} />
-        <label htmlFor="draft-slug">URL de la carta</label>
-        <input id="draft-slug" maxLength={80} required autoCapitalize="none" value={slug} onChange={event => setSlug(event.target.value.toLowerCase())} />
-        <p className="muted">cards.com.ar/{slug.trim() || 'tu-comercio'}</p>
-        <label htmlFor="draft-plan">Plan</label>
-        <select id="draft-plan" value={loyalty ? 'loyalty' : 'menu'} onChange={event => setLoyalty(event.target.value === 'loyalty')}>
-          <option value="menu">Carta Digital · ARS {money(marketing.prices.menu)} al mes</option>
-          <option value="loyalty">Carta + Fidelización · ARS {money(marketing.prices.loyalty)} al mes</option>
-        </select>
-      </fieldset>
-      {error && <AuthStatus error message={error} />}
-      <button className="button-primary" disabled={busy}>{busy ? 'Creando carta…' : 'Crear borrador'}</button>
-    </form>
-    <Link className="text-link" to="/profile">Mis comercios</Link>
+  const planName = loyalty ? 'Carta + Fidelización' : 'Carta Digital'
+  const monthlyPrice = money(marketing.prices[loyalty ? 'loyalty' : 'menu'])
+  const paymentMessage = encodeURIComponent('Hola, quiero contratar el plan ' + planName + ' de Cards. ¿Cómo coordino el pago y el alta?')
+  return <section className="business-demo">
+    <Link className="button-secondary" to="/">Volver al inicio</Link>
+    <header>
+      <h1>Probá tu carta digital</h1>
+      <p>Probá un nombre, un logo y un estilo. Los cambios se quedan en esta pestaña y se pierden al recargar.</p>
+    </header>
+    <div className="business-demo-grid">
+      <section className="business-demo-editor" aria-labelledby="demo-editor">
+        <h2 id="demo-editor">Personalizá la demo</h2>
+        <label>Nombre del comercio<input maxLength={80} value={name} onChange={event => setName(event.target.value)} /></label>
+        <label>Logo
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
+            const file = event.currentTarget.files?.[0]
+            if (!file) return
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+              setLogoError('Elegí un PNG, JPG o WebP de hasta 5 MB.')
+              event.currentTarget.value = ''
+              return
+            }
+            setLogoError('')
+            setLogo(file)
+          }} />
+        </label>
+        {logoError && <p role="alert">{logoError}</p>}
+        {logo && <button type="button" className="button-secondary" onClick={() => setLogo(null)}>Quitar logo</button>}
+        <label>Estilo<select value={theme} onChange={event => setTheme(event.target.value as keyof typeof themes)}>
+          <option value="natural">Natural</option><option value="bosque">Bosque</option><option value="noche">Noche</option>
+        </select></label>
+        <label>Categoría<input maxLength={50} value={category} onChange={event => setCategory(event.target.value)} /></label>
+        <label>Producto de ejemplo<input maxLength={80} value={product} onChange={event => setProduct(event.target.value)} /></label>
+        <label>Precio en ARS<input type="text" inputMode="numeric" maxLength={9} value={price} onChange={event => setPrice(event.target.value.replace(/[^0-9]/g, ''))} /></label>
+      </section>
+      <section aria-label="Vista previa de la carta" className="business-demo-preview" style={{backgroundColor: colors.surface, color: colors.ink}}>
+        <p className="business-demo-caption">Vista previa</p>
+        {logoUrl && <img src={logoUrl} alt="Logo del comercio" />}
+        <h2>{name.trim() || 'Tu comercio'}</h2>
+        <h3 style={{color: colors.accent}}>{category.trim() || 'Categoría'}</h3>
+        <article><strong>{product.trim() || 'Tu producto'}</strong><span>$ {money(Number(price))}</span></article>
+      </section>
+    </div>
+    <section className="business-demo-checkout" aria-labelledby="demo-checkout">
+      <h2 id="demo-checkout">Contratá tu carta</h2>
+      <p>Coordiná el pago con Cards. Una vez acreditado, habilitamos tu comercio para que cargues tu carta real.</p>
+      <label>Plan<select value={loyalty ? 'loyalty' : 'menu'} onChange={event => setLoyalty(event.target.value === 'loyalty')}>
+        <option value="menu">Carta Digital</option><option value="loyalty">Carta + Fidelización</option>
+      </select></label>
+      <p><strong>ARS {monthlyPrice} por mes</strong> · Precio a confirmar por WhatsApp.</p>
+      <a className="button-primary" href={`https://wa.me/${marketing.whatsapp}?text=${paymentMessage}`} target="_blank" rel="noopener noreferrer">Coordinar pago por WhatsApp</a>
+    </section>
   </section>
 }
