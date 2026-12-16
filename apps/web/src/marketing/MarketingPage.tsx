@@ -6,7 +6,7 @@ import { BrandMark } from '../components/BrandMark'
 import './marketing.css'
 
 function Action({
-  children = 'Crear mi carta',
+  children = 'Probar una carta',
   plan = 'demo',
   placement = 'hero',
 }: {
@@ -94,7 +94,7 @@ function Plans() {
             <li>Consulta de la carta sin registro</li>
           </ul>
           <Action plan="menu" placement="plan">
-            Crear carta digital
+            Probar Carta Digital
           </Action>
           <a className="m-text-link" href="/planes/carta-digital">
             Conocer la modalidad →
@@ -123,7 +123,7 @@ function Plans() {
             <li>Métricas comerciales y reversión de consumos por administrador</li>
           </ul>
           <Action plan="loyalty" placement="plan">
-            Crear carta con fidelización
+            Probar Carta + Fidelización
           </Action>
           <a className="m-text-link" href="/planes/fidelizacion">
             Ver cómo funcionan los puntos →
@@ -356,7 +356,7 @@ function Closing() {
         <br />
         empieza con una charla.
       </h2>
-      <Action placement="footer">Crear mi carta</Action>
+      <Action placement="footer">Probar una carta</Action>
       <p>
         Conocé las herramientas de Cards y resolvé tus consultas antes de contratar.
       </p>
@@ -394,7 +394,7 @@ function Detail({ loyalty }: { loyalty: boolean }) {
             : 'Productos, fotos y precios bajo la identidad de tu comercio. Tus clientes abren el QR sin registrarse y vos actualizás el catálogo desde el celular.'}
         </p>
         <Action plan={loyalty ? 'loyalty' : 'menu'}>
-          Crear mi carta
+          Probar una carta
         </Action>
       </section>
       {loyalty ? (
