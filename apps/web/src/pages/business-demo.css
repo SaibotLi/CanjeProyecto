@@ -1,0 +1,13 @@
+.business-demo { max-width: 65rem; margin: auto; padding: 1.5rem 1rem 3rem; display: grid; gap: 1.5rem; }
+.business-demo > a { justify-self: start; }
+.business-demo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.business-demo-editor, .business-demo-checkout, .business-demo-preview { display: grid; gap: .85rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid currentColor; border-radius: 1.25rem; min-width: 0; }
+.business-demo label { display: grid; gap: .3rem; max-width: 30rem; }
+.business-demo input, .business-demo select { width: 100%; min-width: 0; }
+.business-demo-preview { overflow-wrap: anywhere; }
+.business-demo-preview img { width: 5rem; height: 5rem; object-fit: contain; }
+.business-demo-preview article { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid currentColor; padding-top: .8rem; }
+.business-demo-preview article span { white-space: nowrap; }
+.business-demo-caption { font-size: .875rem; }
+.business-demo-checkout a { justify-self: start; }
+@media (max-width: 700px) { .business-demo-grid { grid-template-columns: minmax(0, 1fr); } }
