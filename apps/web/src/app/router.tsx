@@ -48,7 +48,7 @@ const routes: Parameters<typeof createBrowserRouter>[0] = [
       { path: '/auth/mfa', lazy: async () => { const {MfaPage}=await import('../pages/MfaPage'); return {Component: () => <AuthRequired><MfaPage /></AuthRequired>} } },
       { path: '/onboarding/:plan?', lazy: async () => {
         const {CreateBusinessPage} = await import('../pages/CreateBusinessPage')
-        return { Component: () => <AuthRequired><CreateBusinessPage /></AuthRequired> }
+        return { Component: CreateBusinessPage }
       } },
       { path: '/platform', lazy: async () => { const {PlatformPage}=await import('../pages/PlatformPage'); return {Component: () => <AuthRequired><PlatformRequired><PlatformPage /></PlatformRequired></AuthRequired>} } },
       { path: '*', element: <NotFoundPage /> },
