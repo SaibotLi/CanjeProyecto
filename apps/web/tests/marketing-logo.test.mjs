@@ -53,11 +53,11 @@ test('Raster icons and Open Graph artwork have exact publishing dimensions and s
  }
 })
 
-test('Commercial hero uses a genuine JPEG with the displayed capture aspect ratio',()=>{
+test('Commercial hero uses a genuine JPEG with the displayed mobile aspect ratio',()=>{
  const asset=read('../public/marketing/valhalla-portada.jpg')
  assert.deepEqual([...asset.subarray(0,3)],[255,216,255])
  assert.ok(asset.length<130_000)
  const html=renderToStaticMarkup(React.createElement(MarketingPage,{path:'/'}))
- assert.match(html,/src="\/marketing\/valhalla-portada\.jpg" width="960" height="930"/)
+ assert.match(html,/src="\/marketing\/valhalla-portada\.jpg" width="660" height="1467"/)
  assert.doesNotMatch(html,/valhalla-portada\.webp/)
 })

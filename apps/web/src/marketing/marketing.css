@@ -257,6 +257,15 @@ body:has(#root > .marketing) {
   height: auto;
   border-radius: 14px;
 }
+.m-phone-speaker {
+  position: absolute;
+  top: 11px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 5px;
+  background: #39433b;
+  border-radius: 9px;
+}
 .m-audience {
   padding: 1.6rem 4.5%;
   border-bottom: 1px solid var(--line);
@@ -324,7 +333,7 @@ body:has(#root > .marketing) {
   margin: 0;
   justify-self: center;
   width: 100%;
-  max-width: 550px;
+  max-width: 384px;
 }
 .m-demo-frame {
   padding: 1.25rem;
@@ -1219,10 +1228,10 @@ body:has(#root > .marketing) {
 }
 .m-phone {
   position: relative;
-  width: 100%;
-  padding: 6px;
+  width: min(100%, 244px);
+  padding: 26px 8px 8px;
   border: 1px solid #46564c;
-  border-radius: 20px;
+  border-radius: 32px;
   background: #0d1510;
   box-shadow: 0 18px 35px #18221e26, 0 3px 8px #18221e1c;
 }
@@ -1300,6 +1309,7 @@ body:has(#root > .marketing) {
   .m-editorial { width: 100%; }
 }
 @media (max-width: 600px) {
+  .m-phone { width: min(100%, 228px); }
   .m-editorial strong { font-size: 1.45rem; line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) {
