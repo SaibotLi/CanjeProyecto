@@ -111,3 +111,17 @@
 @media (max-width: 43rem) {
   .demo-workspace, .demo-checkout { grid-template-columns: minmax(0, 1fr); }
 }
+
+.demo-appearance {
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  border-top: 1px solid #dcd6c8;
+  text-align: left;
+  font-weight: 700;
+  color: #475c43;
+}
+.demo-appearance + details { border-top: 1px solid #dcd6c8; }
+.demo-menu .drink-media-cutout .drink-image { padding: .65rem; object-fit: contain; }
+.demo-menu .drink-featured .drink-media-cutout .drink-image { padding: .9rem 1rem 2.6rem; }
+.demo-menu .demo-recommended { margin-top: 1rem; }
