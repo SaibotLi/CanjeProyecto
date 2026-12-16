@@ -22,7 +22,7 @@ import {mapPublicMenu} from '../src/features/menu/menuMapper.ts'
 import {safeAuthDestination,authBusinessMenu,authEntryPath,mfaLoginDestination,authPathAfterCleanup} from '../src/features/auth/authNavigation.ts'
 
 const presentation={business_id:'B',tagline:'Café de barrio',description:'',city:'Córdoba',region:'Córdoba',country_code:'AR',address:'',contact_phone:'',instagram_handle:'',website_url:'',template:'light',accent:'teal',logo_path:null,created_at:'',updated_at:''}
-const B={id:'B',slug:'cafe-demo',name:'Café Demo',isActive:true,currency:'ARS',timezone:'America/Argentina/Cordoba',loyaltyEnabled:false,presentation}
+const B={id:'B',slug:'cafe-demo',name:'Café Demo',isActive:true,isPublished:true,currency:'ARS',timezone:'America/Argentina/Cordoba',loyaltyEnabled:false,presentation}
 const membership=(id,role)=>({user_id:'self',business_id:id,role,businesses:{id,slug:id==='B'?'cafe-demo':'valhalla-space',name:id,is_active:true}})
 const own=mapAuthority([membership('A','staff'),membership('B','admin')],'self','')
 const render=(component,business=B,authority=own,authOverrides={})=>renderToStaticMarkup(React.createElement(MemoryRouter,{initialEntries:[businessPath(business.slug)]},React.createElement(AuthContext.Provider,{value:{...initialAuthState,initializing:false,session:{user:{id:'self'}},store:{},...authOverrides}},React.createElement(AuthorityContext.Provider,{value:{status:'ready',checking:false,data:authority,store:{}}},React.createElement(BusinessContext.Provider,{value:{business,checking:false,refreshError:false,reload(){}}},component)))))
@@ -79,6 +79,13 @@ test('Reused Admin panel links stay inside the selected commerce',()=>{
   const missing=render(React.createElement(NotFoundPage))
   assert.match(missing,/Café Demo/);assert.match(missing,/href="\/cafe-demo"/);assert.doesNotMatch(missing,/Valhalla/)
 })
+test('Draft panels provide a private preview before the share kit',()=>{
+  const draft = render(React.createElement(AdminPage), {...B,isPublished:false})
+  assert.match(draft,/\/cafe-demo\/admin\/preview/)
+  assert.doesNotMatch(draft,/Descargá tu QR|\/cafe-demo\/admin\/share/)
+  assert.equal(authEntryPath('/login','/onboarding/loyalty'),'/login?returnTo=%2Fonboarding%2Floyalty')
+})
+
 test('An anonymous direct points URL on menu-only does not invite account creation or offer a new program',()=>{
   const html=render(React.createElement(PointsPage),B,own,{session:null})
   assert.match(html,/Función no disponible/);assert.match(html,/\/cafe-demo/)
