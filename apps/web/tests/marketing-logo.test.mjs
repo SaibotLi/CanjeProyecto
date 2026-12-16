@@ -58,6 +58,6 @@ test('Commercial hero uses a genuine JPEG with the displayed mobile aspect ratio
  assert.deepEqual([...asset.subarray(0,3)],[255,216,255])
  assert.ok(asset.length<130_000)
  const html=renderToStaticMarkup(React.createElement(MarketingPage,{path:'/'}))
- assert.match(html,/src="\/marketing\/valhalla-portada\.jpg" width="660" height="1467"/)
+ assert.match(html,/src="\/marketing\/valhalla-portada\.jpg" width="538" height="1490"/)
  assert.doesNotMatch(html,/valhalla-portada\.webp/)
 })

@@ -185,8 +185,8 @@ function ProductDemo() {
         <div className="m-demo-frame">
           <img
             src="/marketing/valhalla-bebidas.webp"
-            width="1000"
-            height="2180"
+            width="536"
+            height="1565"
             loading="lazy"
             decoding="async"
             alt="Vista de la carta de Valhalla Space: tragos y vinos con ilustraciones, precios y puntos." />
@@ -230,8 +230,8 @@ function Home() {
                 <span className="m-phone-speaker" aria-hidden="true" />
                 <img
                   src="/marketing/valhalla-portada.jpg"
-                  width="660"
-                  height="1467"
+                  width="538"
+                  height="1490"
                   fetchPriority="high"
                   alt="Captura de la carta de Valhalla Space con su marca, cervezas, precios y puntos." />
               </div>
