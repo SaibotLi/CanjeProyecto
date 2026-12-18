@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { cardPaletteStyle } from '../features/business/cardPalettes'
 import { ThemeAppearanceEditor } from '../features/business/CardPaletteEditor'
@@ -6,6 +6,7 @@ import type { BusinessThemeValues } from '../features/business/themeCatalog'
 import { MenuItemCard } from '../features/menu/components/MenuItemCard'
 import { MenuSection } from '../features/menu/components/MenuSection'
 import type { MenuCategory, MenuItem } from '../features/menu/types'
+import { downloadMenuDraft, readMenuDraft, saveMenuDraft, type MenuDraft } from '../features/onboarding/menuDraft'
 import { marketing, money } from '../marketing/config'
 import '../features/business/business.css'
 import '../features/business/cardPalette.css'
@@ -32,20 +33,25 @@ const sampleProducts = [
 export function CreateBusinessPage() {
   const { plan } = useParams()
   const [loyalty, setLoyalty] = useState(plan === 'loyalty')
-  const [name, setName] = useState('Casa Oliva')
-  const [tagline, setTagline] = useState('Cocina de barrio')
-  const [theme, setTheme] = useState<BusinessThemeValues>({
+  const [saved] = useState(readMenuDraft)
+  const [ownerEmail, setOwnerEmail] = useState('')
+  const [savedLocally, setSavedLocally] = useState(true)
+  const [name, setName] = useState(saved?.name ?? 'Casa Oliva')
+  const [tagline, setTagline] = useState(saved?.tagline ?? 'Cocina de barrio')
+  const [theme, setTheme] = useState<BusinessThemeValues>(saved?.theme ?? {
     template: 'sand', accent: 'terracotta', font_preset: 'editorial', card_palette: 'original', text_tone: 'auto',
   })
-  const [categories, setCategories] = useState(sampleCategories)
-  const [products, setProducts] = useState(sampleProducts)
+  const [categories, setCategories] = useState(saved?.categories.map((name, index) => ({ id: String(index), slug: 'demo-categoria-' + index, name, displayOrder: index })) ?? sampleCategories)
+  const [products, setProducts] = useState(saved?.products.map((item, index): MenuItem => ({ ...item, id: 'demo-producto-' + index,
+    businessId: 'demo', categoryId: String(item.category - 1), displayOrder: index, isAvailable: true, isFeatured: item.featured,
+  })) ?? sampleProducts)
   const [activeCategory, setActiveCategory] = useState('')
   const [editingId, setEditingId] = useState(sampleProducts[0].id)
   const [logo, setLogo] = useState<File | null>(null)
   const [logoUrl, setLogoUrl] = useState('')
   const [logoError, setLogoError] = useState('')
   const appearanceDialog = useRef<HTMLDialogElement>(null)
-  const featured = products.find(product => product.isFeatured) ?? products[0]
+  const featured = products.find(product => product.isFeatured)
   const editing = products.find(product => product.id === editingId) ?? products[0]
 
   useEffect(() => {
@@ -62,17 +68,39 @@ export function CreateBusinessPage() {
     setProducts(current => current.map(product => product.id === editing.id ? { ...product, ...changes } : product))
   }
 
+  function addCategory() {
+    setCategories(current => [...current, { id: String(current.length), slug: 'demo-categoria-' + current.length,
+      name: 'Nueva categoría', displayOrder: current.length }])
+  }
+
+  function addProduct() {
+    const id = crypto.randomUUID()
+    setProducts(current => [...current, { id, businessId: 'demo', categoryId: activeCategory || categories[0].id,
+      name: 'Nuevo producto', description: '', price: 0, displayOrder: current.length, isAvailable: true, isFeatured: false }])
+    setEditingId(id)
+  }
+
+  const draft = useMemo<MenuDraft>(() => ({
+    version: 1, name, tagline, theme,
+    categories: categories.map(category => category.name.trim()),
+    products: products.map(product => ({
+      category: categories.findIndex(category => category.id === product.categoryId) + 1,
+      name: product.name.trim(), description: product.description ?? '', price: product.price, featured: product.isFeatured,
+    })),
+  }), [name, tagline, theme, categories, products])
+  useEffect(() => { setSavedLocally(saveMenuDraft(draft)) }, [draft])
+
   const displayName = name.trim() || 'Tu comercio'
   const planName = loyalty ? 'Carta + Fidelización' : 'Carta Digital'
   const monthlyPrice = money(marketing.prices[loyalty ? 'loyalty' : 'menu'])
-  const paymentMessage = encodeURIComponent('Hola, quiero contratar el plan ' + planName + ' de Cards. ¿Cómo coordino el pago y el alta?')
+  const paymentMessage = encodeURIComponent('Hola, quiero activar mi carta en Cards. Comercio: ' + displayName + ' · Plan: ' + planName + ' · Correo: ' + ownerEmail.trim())
 
   return <section className="business-demo">
     <header className="demo-intro">
       <Link to="/">← Volver al inicio</Link>
       <h1>Diseñá tu carta digital</h1>
       <p>Personalizá una carta de ejemplo y explorala como la verían tus clientes.</p>
-      <small>Los cambios quedan en esta pestaña hasta que recargues o salgas.</small>
+      <small>{savedLocally ? 'El catálogo y la apariencia quedan guardados en este navegador.' : 'No pudimos guardar en este navegador. Descargá una copia para conservar los cambios.'}</small>
     </header>
     <div className="demo-workspace">
       <aside className="demo-editor" aria-label="Personalizar carta">
@@ -107,6 +135,8 @@ export function CreateBusinessPage() {
                 const value = event.target.value
                 setCategories(current => current.map(entry => entry.id === category.id ? { ...entry, name: value } : entry))
               }} /></label>)}
+            <button type="button" disabled={categories.length >= 30} onClick={addCategory}>Agregar categoría</button>
+            <button type="button" disabled={products.length >= 200} onClick={addProduct}>Agregar producto</button>
             <label>Producto a editar<select value={editingId} onChange={event => {
               const product = products.find(item => item.id === event.target.value)
               if (product) {
@@ -116,6 +146,14 @@ export function CreateBusinessPage() {
             }}>
               {products.map(product => <option key={product.id} value={product.id}>{product.name || 'Producto sin nombre'}</option>)}
             </select></label>
+            <label>Categoría del producto<select value={editing.categoryId} onChange={event => {
+              updateProduct({ categoryId: event.target.value })
+              setActiveCategory(editing.isFeatured ? '' : event.target.value)
+            }}>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+            <button type="button" disabled={products.length <= 1} onClick={() => {
+              setProducts(current => current.filter(product => product.id !== editing.id))
+              setEditingId('')
+            }}>Quitar producto seleccionado</button>
             <label>Nombre del producto<input maxLength={80} value={editing.name} onChange={event => updateProduct({ name: event.target.value })} /></label>
             <label>Descripción<textarea rows={2} maxLength={180} value={editing.description} onChange={event => updateProduct({ description: event.target.value })} /></label>
             <label>Precio en ARS<input type="number" inputMode="numeric" min={0} max={99999999} value={editing.price}
@@ -139,7 +177,7 @@ export function CreateBusinessPage() {
               {categories.map(category => <button key={category.id} type="button" aria-pressed={activeCategory === category.id}
                 onClick={() => setActiveCategory(category.id)}>{category.name.trim() || 'Categoría ' + (category.displayOrder + 1)}</button>)}
             </nav>
-            {!activeCategory && <section className="drink-section demo-recommended" aria-label="Recomendado">
+            {!activeCategory && featured && <section className="drink-section demo-recommended" aria-label="Recomendado">
               <div className="drink-grid">
                 <MenuItemCard interactive item={{ ...featured, name: featured.name.trim() || 'Tu producto' }}
                   currencyPerPoint={100} pointsEnabled={loyalty} />
@@ -171,7 +209,10 @@ export function CreateBusinessPage() {
           <option value="menu">Carta Digital</option><option value="loyalty">Carta + Fidelización</option>
         </select></label>
         <p><strong>ARS {monthlyPrice} por mes</strong></p>
-        <a className="demo-payment" href={`https://wa.me/${marketing.whatsapp}?text=${paymentMessage}`} target="_blank" rel="noopener noreferrer">Coordinar pago por WhatsApp</a>
+        <label>Correo del dueño<input type="email" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
+        <button type="button" className="button-secondary" onClick={() => downloadMenuDraft(draft)}>Descargar copia de la carta</button>
+        <small>La copia incluye catálogo y apariencia. Podés subir tu logo y fotos desde el panel después del alta.</small>
+        <a className="demo-payment" href={`https://wa.me/${marketing.whatsapp}?text=${paymentMessage}`} target="_blank" rel="noopener noreferrer">Activar mi carta por WhatsApp</a>
       </div>
     </section>
   </section>

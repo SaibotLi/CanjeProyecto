@@ -70,8 +70,8 @@ export function PlatformPage() {
     const key = JSON.stringify(fields)
     if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() }
     const args = { ...fields, p_request: attempt.current.id }
-    if (await run(async () => (await auth.store.getClient().rpc('platform_create_business', args)).error,
-      'Borrador creado. El dueño ya puede preparar la carta desde su perfil.')) {
+    if (await run(async () => (await auth.store.getClient().rpc('platform_activate_paid_business', args)).error,
+      'Pago confirmado. El dueño puede importar y publicar su carta desde el perfil.')) {
       attempt.current = null
       form.reset()
     }
@@ -87,7 +87,7 @@ export function PlatformPage() {
         <label htmlFor="platform-owner">Correo del dueño</label><input id="platform-owner" name="owner" type="email" required maxLength={254} autoComplete="off" />
         <label htmlFor="platform-plan">Plan</label><select id="platform-plan" name="plan"><option value="menu">Carta Digital</option><option value="loyalty">Carta + Fidelización</option></select>
       </fieldset>
-      <button className="button-primary" disabled={working}>Crear borrador</button>
+      <button className="button-primary" disabled={working}>Confirmar pago y habilitar</button>
     </form>
     {feedback && <AuthStatus {...feedback} />}
     {result.status === 'loading' && <AuthStatus message="Cargando negocios…" />}

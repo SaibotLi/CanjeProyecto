@@ -1,4 +1,4 @@
-import { marketing } from '../marketing/config'
+import { PaidMenuActivation } from '../features/onboarding/PaidMenuActivation'
 import { Link } from 'react-router-dom'
 import { useAuthority } from '../features/authority/authorityContext'
 import { useAdminCatalog } from '../features/admin/useAdminCatalog'
@@ -11,16 +11,15 @@ export function AdminPage() {
   const {business}=useBusiness(),path=(section='')=>businessPath(business.slug,section)
   const readyToPublish = catalog.data?.items.some(item => item.isActive
     && catalog.data?.categories.some(category => category.id === item.categoryId && category.isActive))
-  const paymentMessage = encodeURIComponent(`Hola, quiero coordinar el pago para publicar mi carta de Cards. Comercio: ${business.name} · URL: /${business.slug}.`)
   return <section className="admin-workspace"><span className="eyebrow">{authority.data?.tenant?.name} · OPERACIÓN</span><h1>Administrar Carta</h1>
     <p className="muted">Categorías, productos y disponibilidad. Los cambios confirmados se reflejan en tu carta.</p>
+    {!business.isPublished && <PaidMenuActivation key={business.id} readyToPublish={!!readyToPublish} onImported={catalog.reload} />}
     {!business.isPublished && <section className="admin-card business-summary">
       <h2>Tu carta está en borrador</h2>
-      <p>Completá la identidad y cargá al menos un producto activo en una categoría activa. Cuando esté lista, coordiná el pago por WhatsApp. Cards revisará el pago y publicará tu carta.</p>
+      <p>Completá la identidad y revisá tu menú antes de publicar.</p>
       <div className="admin-actions">
         <Link className="button-secondary" to={path('admin/settings')}>Editar nombre, logo y estilos</Link>
         <Link className="button-secondary" to={path('admin/preview')}>Previsualizar carta</Link>
-        {readyToPublish ? <a className="button-primary" href={`https://wa.me/${marketing.whatsapp}?text=${paymentMessage}`} target="_blank" rel="noopener noreferrer">Pagar para publicar</a> : <span className="muted">Agregá un producto activo para habilitar el pago.</span>}
       </div>
     </section>}
     {catalog.status === 'loading' && <AuthStatus message="Cargando catálogo…" />}

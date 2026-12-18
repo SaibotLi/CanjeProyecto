@@ -18,6 +18,10 @@ export type AppDatabase = Omit<Database, 'public'> & {
       preview_credit_reversal: { Args: { p_business: string; p_credit: string }; Returns: { balance_after: string } }
       set_product_layout: { Args: { p_business: string; p_layout: string }; Returns: string }
       create_my_business_draft: { Args: { p_name: string; p_slug: string; p_loyalty: boolean; p_request: string }; Returns: string }
+      platform_activate_paid_business: { Args: { p_name: string; p_slug: string; p_email: string; p_loyalty: boolean; p_request: string }; Returns: string }
+      paid_menu_status: { Args: { p_business: string }; Returns: string }
+      import_paid_menu: { Args: { p_business: string; p_draft: import('../../../../supabase/types/database.types').Json }; Returns: undefined }
+      publish_paid_menu: { Args: { p_business: string }; Returns: undefined }
       platform_create_business: { Args: { p_name: string; p_slug: string; p_email: string; p_loyalty: boolean; p_request: string }; Returns: string }
       list_business_staff: { Args: { p_business: string }; Returns: { user_id: string; display_name: string | null }[] }
       add_business_staff: { Args: { p_business: string; p_email: string }; Returns: boolean }
