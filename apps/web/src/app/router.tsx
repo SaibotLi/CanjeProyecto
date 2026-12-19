@@ -23,6 +23,10 @@ const loadProfile = async () => {
 }
 
 const routes: Parameters<typeof createBrowserRouter>[0] = [
+  { path: '/onboarding/:plan?', errorElement: <RouteErrorPage />,
+    hydrateFallbackElement: <p className="auth-status" role="status">Abriendo el editor de cartas…</p>,
+    lazy: async () => ({ Component: (await import('../pages/CreateBusinessPage')).CreateBusinessPage }),
+  },
   {path:'/planes',element:<CommercialPlansRedirect/>},
   ...[googleStartPath, googleCallbackPath].map(path => ({
     path,
@@ -46,10 +50,6 @@ const routes: Parameters<typeof createBrowserRouter>[0] = [
       { path: '/auth/callback', element: <AuthCallbackPage /> },
       { path: '/auth/recovery', element: <RecoveryPage /> },
       { path: '/auth/mfa', lazy: async () => { const {MfaPage}=await import('../pages/MfaPage'); return {Component: () => <AuthRequired><MfaPage /></AuthRequired>} } },
-      { path: '/onboarding/:plan?', lazy: async () => {
-        const {CreateBusinessPage} = await import('../pages/CreateBusinessPage')
-        return { Component: CreateBusinessPage }
-      } },
       { path: '/platform', lazy: async () => { const {PlatformPage}=await import('../pages/PlatformPage'); return {Component: () => <AuthRequired><PlatformRequired><PlatformPage /></PlatformRequired></AuthRequired>} } },
       { path: '*', element: <NotFoundPage /> },
     ],

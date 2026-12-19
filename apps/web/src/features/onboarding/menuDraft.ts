@@ -19,7 +19,7 @@ export function parseMenuDraft(raw: string): MenuDraft {
     || !draft.theme || Array.isArray(draft.theme) || typeof draft.theme !== 'object'
     || !Array.isArray(draft.categories) || draft.categories.length < 1 || draft.categories.length > 30
     || draft.categories.some(category => typeof category !== 'string')
-    || !Array.isArray(draft.products) || draft.products.length < 1 || draft.products.length > 200
+    || !Array.isArray(draft.products) || draft.products.length > 200
     || draft.products.some(product => !product || typeof product.name !== 'string'
       || (product.previewImage !== undefined && typeof product.previewImage !== 'string')
       || typeof product.description !== 'string' || !Number.isInteger(product.category)
@@ -28,6 +28,10 @@ export function parseMenuDraft(raw: string): MenuDraft {
     throw new Error('Elegí una copia válida de Cards.')
   }
   return draft
+}
+
+export function serializeMenuDraft(draft: MenuDraft): string {
+  return JSON.stringify(draft)
 }
 
 export function readMenuDraft(): MenuDraft | null {
@@ -41,7 +45,7 @@ export function readMenuDraft(): MenuDraft | null {
 
 export function saveMenuDraft(draft: MenuDraft): boolean {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(draft))
+    localStorage.setItem(storageKey, serializeMenuDraft(draft))
     return true
   } catch {
     return false
@@ -49,7 +53,7 @@ export function saveMenuDraft(draft: MenuDraft): boolean {
 }
 
 export function downloadMenuDraft(draft: MenuDraft) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(draft)], { type: 'application/json' }))
+  const url = URL.createObjectURL(new Blob([serializeMenuDraft(draft)], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
   link.download = 'mi-carta-cards.json'

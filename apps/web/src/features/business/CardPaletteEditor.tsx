@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type CSSProperties} from 'react'
+import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {useAuth} from '../auth/authContext'
 import {useAuthority} from '../authority/authorityContext'
 import {adminMessage} from '../admin/adminData'
@@ -29,6 +29,10 @@ const isPresetSelected = (a: BusinessThemeValues, b: BusinessThemeValues) =>
   && (a.radius ?? 'soft') === (b.radius ?? 'soft')
   && (a.backdrop ?? 'solid') === (b.backdrop ?? 'solid')
 
+function GranularOptions({ embedded, children }: { embedded: boolean; children: ReactNode }) {
+  return embedded ? <details className="theme-granular"><summary>Personalizar detalles</summary>{children}</details> : <>{children}</>
+}
+
 export function ThemeAppearanceEditor({
   businessId,
   businessName,
@@ -38,6 +42,7 @@ export function ThemeAppearanceEditor({
   currencyPerPoint,
   pointsEnabled,
   disabled = false,
+  embedded = false,
   titleId,
   helpId,
   title,
@@ -51,6 +56,7 @@ export function ThemeAppearanceEditor({
   currencyPerPoint: number
   pointsEnabled: boolean
   disabled?: boolean
+  embedded?: boolean
   titleId?: string
   helpId?: string
   title?: string
@@ -60,7 +66,7 @@ export function ThemeAppearanceEditor({
 
   return (
     <div className="theme-editor-surface">
-      <div className="theme-editor-header">
+      {!embedded && <div className="theme-editor-header">
         <div>
           {title ? <h2 id={titleId}>{title}</h2> : <h3 className="theme-controls-heading">Estilos y vista previa</h3>}
           <p id={helpId}>{helpText}</p>
@@ -74,10 +80,10 @@ export function ThemeAppearanceEditor({
         >
           {previewExpanded ? 'Ocultar vista previa' : 'Ver vista previa'}
         </button>
-      </div>
+      </div>}
 
-      <div className={`theme-editor-layout${previewExpanded ? '' : ' theme-preview-hidden'}`}>
-        {previewExpanded && (
+      <div className={`theme-editor-layout${previewExpanded && !embedded ? '' : ' theme-preview-hidden'}`}>
+        {previewExpanded && !embedded && (
           <aside id="theme-live-preview" className="theme-preview-pane" aria-label="Vista previa en vivo">
             <div
               className="business-theme card-palette-preview theme-live-preview"
@@ -138,6 +144,7 @@ export function ThemeAppearanceEditor({
             })}
           </div>
 
+          <GranularOptions embedded={embedded}>
           <fieldset disabled={disabled} className="card-palette-options">
             <legend>Fondo de la app</legend>
             {[...themeTemplates].sort((a, b) => Number(isLightTemplate(b.id)) - Number(isLightTemplate(a.id))).map(tpl => (
@@ -279,6 +286,7 @@ export function ThemeAppearanceEditor({
               </label>
             ))}
           </fieldset>
+          </GranularOptions>
         </div>
       </div>
     </div>

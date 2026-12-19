@@ -1,0 +1,113 @@
+import { useEffect, useRef, useState } from 'react'
+import type { MenuCategory, MenuItem } from '../menu/types'
+
+type Props = {
+  categories: MenuCategory[]
+  products: MenuItem[]
+  samples: MenuItem[]
+  editingId: string
+  onEdit: (id: string) => void
+  onAddCategory: (name: string) => void
+  onRename: (id: string, name: string) => void
+  onAddProduct: (categoryId: string) => void
+  onChangeProduct: (id: string, changes: Partial<MenuItem>) => void
+  onRemoveProduct: (id: string) => void
+  onRemoveCategory: (id: string, destination: string | null) => void
+}
+
+export function DraftCatalog(props: Props) {
+  const [open, setOpen] = useState<string[]>([props.categories[0]?.id])
+  const [newName, setNewName] = useState('')
+  const [removing, setRemoving] = useState<MenuCategory>()
+  const [mode, setMode] = useState<'move' | 'delete'>('move')
+  const [destination, setDestination] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const activeCategory = props.products.find(product => product.id === props.editingId)?.categoryId
+  const quantity = props.products.filter(item => item.categoryId === removing?.id).length
+  const label = (category: MenuCategory) => category.name.trim() || 'Categoría sin nombre'
+
+  useEffect(() => {
+    if (removing && !dialog.current?.open) dialog.current?.showModal()
+  }, [removing])
+
+  function askToRemove(category: MenuCategory) {
+    setDestination(props.categories.find(item => item.id !== category.id)?.id ?? '')
+    setMode('move')
+    setRemoving(category)
+  }
+
+  return <div className="demo-panel-content">
+    <h2>Carta</h2>
+    <form className="demo-add-category" onSubmit={event => {
+      event.preventDefault()
+      const name = newName.trim()
+      if (!name || props.categories.length >= 30) return
+      props.onAddCategory(name)
+      setNewName('')
+    }}>
+      <label>Nombre de la nueva categoría<input value={newName} maxLength={50} onChange={event => setNewName(event.target.value)} /></label>
+      <button className="demo-action-secondary" type="submit" disabled={!newName.trim() || props.categories.length >= 30}>+ Nueva categoría</button>
+    </form>
+    {props.categories.map(category => {
+      const items = props.products.filter(item => item.categoryId === category.id)
+      const expanded = open.includes(category.id) || activeCategory === category.id
+      return <section key={category.id} className="demo-category-editor">
+        <h3><button type="button" aria-expanded={expanded} aria-controls={'edit-' + category.id} onClick={() => {
+          if (expanded && activeCategory === category.id) props.onEdit(props.editingId)
+          setOpen(current => expanded ? current.filter(id => id !== category.id) : [...current, category.id])
+        }}>
+          <span>{label(category)}</span><small>{items.length} {items.length === 1 ? 'producto' : 'productos'} {expanded ? '▾' : '▸'}</small>
+        </button></h3>
+        <div id={'edit-' + category.id} hidden={!expanded} className="demo-fields">
+          <label>Nombre de la categoría<input value={category.name} maxLength={50} onChange={event => props.onRename(category.id, event.target.value)} /></label>
+          {items.length === 0 && <p className="demo-muted">Todavía no hay productos en esta categoría. Agregá el primero.</p>}
+          {items.map(item => <div key={item.id} id={'edit-' + item.id} className="demo-product-editor">
+            <button className="demo-product-row" type="button" aria-expanded={props.editingId === item.id} onClick={() => props.onEdit(item.id)}>
+              <span>{item.name.trim() || 'Producto sin nombre'}</span><span>{item.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}</span>
+            </button>
+            {props.editingId === item.id && <div className="demo-fields demo-product-fields">
+              <label>Nombre del producto<input value={item.name} maxLength={80} onChange={event => props.onChangeProduct(item.id, { name: event.target.value })} /></label>
+              <label>Descripción<textarea rows={2} value={item.description ?? ''} maxLength={180} onChange={event => props.onChangeProduct(item.id, { description: event.target.value })} /></label>
+              <label>Precio en ARS<input type="number" inputMode="decimal" min={0} max={99999999} step=".01" value={item.price}
+                onChange={event => props.onChangeProduct(item.id, { price: Math.max(0, Math.min(99999999, Number(event.target.value) || 0)) })} /></label>
+              <label>Categoría del producto<select value={item.categoryId} onChange={event => props.onChangeProduct(item.id, { categoryId: event.target.value })}>
+                {props.categories.map(option => <option key={option.id} value={option.id}>{label(option)}</option>)}
+              </select></label>
+              <label>Foto para la vista previa<select value={item.imageUrl ?? ''} onChange={event => props.onChangeProduct(item.id, { imageUrl: event.target.value || undefined, imagePresentation: 'cutout' })}>
+                <option value="">Sin foto</option>{props.samples.map(sample => <option key={sample.id} value={sample.imageUrl}>{sample.name}</option>)}
+              </select></label>
+              <button type="button" className="demo-remove" onClick={() => props.onRemoveProduct(item.id)}>Quitar este producto</button>
+            </div>}
+          </div>)}
+          <button className="demo-action-secondary" type="button" disabled={props.products.length >= 200} onClick={() => props.onAddProduct(category.id)}>+ Agregar producto</button>
+          <button className="demo-remove" type="button" disabled={props.categories.length <= 1} onClick={() => askToRemove(category)}>Eliminar categoría</button>
+          {props.categories.length <= 1 && <small>La carta necesita al menos una categoría.</small>}
+        </div>
+      </section>
+    })}
+    <dialog ref={dialog} className="demo-dialog" aria-labelledby="demo-remove-title" onClose={() => setRemoving(undefined)}>
+      {removing && <form onSubmit={event => {
+        event.preventDefault()
+        props.onRemoveCategory(removing.id, quantity > 0 && mode === 'move' ? destination : null)
+        dialog.current?.close()
+      }}>
+        <h2 id="demo-remove-title">¿Eliminar la categoría «{label(removing)}»?</h2>
+        {quantity > 0 && <>
+          <p>Tiene {quantity} {quantity === 1 ? 'producto cargado' : 'productos cargados'}. Elegí qué querés hacer antes de quitarla.</p>
+          <fieldset className="demo-remove-options">
+            <legend>Productos de la categoría</legend>
+            <label><input type="radio" name="remove-mode" checked={mode === 'move'} onChange={() => setMode('move')} />Conservar y mover {quantity === 1 ? 'el producto' : 'los ' + quantity + ' productos'} a</label>
+            <select aria-label="Categoría de destino" value={destination} disabled={mode !== 'move'} onChange={event => setDestination(event.target.value)}>
+              {props.categories.filter(category => category.id !== removing.id).map(category => <option key={category.id} value={category.id}>{label(category)}</option>)}
+            </select>
+            <label><input type="radio" name="remove-mode" checked={mode === 'delete'} onChange={() => setMode('delete')} />Eliminar la categoría y {quantity === 1 ? 'su producto' : 'sus ' + quantity + ' productos'}</label>
+          </fieldset>
+        </>}
+        <div className="demo-dialog-actions">
+          <button className="demo-action-secondary" type="button" autoFocus onClick={() => dialog.current?.close()}>Cancelar</button>
+          <button className="demo-danger" type="submit">Eliminar categoría</button>
+        </div>
+      </form>}
+    </dialog>
+  </div>
+}
