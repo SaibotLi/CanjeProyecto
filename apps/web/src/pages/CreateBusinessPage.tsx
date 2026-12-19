@@ -30,6 +30,14 @@ const sampleProducts = [
   isFeatured: !!isFeatured, imagePresentation: 'cutout', imageUrl: '/menu-library/' + image + '.webp',
 }))
 
+function restoreProductPhoto(product: MenuDraft['products'][number]) {
+  if (product.previewImage === '') return undefined
+  const sample = sampleProducts.find(item => product.previewImage === undefined
+    ? item.name === product.name || item.description === product.description
+    : item.imageUrl === product.previewImage)
+  return sample?.imageUrl
+}
+
 export function CreateBusinessPage() {
   const { plan } = useParams()
   const [loyalty, setLoyalty] = useState(plan === 'loyalty')
@@ -44,7 +52,9 @@ export function CreateBusinessPage() {
   const [categories, setCategories] = useState(saved?.categories.map((name, index) => ({ id: String(index), slug: 'demo-categoria-' + index, name, displayOrder: index })) ?? sampleCategories)
   const [products, setProducts] = useState(saved?.products.map((item, index): MenuItem => ({ ...item, id: 'demo-producto-' + index,
     businessId: 'demo', categoryId: String(item.category - 1), displayOrder: index, isAvailable: true, isFeatured: item.featured,
+    imageUrl: restoreProductPhoto(item), imagePresentation: 'cutout',
   })) ?? sampleProducts)
+  const [editorSection, setEditorSection] = useState<'identity' | 'catalog'>('identity')
   const [activeCategory, setActiveCategory] = useState('')
   const [editingId, setEditingId] = useState(sampleProducts[0].id)
   const [logo, setLogo] = useState<File | null>(null)
@@ -78,6 +88,7 @@ export function CreateBusinessPage() {
     setProducts(current => [...current, { id, businessId: 'demo', categoryId: activeCategory || categories[0].id,
       name: 'Nuevo producto', description: '', price: 0, displayOrder: current.length, isAvailable: true, isFeatured: false }])
     setEditingId(id)
+    setEditorSection('catalog')
   }
 
   const draft = useMemo<MenuDraft>(() => ({
@@ -85,7 +96,7 @@ export function CreateBusinessPage() {
     categories: categories.map(category => category.name.trim()),
     products: products.map(product => ({
       category: categories.findIndex(category => category.id === product.categoryId) + 1,
-      name: product.name.trim(), description: product.description ?? '', price: product.price, featured: product.isFeatured,
+      name: product.name.trim(), description: product.description ?? '', price: product.price, featured: product.isFeatured, previewImage: product.imageUrl ?? '',
     })),
   }), [name, tagline, theme, categories, products])
   useEffect(() => { setSavedLocally(saveMenuDraft(draft)) }, [draft])
@@ -100,12 +111,18 @@ export function CreateBusinessPage() {
       <Link to="/">← Volver al inicio</Link>
       <h1>Diseñá tu carta digital</h1>
       <p>Personalizá una carta de ejemplo y explorala como la verían tus clientes.</p>
-      <small>{savedLocally ? 'El catálogo y la apariencia quedan guardados en este navegador.' : 'No pudimos guardar en este navegador. Descargá una copia para conservar los cambios.'}</small>
+      <div className="demo-intro-actions"><a className="demo-action" href="#demo-editor">Personalizar carta</a>
+        <a className="demo-action demo-action-secondary" href="#demo-vista">Ver vista previa</a></div>
+      <small role="status">{savedLocally ? 'El catálogo y la apariencia quedan guardados en este navegador.' : 'No pudimos guardar en este navegador. Descargá una copia para conservar los cambios.'}</small>
     </header>
     <div className="demo-workspace">
-      <aside className="demo-editor" aria-label="Personalizar carta">
-        <details open>
-          <summary>Identidad del comercio</summary>
+      <aside id="demo-editor" className="demo-editor" aria-label="Personalizar carta">
+        <div className="demo-editor-nav" role="group" aria-label="Secciones del editor">
+          <button type="button" aria-pressed={editorSection === 'identity'} onClick={() => setEditorSection('identity')}>Identidad</button>
+          <button type="button" aria-pressed={editorSection === 'catalog'} onClick={() => setEditorSection('catalog')}>Catálogo</button>
+        </div>
+        {editorSection === 'identity' && <section className="demo-editor-panel">
+          <h2>Identidad del comercio</h2>
           <div className="demo-fields">
             <label>Nombre<input maxLength={80} value={name} onChange={event => setName(event.target.value)} /></label>
             <label>Descripción breve<input maxLength={120} value={tagline} onChange={event => setTagline(event.target.value)} /></label>
@@ -122,22 +139,21 @@ export function CreateBusinessPage() {
             }} /></label>
             {logoError && <p role="alert">{logoError}</p>}
             {logo && <div className="demo-file"><span>{logo.name}</span><button type="button" onClick={() => { setLogo(null); setLogoError('') }}>Quitar</button></div>}
+            <button type="button" className="demo-action demo-action-secondary" onClick={() => appearanceDialog.current?.showModal()}>Editar apariencia</button>
           </div>
-        </details>
-        <button type="button" className="demo-appearance" onClick={() => appearanceDialog.current?.showModal()}>
-          Editar apariencia
-        </button>
-        <details>
-          <summary>Categorías y productos</summary>
+        </section>}
+        {editorSection === 'catalog' && <section className="demo-editor-panel">
+          <h2>Categorías y productos</h2>
           <div className="demo-fields">
             {categories.map((category, index) => <label key={category.id}>Categoría {index + 1}<input maxLength={50} value={category.name}
               onChange={event => {
                 const value = event.target.value
                 setCategories(current => current.map(entry => entry.id === category.id ? { ...entry, name: value } : entry))
               }} /></label>)}
-            <button type="button" disabled={categories.length >= 30} onClick={addCategory}>Agregar categoría</button>
-            <button type="button" disabled={products.length >= 200} onClick={addProduct}>Agregar producto</button>
-            <label>Producto a editar<select value={editingId} onChange={event => {
+            <button type="button" className="demo-action demo-action-secondary" disabled={categories.length >= 30} onClick={addCategory}>+ Agregar categoría</button>
+            <div className="demo-product-heading"><h3>Productos</h3>
+              <button type="button" className="demo-action demo-action-secondary" disabled={products.length >= 200} onClick={addProduct}>+ Agregar</button></div>
+            <label>Producto a editar<select value={editing.id} onChange={event => {
               const product = products.find(item => item.id === event.target.value)
               if (product) {
                 setEditingId(product.id)
@@ -150,20 +166,25 @@ export function CreateBusinessPage() {
               updateProduct({ categoryId: event.target.value })
               setActiveCategory(editing.isFeatured ? '' : event.target.value)
             }}>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-            <button type="button" disabled={products.length <= 1} onClick={() => {
-              setProducts(current => current.filter(product => product.id !== editing.id))
-              setEditingId('')
-            }}>Quitar producto seleccionado</button>
             <label>Nombre del producto<input maxLength={80} value={editing.name} onChange={event => updateProduct({ name: event.target.value })} /></label>
             <label>Descripción<textarea rows={2} maxLength={180} value={editing.description} onChange={event => updateProduct({ description: event.target.value })} /></label>
             <label>Precio en ARS<input type="number" inputMode="numeric" min={0} max={99999999} value={editing.price}
               onChange={event => updateProduct({ price: Math.max(0, Math.min(99999999, Number(event.target.value) || 0)) })} /></label>
+            <label>Foto para la vista previa<select value={editing.imageUrl ?? ''} onChange={event => {
+              updateProduct({ imageUrl: event.target.value || undefined, imagePresentation: 'cutout' })
+            }}><option value="">Sin foto</option>
+              {sampleProducts.map(product => <option key={product.id} value={product.imageUrl}>{product.name}</option>)}
+            </select></label>
+            <button type="button" className="demo-remove" disabled={products.length <= 1} onClick={() => {
+              setProducts(current => current.filter(product => product.id !== editing.id))
+              setEditingId('')
+            }}>Quitar este producto</button>
           </div>
-        </details>
-        <a className="demo-jump" href="#demo-vista">Ver mi carta de ejemplo ↓</a>
+        </section>}
+        <a className="demo-jump" href="#demo-vista">Ver vista previa ↓</a>
       </aside>
       <section id="demo-vista" className="demo-preview" aria-labelledby="demo-preview-title">
-        <div className="demo-preview-bar"><h2 id="demo-preview-title">Vista del cliente</h2><span>Demo</span></div>
+        <div className="demo-preview-bar"><h2 id="demo-preview-title">Así la ven tus clientes</h2><a href="#demo-editor">Volver al editor</a></div>
         <div className="business-theme demo-menu" data-template={theme.template} data-accent={theme.accent}
           data-font={theme.font_preset} data-text-tone={theme.text_tone} data-radius={theme.radius ?? 'soft'}
           data-backdrop={theme.backdrop ?? 'solid'} style={cardPaletteStyle(theme.card_palette)}>

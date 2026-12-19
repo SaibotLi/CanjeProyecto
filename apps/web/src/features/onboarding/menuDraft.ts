@@ -9,7 +9,7 @@ export type MenuDraft = {
   tagline: string
   theme: BusinessThemeValues
   categories: string[]
-  products: { category: number; name: string; description: string; price: number; featured: boolean }[]
+  products: { category: number; name: string; description: string; price: number; featured: boolean; previewImage?: string }[]
 }
 
 export function parseMenuDraft(raw: string): MenuDraft {
@@ -21,6 +21,7 @@ export function parseMenuDraft(raw: string): MenuDraft {
     || draft.categories.some(category => typeof category !== 'string')
     || !Array.isArray(draft.products) || draft.products.length < 1 || draft.products.length > 200
     || draft.products.some(product => !product || typeof product.name !== 'string'
+      || (product.previewImage !== undefined && typeof product.previewImage !== 'string')
       || typeof product.description !== 'string' || !Number.isInteger(product.category)
       || product.category < 1 || product.category > draft.categories.length
       || !Number.isFinite(product.price) || product.price < 0 || product.price > 99999999)) {

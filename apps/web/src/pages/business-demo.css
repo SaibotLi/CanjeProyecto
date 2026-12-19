@@ -1,6 +1,8 @@
 .business-demo {
   max-width: 79rem;
   margin: auto;
+  background: #f1f4ee;
+  border-radius: 1.5rem;
   padding: clamp(1rem, 4vw, 3rem) 1rem 4rem;
   color-scheme: light;
   color: #27251e;
@@ -30,9 +32,6 @@
   border-radius: 1.1rem;
 }
 .demo-intro, .demo-checkout { padding: clamp(1rem, 3vw, 2rem); }
-.demo-editor details + details { border-top: 1px solid #dcd6c8; }
-.demo-editor summary { cursor: pointer; padding: 1rem; font-weight: 700; }
-.demo-editor details[open] summary { color: #475c43; }
 .demo-fields { display: grid; gap: .85rem; min-width: 0; }
 .demo-editor .demo-fields { padding: 0 1rem 1rem; }
 .demo-fields label { display: grid; gap: .35rem; font-size: .9rem; font-weight: 650; }
@@ -67,7 +66,7 @@
 .demo-preview { min-width: 0; scroll-margin-top: 1rem; }
 .demo-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .85rem 1rem; }
 .demo-preview-bar h2 { margin: 0; color: inherit; font-family: inherit; font-size: .95rem; font-weight: 700; }
-.demo-preview-bar span { font-size: .8rem; color: #5d5a50; }
+.demo-preview-bar a { font-size: .8rem; color: #5d5a50; }
 .demo-menu.business-theme { min-height: 0; border-radius: 0 0 1rem 1rem; padding: clamp(.8rem, 2.5vw, 1.5rem); }
 .demo-menu .digital-menu { min-width: 0; }
 .demo-brand {
@@ -112,16 +111,40 @@
   .demo-workspace, .demo-checkout { grid-template-columns: minmax(0, 1fr); }
 }
 
-.demo-appearance {
-  display: block;
-  width: 100%;
-  padding: 1rem;
-  border-top: 1px solid #dcd6c8;
-  text-align: left;
-  font-weight: 700;
-  color: #475c43;
-}
-.demo-appearance + details { border-top: 1px solid #dcd6c8; }
 .demo-menu .drink-media-cutout .drink-image { padding: .65rem; object-fit: contain; }
 .demo-menu .drink-featured .drink-media-cutout .drink-image { padding: .9rem 1rem 2.6rem; }
 .demo-menu .demo-recommended { margin-top: 1rem; }
+
+.demo-intro-actions, .demo-editor-nav, .demo-product-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+.demo-intro-actions { margin: 1rem 0 .6rem; }
+.demo-editor, .demo-preview, .demo-checkout { box-shadow: 0 10px 28px #29382c0d; }
+.demo-editor { scroll-margin-top: 1rem; }
+.demo-editor-nav { padding: .7rem; border-bottom: 1px solid #e0e2d7; }
+.demo-editor-nav button, .demo-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.65rem;
+  padding: .45rem .8rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.demo-editor-nav button { flex: 1; color: #344a33; }
+.demo-editor-nav button[aria-pressed=true] { background: #e2ebdd; color: #263e2d; }
+.business-demo .demo-action { background: #344a33; color: #fff; }
+.business-demo .demo-action-secondary { background: #fff; color: #344a33; border-color: #b9c5b6; }
+.demo-action:disabled, .demo-remove:disabled { opacity: .55; }
+.demo-editor-panel h2, .demo-product-heading h3 { margin: 0; font: 700 .98rem/1.3 'Inter Variable', system-ui, sans-serif; }
+.demo-editor-panel h2 { padding: 1rem 1rem .75rem; }
+.demo-product-heading { justify-content: space-between; border-top: 1px solid #e0e2d7; padding-top: .85rem; }
+.demo-remove { justify-self: start; color: #893c2d; text-decoration: underline; }
+.demo-menu .drink-item:has(.drink-image-placeholder) { display: block; }
+.demo-menu .drink-item:has(.drink-image-placeholder) .drink-media { display: none; }
+.demo-menu .drink-item:has(.drink-image-placeholder) .drink-content { padding: .85rem 1rem; }
