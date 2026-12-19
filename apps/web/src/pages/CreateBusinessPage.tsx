@@ -79,8 +79,29 @@ export function CreateBusinessPage() {
   }
 
   function addCategory() {
-    setCategories(current => [...current, { id: String(current.length), slug: 'demo-categoria-' + current.length,
+    const id = crypto.randomUUID()
+    setCategories(current => [...current, { id, slug: 'demo-categoria-' + id,
       name: 'Nueva categoría', displayOrder: current.length }])
+  }
+
+  function removeCategory(category: MenuCategory) {
+    const remaining = categories.filter(item => item.id !== category.id)
+    const destination = remaining[0]
+    if (!destination) return
+
+    const hasProducts = products.some(product => product.categoryId === category.id)
+    const name = category.name.trim() || 'esta categoría'
+    const message = hasProducts
+      ? `¿Quitar «${name}»? Sus productos se moverán a «${destination.name.trim() || 'Categoría 1'}».`
+      : `¿Quitar «${name}»?`
+    if (!window.confirm(message)) return
+
+    setCategories(remaining.map((item, displayOrder) => ({ ...item, displayOrder })))
+    if (hasProducts) {
+      setProducts(current => current.map(product =>
+        product.categoryId === category.id ? { ...product, categoryId: destination.id } : product))
+    }
+    if (activeCategory === category.id) setActiveCategory(hasProducts ? destination.id : '')
   }
 
   function addProduct() {
@@ -145,11 +166,17 @@ export function CreateBusinessPage() {
         {editorSection === 'catalog' && <section className="demo-editor-panel">
           <h2>Categorías y productos</h2>
           <div className="demo-fields">
-            {categories.map((category, index) => <label key={category.id}>Categoría {index + 1}<input maxLength={50} value={category.name}
+            {categories.map((category, index) => <div key={category.id}>
+              <label>Categoría {index + 1}<input maxLength={50} value={category.name}
               onChange={event => {
                 const value = event.target.value
                 setCategories(current => current.map(entry => entry.id === category.id ? { ...entry, name: value } : entry))
-              }} /></label>)}
+              }} /></label>
+              <button type="button" className="demo-remove" disabled={categories.length <= 1}
+                aria-label={`Quitar categoría ${category.name.trim() || index + 1}`}
+                onClick={() => removeCategory(category)}>Quitar categoría</button>
+            </div>)}
+            {categories.length === 1 && <small>La carta necesita al menos una categoría.</small>}
             <button type="button" className="demo-action demo-action-secondary" disabled={categories.length >= 30} onClick={addCategory}>+ Agregar categoría</button>
             <div className="demo-product-heading"><h3>Productos</h3>
               <button type="button" className="demo-action demo-action-secondary" disabled={products.length >= 200} onClick={addProduct}>+ Agregar</button></div>
