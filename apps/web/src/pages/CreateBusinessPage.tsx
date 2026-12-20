@@ -77,13 +77,19 @@ function DemoCustomerNav({ placement }: { placement: 'top' | 'bottom' }) {
 
 export function CreateBusinessPage() {
   const { plan } = useParams()
-  const [saved] = useState(readMenuDraft)
+  const [saved] = useState(() => {
+    const previous = readMenuDraft()
+    // Older versions saved the sample identity even without an edit.
+    return previous?.name === 'Casa Oliva' && previous.tagline === 'Cocina de barrio'
+      ? { ...previous, name: '', tagline: '' }
+      : previous
+  })
   const [banner, setBanner] = useState(!!saved)
   const [loyalty, setLoyalty] = useState(plan === 'loyalty')
   const [ownerEmail, setOwnerEmail] = useState('')
   const [savedLocally, setSavedLocally] = useState(true)
-  const [name, setName] = useState(saved?.name ?? 'Casa Oliva')
-  const [tagline, setTagline] = useState(saved?.tagline ?? 'Cocina de barrio')
+  const [name, setName] = useState(saved?.name ?? '')
+  const [tagline, setTagline] = useState(saved?.tagline ?? '')
   const [theme, setTheme] = useState(saved ? normalizeBusinessTheme(saved.theme) : defaultTheme)
   const [categories, setCategories] = useState(() => restoreCategories(saved))
   const [products, setProducts] = useState(() => restoreProducts(saved))
@@ -197,8 +203,8 @@ export function CreateBusinessPage() {
 
   function applyDraft(next: MenuDraft | null) {
     setCatalogSearch('')
-    setName(next?.name ?? 'Casa Oliva')
-    setTagline(next?.tagline ?? 'Cocina de barrio')
+    setName(next?.name ?? '')
+    setTagline(next?.tagline ?? '')
     setTheme(next ? normalizeBusinessTheme(next.theme) : defaultTheme)
     setCategories(restoreCategories(next))
     setProducts(restoreProducts(next))
@@ -264,7 +270,7 @@ export function CreateBusinessPage() {
         <section role="tabpanel" id="demo-panel-Local" aria-labelledby="demo-tab-Local" hidden={tab !== 'Local'} className="demo-panel-content">
           <h2>Tu local</h2>
           <div className="demo-fields">
-            <label>Nombre del comercio<input maxLength={80} value={name} onChange={event => setName(event.target.value)} /></label>
+            <label>Nombre del comercio<input maxLength={80} placeholder="Escribí el nombre de tu comercio" value={name} onChange={event => setName(event.target.value)} /></label>
             <label>Descripción breve<input maxLength={120} value={tagline} onChange={event => setTagline(event.target.value)} /></label>
             <label className="demo-upload">{logo ? 'Cambiar logo' : 'Elegir logo'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
               const file = event.currentTarget.files?.[0]

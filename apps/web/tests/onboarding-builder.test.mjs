@@ -45,6 +45,8 @@ test('the editor renders four panels, persistent preview, and responsive editor 
   assert.match(html, /data-device="phone"/)
   assert.match(html, /Ver detalles de Pizza de muzzarella/)
   assert.match(html, /Editar Pizza de muzzarella/)
+  assert.doesNotMatch(html, /Casa Oliva|Cocina de barrio/)
+  assert.match(html, /<h1>Tu comercio<\/h1>/)
   assert.match(html, /Ver carta/)
   assert.match(html, /Tamaño de vista previa/)
   assert.match(html, /Activar por WhatsApp/)
@@ -112,4 +114,24 @@ test('only the loyalty preview shows customer navigation, with a dedicated foote
   assert.match(loyalty, /demo-customer-nav-top/)
   assert.match(loyalty, /<\/div><\/div><nav class="customer-nav demo-customer-nav demo-customer-nav-bottom"/)
   assert.match(loyalty, />Ranking<\/span>/)
+})
+
+test('older browser drafts drop the previous example identity and preserve the catalog', () => {
+  const storage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const draft = { version: 1, name: 'Casa Oliva', tagline: 'Cocina de barrio', theme: {},
+    categories: ['Comidas'], products: [{ name: 'Ensalada de la casa', description: '', price: 1000, category: 1, featured: false }] }
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: key => {
+      assert.equal(key, 'cards.menu-draft.v1')
+      return JSON.stringify(draft)
+    } } })
+    const render = () => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(CreateBusinessPage)))
+    assert.doesNotMatch(render(), /Casa Oliva|Cocina de barrio/)
+    assert.match(render(), /Ensalada de la casa/)
+    draft.name = 'Mi restaurante'
+    assert.match(render(), /Mi restaurante/)
+  } finally {
+    if (storage) Object.defineProperty(globalThis, 'localStorage', storage)
+    else delete globalThis.localStorage
+  }
 })
