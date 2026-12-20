@@ -1,3 +1,4 @@
+import {DeliveryInbox} from '../features/delivery/DeliveryOrders'
 import {PurchaseInbox} from '../features/loyalty/PurchaseRequests'
 import {ManualAchievementPanel} from '../features/achievements/ManualAchievementPanel'
 import {RewardValidation} from '../features/loyalty/RewardValidation'
@@ -155,11 +156,11 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
     <div className="loyalty-workspace operator-workspace">
       <PageHeading
         eyebrow={`OPERACIONES · ${business?.name ?? context.business.name}`}
-        title={context.business.loyaltyEnabled ? 'Operaciones del comercio' : 'Historial operativo'}
+        title="Operaciones del comercio"
         description={
           context.business.loyaltyEnabled
             ? 'Acreditá consumos, entregá premios y consultá los movimientos confirmados.'
-            : 'Fidelización no está contratada. No se permiten nuevas operaciones; el historial y los recibos confirmados se conservan.'
+            : 'Gestioná los pedidos con envío y consultá el historial del comercio.'
         }
       />
       <nav className="operator-section-nav" aria-label="Operaciones">
@@ -168,6 +169,7 @@ function OperatorWorkspace({userId, businessId}: {userId: string; businessId: st
         <a href="#reward-validation-title"><Icon name="gift"/> Entregar</a>
         <a href="#operational-history"><Icon name="history"/> Historial</a>
       </nav>
+      {allowed && business?.isActive && <DeliveryInbox/>}
       <div id="operator-credit" className="operator-section-anchor"/>
 
       {!allowed && !authority.checking && !context.checking && (

@@ -3,6 +3,8 @@ import type {Database} from '../../../../supabase/types/database.types'
 // PostgREST's generated types don't model nullable required function
 // parameters. SQL equip_achievement explicitly accepts NULL to unequip.
 // Keep the generated schema authoritative for every other argument and result.
+type DeliveryOptions = import('../features/delivery/deliveryModel').DeliveryOptions
+type DeliveryOrder = import('../features/delivery/deliveryModel').DeliveryOrder
 type Functions = Database['public']['Functions']
 type Equipment = Functions['equip_achievement']
 type EquipmentArgs = Equipment['Args']
@@ -15,6 +17,11 @@ type NullableEquipmentArgs = {
 export type AppDatabase = Omit<Database, 'public'> & {
   public: Omit<Database['public'], 'Functions'> & {
     Functions: Omit<Functions, 'equip_achievement' | 'submit_purchase_request' | 'get_purchase_settings' | 'save_purchase_settings' | 'list_purchase_requests' | 'decide_purchase_request'> & {
+      delivery_options: {Args: {p_business: string; p_manage?: boolean}; Returns: DeliveryOptions | null}
+      save_delivery_options: {Args: {p_business: string; p_enabled: boolean; p_pay_on_delivery: boolean; p_link: string; p_fee: number; p_area: string}; Returns: undefined}
+      submit_delivery_order: {Args: {p_business: string; p_request: string; p_name: string; p_address: string; p_phone: string; p_method: string; p_items: Record<string, number>; p_expected_total: number}; Returns: DeliveryOrder}
+      list_delivery_orders: {Args: {p_business: string; p_staff: boolean}; Returns: DeliveryOrder[]}
+      advance_delivery_order: {Args: {p_business: string; p_order: string; p_action: string; p_reference?: string}; Returns: undefined}
       preview_credit_reversal: { Args: { p_business: string; p_credit: string }; Returns: { balance_after: string } }
       set_product_layout: { Args: { p_business: string; p_layout: string }; Returns: string }
       create_my_business_draft: { Args: { p_name: string; p_slug: string; p_loyalty: boolean; p_request: string }; Returns: string }

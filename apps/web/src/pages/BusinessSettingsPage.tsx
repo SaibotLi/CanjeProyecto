@@ -1,3 +1,4 @@
+import {DeliverySettings} from '../features/delivery/DeliveryOrders'
 import {ThemeAppearanceEditor} from '../features/business/CardPaletteEditor'
 import {normalizeBusinessTheme} from '../features/business/themeCatalog'
 import {usePublicMenu} from '../features/menu/usePublicMenu'
@@ -60,6 +61,7 @@ function SettingsForm(){
         {asset&&<p role="status">Logo subido pendiente de confirmar. El reintento reutiliza ese archivo.</p>}
       </div>
     </fieldset>{message&&<AuthStatus error={failed} message={message}/>}<button className="button-primary" type="submit" disabled={disabled||busy}>{busy?'Guardando…':'Guardar cambios'}</button></form>
+  <DeliverySettings disabled={disabled}/>
   <PurchaseSettingsPanel disabled={disabled}/>
   <AdminRewardsPanel key={`rewards:${business.id}`}/>
   <section className="admin-card"><h2>Logros y marcos</h2><p className="muted">Configurá tus reconocimientos, eventos y puntos extra en su propio espacio.</p><Link className="button-secondary" to={businessPath(business.slug,'admin/achievements')}>Administrar logros</Link></section>
