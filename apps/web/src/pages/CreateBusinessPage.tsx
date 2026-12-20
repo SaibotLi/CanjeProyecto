@@ -201,7 +201,7 @@ export function CreateBusinessPage() {
         applyDraft(parseMenuDraft(await file.text()))
         setNotice({ text: 'Copia cargada. Ya podés seguir editando.' })
       } catch (error) {
-        setNotice({ text: error instanceof Error && error.message.startsWith('La copia') ? error.message : 'Elegí una copia .json válida de Cards.', error: true })
+        setNotice({ text: error instanceof Error && error.message.startsWith('La copia') ? error.message : 'Elegí una copia válida de Cards.', error: true })
       }
     }} />
 
@@ -210,9 +210,9 @@ export function CreateBusinessPage() {
         {banner && <aside className="demo-resume">
           <p>Retomamos tu borrador de «{saved?.name.trim() || 'Tu comercio'}»</p>
           <div>
-            <button type="button" onClick={() => setBanner(false)}>Seguir editando</button>
-            <button type="button" onClick={() => fileInput.current?.click()}>Cargar copia (.json)</button>
-            <button type="button" onClick={() => resetDialog.current?.showModal()}>Empezar con carta de ejemplo</button>
+            <button type="button" className="demo-action" onClick={() => { setBanner(false); tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus() }}>Seguir editando</button>
+            <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
+            <button type="button" className="demo-resume-reset" onClick={() => resetDialog.current?.showModal()}>Usar carta de ejemplo</button>
           </div>
         </aside>}
         {notice && <p className="demo-notice" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
@@ -277,8 +277,8 @@ export function CreateBusinessPage() {
             <p><strong>ARS {monthlyPrice} por mes</strong></p>
             <label>Correo del dueño<input type="email" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
             <div className="demo-backup">
-              <button type="button" className="demo-action-secondary" onClick={() => downloadMenuDraft(draft)}>Descargar copia (.json)</button>
-              <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Importar copia (.json)</button>
+              <button type="button" className="demo-action-secondary" onClick={() => downloadMenuDraft(draft)}>Descargar una copia</button>
+              <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
             </div>
             <small>La copia incluye catálogo y apariencia. El logo y las fotos definitivas se cargan en el panel después del alta.</small>
             <a className="demo-action" href={paymentUrl} target="_blank" rel="noopener noreferrer">Activar mi carta por WhatsApp</a>

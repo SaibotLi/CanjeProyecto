@@ -67,8 +67,9 @@
 .demo-panel-content h2, .demo-dialog h2 { margin: 0 0 1.2rem; font: 700 1.35rem/1.2 var(--font-body, system-ui), sans-serif; }
 .demo-resume, .demo-notice { background: var(--editor-bg); border-bottom: 1px solid var(--editor-border); }
 .demo-resume p, .demo-notice { margin: 0; }
-.demo-resume div, .demo-backup { display: flex; flex-wrap: wrap; gap: .5rem .85rem; margin-top: .45rem; }
-.demo-resume button { text-align: left; min-height: 44px; text-decoration: underline; text-underline-offset: .15em; }
+.demo-resume div, .demo-backup { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .75rem; }
+.demo-resume-reset { min-height: 44px; padding: .45rem .7rem; color: var(--editor-muted); border-radius: .65rem; }
+.demo-resume-reset:hover { color: var(--editor-text); background: var(--editor-raised); }
 .demo-notice { padding: .7rem 1rem; }
 .demo-fields { display: grid; gap: 1rem; min-width: 0; }
 .demo-fields label, .demo-add-category label { display: grid; gap: .45rem; font-size: .88rem; font-weight: 650; min-width: 0; }
