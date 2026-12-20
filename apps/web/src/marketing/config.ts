@@ -1,4 +1,5 @@
 import { platformBrand } from '../config/platform'
+import { commercialText, type CommercialLanguage } from './locale'
 // Public commercial configuration. No credentials, tenant authority or billing rules.
 export const marketing = {
   brand: platformBrand.name,
@@ -32,6 +33,7 @@ export function commercialPath(path: string): CommercialPath | null {
 export function contactLink(
   plan: Plan,
   config: { whatsapp: string; email: string } = marketing,
+  language: CommercialLanguage = 'es',
 ): string | null {
   const topic =
     plan === 'menu'
@@ -39,17 +41,19 @@ export function contactLink(
       : plan === 'loyalty'
         ? 'Carta + Fidelización'
         : 'conocer Cards'
-  const message = `Hola, me interesa ${topic}. Mi comercio es ____, de ____. ¿Podemos coordinar una presentación?`
+  const message = language === 'en'
+    ? `Hi, I’m interested in ${commercialText(language)(topic)}. My business is ____ in ____. Can we schedule a demo?`
+    : `Hola, me interesa ${topic}. Mi comercio es ____, de ____. ¿Podemos coordinar una presentación?`
   if (/^[1-9][0-9]{7,14}$/.test(config.whatsapp))
     return `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`
   if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(config.email))
-    return `mailto:${config.email}?subject=${encodeURIComponent(`Consulta ${topic}`)}&body=${encodeURIComponent(message)}`
+    return `mailto:${config.email}?subject=${encodeURIComponent(language === 'en' ? `Cards inquiry: ${commercialText(language)(topic)}` : `Consulta ${topic}`)}&body=${encodeURIComponent(message)}`
   return null
 }
-export const money = (amount: number) =>
-  new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(amount)
+export const money = (amount: number, language: CommercialLanguage = 'es') =>
+  new Intl.NumberFormat(language === 'en' ? 'en' : 'es-AR', { maximumFractionDigits: 0 }).format(amount)
 
-export function pageMetadata(path: CommercialPath) {
+export function pageMetadata(path: CommercialPath, language: CommercialLanguage = 'es') {
   const data = {
     '/': [
       'Carta digital QR y puntos para tu comercio',
@@ -71,6 +75,7 @@ export function pageMetadata(path: CommercialPath) {
       'Privacidad de la web comercial',
       'Qué datos utiliza esta web comercial y cómo funciona el contacto por WhatsApp. Sin seguimiento publicitario ni formularios que guarden consultas.',
     ],
-  }[path]
-  return { title: `${data[0]} · ${marketing.brand}`, description: data[1] }
+  } as const
+  const [title, description] = data[path]
+  return { title: `${commercialText(language)(title)} · ${marketing.brand}`, description }
 }

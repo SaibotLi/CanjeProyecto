@@ -1,9 +1,10 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import { MarketingPage } from './MarketingPage'
-import { commercialPath, pageMetadata } from './config'
+import { CommercialSite } from './CommercialSite'
+import { commercialPath } from './config'
+
 const root = document.getElementById('root')!
 const path = commercialPath(window.location.pathname) ?? '/'
-document.title = pageMetadata(path).title
-if (root.querySelector('.marketing'))
-  hydrateRoot(root, <MarketingPage path={path} />)
-else createRoot(root).render(<MarketingPage path={path} />)
+const page = <CommercialSite path={path} />
+
+if (root.querySelector('.marketing')) hydrateRoot(root, page)
+else createRoot(root).render(page)

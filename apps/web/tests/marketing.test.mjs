@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MarketingPage } from '../src/marketing/MarketingPage.tsx'
+import { resolveCommercialLanguage } from '../src/marketing/locale.ts'
 import {
   commercialPaths,
   commercialPath,
@@ -200,4 +201,30 @@ test('Valhalla showcase keeps editorial card and live links outside both screens
   assert.match(css, /\.m-showcase\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/)
   assert.match(css, /\.m-showcase\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1\.25fr\) minmax\(0, 1fr\)/)
   assert.doesNotMatch(css, /\.m-live-link\s*\{[^}]*position:\s*absolute/)
+})
+
+test('commercial language follows English browser locales and respects an explicit preference', () => {
+  assert.equal(resolveCommercialLanguage(null, 'en-US'), 'en')
+  assert.equal(resolveCommercialLanguage(null, 'en-GB'), 'en')
+  assert.equal(resolveCommercialLanguage('es', 'en-US'), 'es')
+  assert.equal(resolveCommercialLanguage('en', 'es-AR'), 'en')
+  assert.equal(resolveCommercialLanguage('invalid', 'pt-BR'), 'es')
+  assert.equal(resolveCommercialLanguage(null, ''), 'es')
+})
+
+test('English commercial pages translate headings, prices and the contact message', () => {
+  const headings = ['Your digital QR menu', 'An up-to-date menu', 'Every purchase', 'Meet Cards', 'Privacy, in plain English']
+  for (const [index, path] of commercialPaths.entries()) {
+    const html = renderToStaticMarkup(React.createElement(MarketingPage, { path, language: 'en' }))
+    assert.match(html, /lang="en"/)
+    assert.ok(html.includes(headings[index]))
+    assert.match(html, /aria-label="English" aria-pressed="true"/)
+    assert.doesNotMatch(html, /Probar una carta|Saltar al contenido|Navegación comercial/)
+  }
+  const home = renderToStaticMarkup(React.createElement(MarketingPage, { language: 'en' }))
+  assert.match(home, /15,000/)
+  assert.match(home, /Do my customers need an account/)
+  const contact = new URL(contactLink('loyalty', undefined, 'en'))
+  assert.match(contact.searchParams.get('text'), /interested in Menu \+ Loyalty/)
+  assert.match(pageMetadata('/', 'en').title, /Digital QR menus/)
 })

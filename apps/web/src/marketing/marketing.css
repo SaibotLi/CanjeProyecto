@@ -115,6 +115,23 @@ body:has(#root > .marketing) {
   gap: 2rem;
   font-size: 0.82rem;
 }
+.m-header-actions,
+.m-language { display: inline-flex; align-items: center; gap: .45rem; }
+.m-header-actions { justify-content: flex-end; }
+.m-language { gap: 0; }
+.m-language button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: .75rem;
+  font-weight: 650;
+}
+.m-language button:first-child { border-radius: 99px 0 0 99px; }
+.m-language button:last-child { border-radius: 0 99px 99px 0; }
+.m-language button[aria-pressed=true] { background: var(--green); color: white; border-color: var(--green); }
+.m-language button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .m-header nav a {
   padding: 0.6rem 0;
 }
@@ -1182,11 +1199,18 @@ body:has(#root > .marketing) {
 
 .m-hero-benefit { display: block; color: var(--ink); font-weight: 550; }
 @media (max-width: 860px) {
-  .m-header { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .25rem .5rem; padding-block: .7rem .4rem; }
-  .m-header > .m-brand { grid-column: 1/3; grid-row: 1; align-self: center; }
-  .m-header nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-column: 1/5; grid-row: 2; gap: .35rem; }
-  .m-header .m-account { grid-column: 3/5; grid-row: 1; justify-self: end; align-self: center; min-height:44px; }
+  .m-header { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .5rem; padding-block: .7rem .4rem; }
+  .m-header > .m-brand { grid-column: 1; grid-row: 1; align-self: center; }
+  .m-header nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-column: 1/-1; grid-row: 2; gap: .35rem; }
+  .m-header-actions { grid-column: 2; grid-row: 1; justify-self: end; }
+  .m-header .m-account { padding-inline: .65rem; white-space: nowrap; }
   .m-header nav > a:not(.m-account) { display: flex; align-items: center; justify-content: center; min-height:44px; font-size: .78rem; padding: .25rem 0; }
+}
+@media (max-width: 360px) {
+  .marketing .m-header { padding-inline: .5rem; }
+  .m-header > .m-brand { font-size: 1.18rem; gap: .35rem; }
+  .m-header .m-mark { width: 28px; height: 28px; }
+  .m-header .m-account { padding-inline: .45rem; font-size: .75rem; }
 }
 @media (max-width: 600px) {
   .marketing-home .m-hero h1 { font-size: clamp(2rem,9vw,3rem); max-width: 16ch; line-height:1.08; }
