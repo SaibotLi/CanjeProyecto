@@ -303,7 +303,7 @@ export function CreateBusinessPage() {
                   : <span className="brand-initial" aria-hidden="true">{Array.from(displayName)[0]}</span>} /></div>}
               profile={<div className="header-profile-card"><ProfileFrameCard frame={null} compact
                 avatar={<AvatarImage src={null} onError={() => {}} />}
-                name="Cliente" title="Socio" balance={loyalty ? '0' : undefined} /></div>} />
+                name="Invitado" title="Tocá acá para ingresar o crear cuenta" /></div>} />
             <nav className="customer-nav demo-customer-nav" aria-label="Navegación de ejemplo"
               style={{ gridTemplateColumns: loyalty ? 'repeat(5, minmax(0, 1fr))' : '1fr' }}>
               {customerMenuSections.slice(0, loyalty ? undefined : 1).map(({ section, icon, label }) =>
