@@ -6,7 +6,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { CreateBusinessPage } from '../src/pages/CreateBusinessPage.tsx'
 import { removeDraftCategory } from '../src/features/onboarding/categoryRemoval.ts'
-import { parseMenuDraft, serializeMenuDraft } from '../src/features/onboarding/menuDraft.ts'
+import { parseMenuDraft, serializeMenuDraft, shouldConfirmDraftReplacement, saveMenuDraft } from '../src/features/onboarding/menuDraft.ts'
+
+import { duplicateDraftProduct, filterDraftCatalog } from '../src/features/onboarding/catalogActions.ts'
+import { themeAccents, themePresets } from '../src/features/business/themeCatalog.ts'
 
 const categories = [{ id: 'a', displayOrder: 0 }, { id: 'b', displayOrder: 1 }, { id: 'c', displayOrder: 2 }]
 const products = [{ id: 'p', categoryId: 'a' }, { id: 'q', categoryId: 'b' }]
@@ -38,6 +41,10 @@ test('backup round trip accepts old drafts and preserves explicit photos and emp
 test('the editor renders four panels, persistent preview, and responsive editor controls', () => {
   const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(CreateBusinessPage)))
   for (const name of ['Local', 'Carta', 'Estilo', 'Activar']) assert.match(html, new RegExp('id="demo-tab-' + name + '"'))
+  assert.match(html, /class="demo-action-secondary demo-mobile-toggle"/)
+  assert.match(html, /data-device="phone"/)
+  assert.match(html, /Ver detalles de Pizza de muzzarella/)
+  assert.match(html, /Editar Pizza de muzzarella/)
   assert.match(html, /Ver carta/)
   assert.match(html, /Tamaño de vista previa/)
   assert.match(html, /Activar por WhatsApp/)
@@ -46,4 +53,48 @@ test('the editor renders four panels, persistent preview, and responsive editor 
   assert.match(css, /grid-template-columns: minmax\(0, 44fr\) minmax\(0, 56fr\)/)
   assert.match(css, /@media \(max-width: 900px\)/)
   assert.match(css, /data-preview-only=true.*\.demo-preview/)
+})
+
+test('catalog search matches product and category names without accents', () => {
+  const groups = [{ id: 'a', name: 'Platos' }, { id: 'b', name: 'Cafetería' }]
+  const entries = [
+    { id: '1', categoryId: 'a', name: 'Canelones' },
+    { id: '2', categoryId: 'b', name: 'Croissant' },
+    { id: '3', categoryId: 'b', name: 'Café con leche' },
+  ]
+  assert.deepEqual(filterDraftCatalog(groups, entries, ' CAFE ').flatMap(group => group.visibleItems), entries.slice(1))
+  assert.deepEqual(filterDraftCatalog(groups, entries, 'canel').flatMap(group => group.visibleItems), entries.slice(0, 1))
+  assert.deepEqual(filterDraftCatalog(groups, entries, 'mate'), [])
+  assert.deepEqual(filterDraftCatalog(groups, entries, '').flatMap(group => group.visibleItems), entries)
+  assert.deepEqual(filterDraftCatalog(groups, entries, 'mate', '3').flatMap(group => group.visibleItems), entries.slice(2))
+})
+
+test('duplicating keeps the catalog data in a new editable, non-featured item', () => {
+  const item = { id: '1', displayOrder: 0, name: 'Café', description: 'Con leche', price: 2400,
+    categoryId: 'bebidas', imageUrl: '/menu-library/cafe.webp', isFeatured: true }
+  assert.deepEqual(duplicateDraftProduct(item, '2', 1), { ...item, id: '2', displayOrder: 1, name: 'Café (copia)', isFeatured: false })
+  assert.equal(duplicateDraftProduct({ ...item, name: 'A'.repeat(80) }, '2', 1).name.length, 80)
+})
+
+test('replacement requires confirmation for a saved or edited draft including a local logo', () => {
+  const original = { version: 1, name: 'Casa', tagline: '', theme: {}, categories: ['Comidas'], products: [] }
+  assert.equal(shouldConfirmDraftReplacement(false, original, { ...original }, false), false)
+  assert.equal(shouldConfirmDraftReplacement(true, original, original, false), true)
+  assert.equal(shouldConfirmDraftReplacement(false, original, { ...original, name: 'Otra Casa' }, false), true)
+  assert.equal(shouldConfirmDraftReplacement(false, original, original, true), true)
+})
+
+test('local save signals failure after exceeding the draft size', () => {
+  const original = { version: 1, name: 'á'.repeat(51000), tagline: '', theme: {}, categories: ['Comidas'], products: [] }
+  assert.equal(saveMenuDraft(original), false)
+})
+
+test('all twelve presets have Spanish labels and stable, distinct accent choices', () => {
+  assert.equal(themePresets.length, 12)
+  assert.ok(themePresets.every(preset => !/\b(light|terracotta|modern|midnight|amber|bold|sand|mist|blue|sage|emerald|blush|crimson|carbon|violet|espresso|gold)\b/i.test(preset.subtitle.replace('Espresso tostado', ''))))
+  assert.equal(new Set(themeAccents.map(accent => accent.name)).size, themeAccents.length)
+  assert.ok(themeAccents.some(accent => accent.id === 'teal'))
+  const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(CreateBusinessPage)))
+  assert.equal((html.match(/class="theme-preset-swatch"/g) ?? []).length, 12)
+  assert.doesNotMatch(html, />Botón<\/span>/)
 })

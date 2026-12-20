@@ -73,7 +73,7 @@
 .demo-notice { padding: .7rem 1rem; }
 .demo-fields { display: grid; gap: 1rem; min-width: 0; }
 .demo-fields label, .demo-add-category label { display: grid; gap: .45rem; font-size: .88rem; font-weight: 650; min-width: 0; }
-.demo-fields :is(input:not([type=file]), select, textarea), .demo-add-category input, .demo-dialog select {
+.demo-fields :is(input:not([type=file]), select, textarea), .demo-add-category input, .demo-catalog-search input, .demo-dialog select {
   width: 100%;
   min-height: 44px;
   min-width: 0;
@@ -110,6 +110,7 @@
 .demo-product-row[aria-expanded=true] { background: var(--editor-accent-wash); border-radius: .5rem .5rem 0 0; border-bottom: 1px solid var(--editor-border); }
 .demo-remove { justify-self: start; min-height: 44px; color: #ffaaa2; text-decoration: underline; }
 .demo-dialog {
+  margin: auto;
   width: min(32rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1.25rem;
@@ -118,6 +119,12 @@
   background: var(--editor-surface);
   color: var(--editor-text);
 }
+.demo-editor-context { margin: 0; padding: .85rem clamp(.85rem, 2vw, 1.75rem); color: var(--editor-muted); font-size: .88rem; }
+.demo-catalog-search { display: grid; gap: .45rem; font-weight: 650; margin-bottom: 1rem; }
+.demo-category-danger { border-top: 1px solid var(--editor-border); margin-top: .6rem; padding-top: .65rem; }
+.demo-save-error { margin: .9rem 1rem 0; padding: .75rem; border: 1px solid var(--editor-border); border-radius: .55rem; color: #ffaaa2; }
+#demo-owner-help a { text-decoration: underline; text-underline-offset: .15em; }
+.demo-activation-steps { display: grid; gap: .7rem; padding-inline-start: 1.4rem; margin: 0 0 1.25rem; }
 .demo-dialog::backdrop { background: #000a; }
 .demo-dialog-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }
 .demo-remove-options { display: grid; gap: .65rem; border: 0; padding: 0; }
@@ -169,12 +176,16 @@
   .business-demo { height: 100dvh; overflow: hidden; }
   .demo-top { position: fixed; inset: 0 0 auto; height: 68px; padding: .5rem .75rem; }
   .demo-title, .demo-top-actions { gap: .4rem; flex-wrap: wrap; }
-  .demo-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(43vw, 15rem); }
+  .demo-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(43vw, 15rem, 100%); }
   .demo-top-actions { flex: 0 0 auto; }
   .demo-top-actions .demo-save { font-size: .7rem; }
-  .demo-mobile-toggle { display: inline-flex !important; max-width: 10rem; font-size: .75rem; }
+  .demo-mobile-toggle { display: inline-flex !important; white-space: nowrap; font-size: .75rem; }
   .demo-workspace { display: block; margin-top: 68px; }
   .demo-editor, .demo-preview { height: calc(100dvh - 128px - env(safe-area-inset-bottom)); border: 0; }
+  .business-demo:is([data-editor-tab=Activar], [data-preview-only=true]) :is(.demo-editor, .demo-preview) { height: calc(100dvh - 68px); }
+  .business-demo .theme-preset-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  .business-demo .theme-preset-strip .theme-preset-btn.business-theme { height: 100%; }
+  .business-demo .demo-edit-product { display: none; }
   .demo-preview { display: none; position: static; }
   .business-demo[data-preview-only=true] .demo-editor { display: none; }
   .business-demo[data-preview-only=true] .demo-preview { display: flex; }
@@ -184,9 +195,8 @@
   .demo-menu .demo-customer-nav { position: sticky; bottom: 0; order: 2; display: grid; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 0; }
   .demo-menu .demo-customer-nav .nav-item { flex-direction: column; }
   .demo-mobile-footer { display: flex !important; position: fixed; inset: auto 0 0; z-index: 5; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom)); background: var(--editor-surface); border-top: 1px solid var(--editor-border); }
-  .demo-mobile-footer a { width: 100%; }
+  .demo-mobile-footer button { width: 100%; }
 }
 @media (max-width: 410px) {
   .demo-add-category { grid-template-columns: minmax(0, 1fr); }
 }
-

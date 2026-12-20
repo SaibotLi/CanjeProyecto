@@ -11,9 +11,10 @@ export function AdminPage() {
   const {business}=useBusiness(),path=(section='')=>businessPath(business.slug,section)
   const readyToPublish = catalog.data?.items.some(item => item.isActive
     && catalog.data?.categories.some(category => category.id === item.categoryId && category.isActive))
+  const catalogEmpty = catalog.data ? catalog.data.categories.length === 0 && catalog.data.items.length === 0 : undefined
   return <section className="admin-workspace"><span className="eyebrow">{authority.data?.tenant?.name} · OPERACIÓN</span><h1>Administrar Carta</h1>
     <p className="muted">Categorías, productos y disponibilidad. Los cambios confirmados se reflejan en tu carta.</p>
-    {!business.isPublished && <PaidMenuActivation key={business.id} readyToPublish={!!readyToPublish} onImported={catalog.reload} />}
+    {!business.isPublished && <PaidMenuActivation key={business.id} catalogEmpty={catalogEmpty} readyToPublish={!!readyToPublish} onImported={catalog.reload} />}
     {!business.isPublished && <section className="admin-card business-summary">
       <h2>Tu carta está en borrador</h2>
       <p>Completá la identidad y revisá tu menú antes de publicar.</p>

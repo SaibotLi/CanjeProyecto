@@ -136,7 +136,7 @@ export function ThemeAppearanceEditor({
                 >
                   <span className="theme-preset-top">
                     <strong>{preset.name}</strong>
-                    <span className="theme-preset-pill" aria-hidden="true">Botón</span>
+                    <span className="theme-preset-swatch" aria-hidden="true" />
                   </span>
                   <small>{preset.subtitle}</small>
                 </button>

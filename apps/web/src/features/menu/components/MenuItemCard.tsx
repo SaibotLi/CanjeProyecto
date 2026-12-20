@@ -4,13 +4,13 @@ import {PointsBadge} from '../../../components/PointsBadge'
 import type { MenuItem } from '../types'
 import { formatMenuPrice, previewMenuPoints } from '../presentation'
 
-export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onEditPalette, interactive = false, hideEmptyMedia = false, onOpen }: { item: MenuItem; currencyPerPoint: number; pointsEnabled?: boolean; onEditPalette?: () => void; interactive?: boolean; hideEmptyMedia?: boolean; onOpen?: () => boolean }) {
+export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onEditPalette, interactive = false, hideEmptyMedia = false, onEditProduct }: { item: MenuItem; currencyPerPoint: number; pointsEnabled?: boolean; onEditPalette?: () => void; interactive?: boolean; hideEmptyMedia?: boolean; onEditProduct?: () => void }) {
   const dialog=useRef<HTMLDialogElement>(null), titleId=useId()
   const currency=useBusinessOptional()?.business.currency
   const [failedImageUrl, setFailedImageUrl] = useState<string>()
   const hasImage = item.imageUrl && item.imageUrl !== failedImageUrl
   return <><article className={['drink-item', item.isFeatured ? 'drink-featured' : '', !item.isAvailable ? 'drink-unavailable' : '', interactive ? 'drink-interactive' : '', hideEmptyMedia && !hasImage ? 'drink-no-media' : ''].filter(Boolean).join(' ')}>
-    {interactive&&<button type="button" className="drink-detail-trigger" aria-label={'Ver detalles de '+item.name} aria-haspopup="dialog" onClick={()=>{if (!onOpen?.()) dialog.current?.showModal()}}/>}
+    {interactive&&<button type="button" className="drink-detail-trigger" aria-label={'Ver detalles de '+item.name} aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}/>}
     {(hasImage || !hideEmptyMedia) && <div className={item.imagePresentation === 'cutout' ? 'drink-media drink-media-cutout' : 'drink-media'}>
       {hasImage ? <img className="drink-image" src={item.imageUrl} alt={item.imageAlt ?? item.name} loading="lazy" decoding="async" width={item.isFeatured ? 640 : 88} height={item.isFeatured ? 360 : 88} onError={() => setFailedImageUrl(item.imageUrl)} /> : <div className="drink-image-placeholder" role="img" aria-label={`Sin imagen de ${item.name}`}><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M24 19h32l-5 42H29zM29 32h22M39 32l7-20" /><path d="M34 40h9v9h-9z" /></svg></div>}
       {item.isFeatured && <p className="featured-label"><span aria-hidden="true">★</span> RECOMENDADO</p>}
@@ -20,6 +20,7 @@ export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onE
       <div className="drink-title-row"><h3>{item.name}</h3>{!item.isAvailable && <span className="unavailable-label">AGOTADO</span>}</div>
       {item.description?.trim() && <p className="drink-description">{item.description}</p>}
       <div className="drink-details"><strong className="drink-price">{formatMenuPrice(item.price,currency)}</strong>{pointsEnabled && <span className="drink-points" aria-label={`${previewMenuPoints(item.price, currencyPerPoint)} puntos al confirmar el consumo`}><PointsBadge>+{previewMenuPoints(item.price, currencyPerPoint)} PTS</PointsBadge></span>}</div>
+      {onEditProduct && <button type="button" className="card-palette-edit demo-edit-product" onClick={onEditProduct} aria-label={'Editar ' + item.name}>Editar producto</button>}
       {onEditPalette && <button type="button" className="card-palette-edit" onClick={onEditPalette}>Editar apariencia</button>}
     </div>
   </article>

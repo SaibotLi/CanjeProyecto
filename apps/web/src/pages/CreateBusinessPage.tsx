@@ -12,8 +12,9 @@ import { normalizeBusinessTheme, type BusinessThemeValues } from '../features/bu
 import { MenuItemCard } from '../features/menu/components/MenuItemCard'
 import type { MenuCategory, MenuItem } from '../features/menu/types'
 import { DraftCatalog } from '../features/onboarding/DraftCatalog'
+import { duplicateDraftProduct } from '../features/onboarding/catalogActions'
 import { removeDraftCategory } from '../features/onboarding/categoryRemoval'
-import { downloadMenuDraft, maxDraftBytes, parseMenuDraft, readMenuDraft, saveMenuDraft, type MenuDraft } from '../features/onboarding/menuDraft'
+import { downloadMenuDraft, maxDraftBytes, parseMenuDraft, readMenuDraft, saveMenuDraft, shouldConfirmDraftReplacement, type MenuDraft } from '../features/onboarding/menuDraft'
 import { marketing, money } from '../marketing/config'
 import '../features/business/business.css'
 import '../features/business/cardPalette.css'
@@ -82,8 +83,11 @@ export function CreateBusinessPage() {
   const [logoError, setLogoError] = useState('')
   const [tab, setTab] = useState<EditorTab>('Local')
   const [previewOnly, setPreviewOnly] = useState(false)
-  const [device, setDevice] = useState<'phone' | 'desktop'>('desktop')
+  const [device, setDevice] = useState<'phone' | 'desktop'>('phone')
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
+  const [pendingImport, setPendingImport] = useState<MenuDraft>()
+  const importDialog = useRef<HTMLDialogElement>(null)
+  const [catalogSearch, setCatalogSearch] = useState('')
   const [focusProduct, setFocusProduct] = useState('')
   const [previewCategory, setPreviewCategory] = useState('')
   const editor = useRef<HTMLDivElement>(null)
@@ -95,8 +99,6 @@ export function CreateBusinessPage() {
   const editorScroll = useRef(0)
   const displayName = name.trim() || 'Tu comercio'
   const activePreviewCategory = categories.some(category => category.id === previewCategory) ? previewCategory : categories[0]?.id
-  const editing = products.find(product => product.id === editingId)
-  const backTarget = tab === 'Carta' && editing ? editing.name.trim() || 'Producto' : tab
   const planName = loyalty ? 'Carta + Fidelización' : 'Carta Digital'
   const monthlyPrice = money(marketing.prices[loyalty ? 'loyalty' : 'menu'])
   const paymentMessage = encodeURIComponent('Hola, quiero activar mi carta en Cards. Comercio: ' + displayName + ' · Plan: ' + planName + ' · Correo: ' + ownerEmail.trim())
@@ -109,7 +111,7 @@ export function CreateBusinessPage() {
     const frame = requestAnimationFrame(() => {
       const row = document.getElementById('edit-' + focusProduct)
       row?.scrollIntoView({ block: 'nearest' })
-      row?.querySelector('button')?.focus({ preventScroll: true })
+      row?.querySelector<HTMLInputElement>('.demo-product-fields input')?.focus({ preventScroll: true })
       setFocusProduct('')
     })
     return () => cancelAnimationFrame(frame)
@@ -124,6 +126,10 @@ export function CreateBusinessPage() {
       previewImage: product.imageUrl ?? '',
     })),
   }), [name, tagline, theme, categories, products])
+  const [initialDraft] = useState(draft)
+  useEffect(() => {
+    if (pendingImport && !importDialog.current?.open) importDialog.current?.showModal()
+  }, [pendingImport])
   useEffect(() => {
     const timer = window.setTimeout(() => setSavedLocally(saveMenuDraft(draft)), 0)
     return () => window.clearTimeout(timer)
@@ -154,6 +160,7 @@ export function CreateBusinessPage() {
   }
 
   function openProduct(id: string) {
+    setCatalogSearch('')
     setEditingId(id)
     setTab('Carta')
     setFocusProduct(id)
@@ -166,7 +173,21 @@ export function CreateBusinessPage() {
     openProduct(id)
   }
 
+  function duplicateProduct(id: string) {
+    const product = products.find(item => item.id === id)
+    if (!product || products.length >= 200) return
+    const newId = crypto.randomUUID()
+    setProducts(current => [...current, duplicateDraftProduct(product, newId, current.length)])
+    openProduct(newId)
+  }
+
+  function importDraft(next: MenuDraft) {
+    applyDraft(next)
+    setNotice({ text: 'Copia cargada. Ya podés seguir editando.' })
+  }
+
   function applyDraft(next: MenuDraft | null) {
+    setCatalogSearch('')
     setName(next?.name ?? 'Casa Oliva')
     setTagline(next?.tagline ?? 'Cocina de barrio')
     setTheme(next ? normalizeBusinessTheme(next.theme) : defaultTheme)
@@ -181,13 +202,13 @@ export function CreateBusinessPage() {
     selectTab('Local')
   }
 
-  return <section className="business-demo" data-preview-only={previewOnly} aria-label="Crear tu carta">
+  return <section className="business-demo" data-preview-only={previewOnly} data-editor-tab={tab} aria-label="Crear tu carta">
     <header className="demo-top">
       <div className="demo-title"><Link to="/">← Cards</Link><h1>{displayName}</h1></div>
       <div className="demo-top-actions">
         <span role="status" className="demo-save">{savedLocally ? 'Guardado' : 'Sin guardar'}</span>
-        <button ref={previewToggle} className="demo-action demo-mobile-toggle" type="button" onClick={togglePreview}>
-          {previewOnly ? '← Volver a editar (' + backTarget + ')' : 'Ver carta'}
+        <button ref={previewToggle} className="demo-action-secondary demo-mobile-toggle" type="button" onClick={togglePreview}>
+          {previewOnly ? '← Volver a editar' : 'Ver carta'}
         </button>
       </div>
     </header>
@@ -198,8 +219,9 @@ export function CreateBusinessPage() {
       if (!file) return
       try {
         if (file.size > maxDraftBytes) throw new Error('La copia supera los 100 KB.')
-        applyDraft(parseMenuDraft(await file.text()))
-        setNotice({ text: 'Copia cargada. Ya podés seguir editando.' })
+        const next = parseMenuDraft(await file.text())
+        if (shouldConfirmDraftReplacement(!!saved, initialDraft, draft, !!logo)) setPendingImport(next)
+        else importDraft(next)
       } catch (error) {
         setNotice({ text: error instanceof Error && error.message.startsWith('La copia') ? error.message : 'Elegí una copia válida de Cards.', error: true })
       }
@@ -207,10 +229,12 @@ export function CreateBusinessPage() {
 
     <div className="demo-workspace">
       <div className="demo-editor" ref={editor}>
+        <p className="demo-editor-context">Tu carta se guarda automáticamente en este navegador.</p>
+        {!savedLocally && <p className="demo-notice demo-save-error" role="alert">No pudimos guardar los cambios en este navegador. Descargá una copia desde Activar para conservarlos.</p>}
         {banner && <aside className="demo-resume">
           <p>Retomamos tu borrador de «{saved?.name.trim() || 'Tu comercio'}»</p>
           <div>
-            <button type="button" className="demo-action" onClick={() => { setBanner(false); tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus() }}>Seguir editando</button>
+            <button type="button" className="demo-action-secondary" onClick={() => { setBanner(false); tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus() }}>Seguir editando</button>
             <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
             <button type="button" className="demo-resume-reset" onClick={() => resetDialog.current?.showModal()}>Usar carta de ejemplo</button>
           </div>
@@ -246,12 +270,13 @@ export function CreateBusinessPage() {
             }} /></label>
             {logoError && <p role="alert">{logoError}</p>}
             {logo && <div className="demo-file"><span>{logo.file.name}</span><button type="button" onClick={() => setLogo(undefined)}>Quitar logo</button></div>}
-            <button className="demo-action" type="button" onClick={() => selectTab('Carta')}>Editar categorías y productos</button>
+            <button className="demo-action-secondary" type="button" onClick={() => selectTab('Carta')}>Editar categorías y productos</button>
           </div>
         </section>
         <section role="tabpanel" id="demo-panel-Carta" aria-labelledby="demo-tab-Carta" hidden={tab !== 'Carta'}>
           <DraftCatalog categories={categories} products={products} samples={sampleProducts} editingId={editingId}
-            onEdit={id => setEditingId(current => current === id ? '' : id)} onAddCategory={addCategory} onAddProduct={addProduct}
+            search={catalogSearch} onSearch={value => { setEditingId(''); setCatalogSearch(value) }}
+            onEdit={id => setEditingId(current => current === id ? '' : id)} onAddCategory={addCategory} onAddProduct={addProduct} onDuplicate={duplicateProduct}
             onRename={(id, categoryName) => setCategories(current => current.map(category => category.id === id ? { ...category, name: categoryName } : category))}
             onChangeProduct={(id, changes) => setProducts(current => current.map(product => product.id === id ? { ...product, ...changes } : product))}
             onRemoveProduct={id => setProducts(current => current.filter(product => product.id !== id))}
@@ -270,17 +295,22 @@ export function CreateBusinessPage() {
         </section>
         <section role="tabpanel" id="demo-panel-Activar" aria-labelledby="demo-tab-Activar" hidden={tab !== 'Activar'} className="demo-panel-content">
           <h2>Activá tu carta</h2>
+          <ol className="demo-activation-steps">
+            <li>Descargá una copia (.json) si vas a cambiar de dispositivo. El logo y las fotos definitivas se cargan después en el panel.</li>
+            <li>Escribinos por WhatsApp con el mismo correo que usaste o vas a usar para crear tu cuenta de Cards.</li>
+            <li>Cuando habilitemos tu comercio, entrá a <strong>Administrar Carta</strong> y tocá <strong>Usar esta carta</strong> antes de publicar.</li>
+          </ol>
           <div className="demo-fields">
             <label>Plan<select value={loyalty ? 'loyalty' : 'menu'} onChange={event => setLoyalty(event.target.value === 'loyalty')}>
               <option value="menu">Carta Digital</option><option value="loyalty">Carta + Fidelización</option>
             </select></label>
             <p><strong>ARS {monthlyPrice} por mes</strong></p>
-            <label>Correo del dueño<input type="email" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
+            <label>Correo del dueño<input type="email" aria-describedby="demo-owner-help" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
+            <small id="demo-owner-help">Usá una cuenta de Cards registrada con el correo confirmado. <Link to="/register" target="_blank" rel="noopener noreferrer">Crear cuenta</Link></small>
             <div className="demo-backup">
               <button type="button" className="demo-action-secondary" onClick={() => downloadMenuDraft(draft)}>Descargar una copia</button>
               <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
             </div>
-            <small>La copia incluye catálogo y apariencia. El logo y las fotos definitivas se cargan en el panel después del alta.</small>
             <a className="demo-action" href={paymentUrl} target="_blank" rel="noopener noreferrer">Activar mi carta por WhatsApp</a>
           </div>
         </section>
@@ -328,11 +358,7 @@ export function CreateBusinessPage() {
                 <div className="drink-section-heading"><h2 id={category.slug + '-title'}>{category.name.trim() || 'Categoría sin nombre'}</h2></div>
                 {items.length === 0 ? <p className="demo-empty-preview">Esta categoría vacía se oculta al publicar.</p> : <div className="drink-grid">
                   {items.map(product => <MenuItemCard key={product.id} item={{ ...product, name: product.name.trim() || 'Tu producto' }}
-                    currencyPerPoint={100} pointsEnabled={loyalty} interactive hideEmptyMedia onOpen={() => {
-                      if (window.matchMedia('(max-width: 900px)').matches) return false
-                      openProduct(product.id)
-                      return true
-                    }} />)}
+                    currencyPerPoint={100} pointsEnabled={loyalty} interactive hideEmptyMedia onEditProduct={() => openProduct(product.id)} />)}
                 </div>}
               </section>
             })}
@@ -341,7 +367,18 @@ export function CreateBusinessPage() {
         </div>
       </section>
     </div>
-    <footer className="demo-mobile-footer"><a className="demo-action" href={paymentUrl} target="_blank" rel="noopener noreferrer">Activar por WhatsApp</a></footer>
+    {tab !== 'Activar' && !previewOnly && <footer className="demo-mobile-footer"><button type="button" className="demo-action" onClick={() => selectTab('Activar')}>Activar por WhatsApp</button></footer>}
+    <dialog ref={importDialog} className="demo-dialog" aria-labelledby="demo-import-title" onClose={() => setPendingImport(undefined)}>
+      <h2 id="demo-import-title">¿Reemplazar tu borrador?</h2>
+      <p>La copia de «{pendingImport?.name.trim() || 'Tu comercio'}» reemplazará la carta que estás editando en este navegador.</p>
+      <div className="demo-dialog-actions">
+        <button type="button" className="demo-action-secondary" autoFocus onClick={() => importDialog.current?.close()}>Cancelar</button>
+        <button type="button" className="demo-danger" onClick={() => {
+          if (pendingImport) importDraft(pendingImport)
+          importDialog.current?.close()
+        }}>Reemplazar borrador</button>
+      </div>
+    </dialog>
     <dialog ref={resetDialog} className="demo-dialog" aria-labelledby="demo-reset-title">
       <h2 id="demo-reset-title">¿Empezar con la carta de ejemplo?</h2>
       <p>Esto reemplaza el borrador guardado en este navegador.</p>
@@ -352,4 +389,3 @@ export function CreateBusinessPage() {
     </dialog>
   </section>
 }
-

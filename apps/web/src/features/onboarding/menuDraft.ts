@@ -34,6 +34,10 @@ export function serializeMenuDraft(draft: MenuDraft): string {
   return JSON.stringify(draft)
 }
 
+export function shouldConfirmDraftReplacement(hasSavedDraft: boolean, initial: MenuDraft, current: MenuDraft, hasLogo: boolean): boolean {
+  return hasSavedDraft || hasLogo || serializeMenuDraft(initial) !== serializeMenuDraft(current)
+}
+
 export function readMenuDraft(): MenuDraft | null {
   try {
     const raw = localStorage.getItem(storageKey)
@@ -45,7 +49,9 @@ export function readMenuDraft(): MenuDraft | null {
 
 export function saveMenuDraft(draft: MenuDraft): boolean {
   try {
-    localStorage.setItem(storageKey, serializeMenuDraft(draft))
+    const raw = serializeMenuDraft(draft)
+    if (new TextEncoder().encode(raw).length > maxDraftBytes) return false
+    localStorage.setItem(storageKey, raw)
     return true
   } catch {
     return false

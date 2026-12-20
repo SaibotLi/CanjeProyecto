@@ -26,7 +26,7 @@ export const isThemeRadius = (v: unknown): v is typeof themeRadii[number] => the
 export const isThemeBackdrop = (v: unknown): v is typeof themeBackdrops[number] => themeBackdrops.some(x=>x===v)
 export const themeAccents = [
   {id: 'amber', name: 'Amarillo Valhalla', dark: '#f4c900', light: '#8a5e00'},
-  {id: 'teal', name: 'Esmeralda', dark: '#4fd1b5', light: '#006e59'},
+  {id: 'teal', name: 'Verde azulado', dark: '#4fd1b5', light: '#006e59'},
   {id: 'rose', name: 'Frambuesa', dark: '#f47299', light: '#a3224f'},
   {id: 'blue', name: 'Azul Eléctrico', dark: '#6ea8fe', light: '#1d56a5'},
   {id: 'terracotta', name: 'Brasa Terracota', dark: '#f9734b', light: '#b83b18'},
@@ -91,14 +91,14 @@ export const themePresets: readonly {id: string; name: string; subtitle: string;
     subtitle: 'Crema · Brasa · Moderna',
     values: {template: 'light', accent: 'terracotta', card_palette: 'sand', font_preset: 'modern', text_tone: 'warm', radius: 'soft', backdrop: 'solid'},
   },
-  {id:'valhalla-classic', name:'Valhalla Clásico', subtitle:'light · terracotta · modern', values:{template:'light',accent:'terracotta',font_preset:'modern',text_tone:'auto',radius:'soft',backdrop:'solid',card_palette:'sand'}},
-  {id:'bar-night', name:'Noche de Barra', subtitle:'midnight · amber · bold', values:{template:'midnight',accent:'amber',font_preset:'bold',text_tone:'auto',radius:'soft',backdrop:'glow',card_palette:'night'}},
-  {id:'specialty', name:'Cafetería de Especialidad', subtitle:'sand · terracotta · editorial', values:{template:'sand',accent:'terracotta',font_preset:'editorial',text_tone:'warm',radius:'soft',backdrop:'solid',card_palette:'sand'}},
-  {id:'nordic', name:'Nórdico Minimal', subtitle:'mist · blue · modern', values:{template:'mist',accent:'blue',font_preset:'modern',text_tone:'auto',radius:'editorial',backdrop:'solid',card_palette:'original'}},
-  {id:'garden', name:'Jardín & Patio', subtitle:'sage · emerald · modern', values:{template:'sage',accent:'emerald',font_preset:'modern',text_tone:'auto',radius:'pill',backdrop:'solid',card_palette:'sage'}},
-  {id:'brunch', name:'Pastelería / Brunch', subtitle:'blush · crimson · editorial', values:{template:'blush',accent:'crimson',font_preset:'editorial',text_tone:'auto',radius:'soft',backdrop:'solid',card_palette:'original'}},
-  {id:'after', name:'After / Coctelería', subtitle:'carbon · violet · bold', values:{template:'carbon',accent:'violet',font_preset:'bold',text_tone:'auto',radius:'soft',backdrop:'glow',card_palette:'slate'}},
-  {id:'tavern', name:'Taberna Espresso', subtitle:'espresso · gold · industrial', values:{template:'espresso',accent:'gold',font_preset:'industrial',text_tone:'warm',radius:'soft',backdrop:'solid',card_palette:'espresso'}},
+  {id:'valhalla-classic', name:'Valhalla Clásico', subtitle:'Crema claro · Terracota · Moderna', values:{template:'light',accent:'terracotta',font_preset:'modern',text_tone:'auto',radius:'soft',backdrop:'solid',card_palette:'sand'}},
+  {id:'bar-night', name:'Noche de Barra', subtitle:'Índigo nocturno · Ámbar · Urbana', values:{template:'midnight',accent:'amber',font_preset:'bold',text_tone:'auto',radius:'soft',backdrop:'glow',card_palette:'night'}},
+  {id:'specialty', name:'Cafetería de Especialidad', subtitle:'Arena · Terracota · Editorial', values:{template:'sand',accent:'terracotta',font_preset:'editorial',text_tone:'warm',radius:'soft',backdrop:'solid',card_palette:'sand'}},
+  {id:'nordic', name:'Nórdico Minimal', subtitle:'Gris nórdico · Azul · Moderna', values:{template:'mist',accent:'blue',font_preset:'modern',text_tone:'auto',radius:'editorial',backdrop:'solid',card_palette:'original'}},
+  {id:'garden', name:'Jardín & Patio', subtitle:'Salvia · Esmeralda · Moderna', values:{template:'sage',accent:'emerald',font_preset:'modern',text_tone:'auto',radius:'pill',backdrop:'solid',card_palette:'sage'}},
+  {id:'brunch', name:'Pastelería / Brunch', subtitle:'Rosa empolvado · Carmesí · Editorial', values:{template:'blush',accent:'crimson',font_preset:'editorial',text_tone:'auto',radius:'soft',backdrop:'solid',card_palette:'original'}},
+  {id:'after', name:'After / Coctelería', subtitle:'Negro puro · Violeta · Urbana', values:{template:'carbon',accent:'violet',font_preset:'bold',text_tone:'auto',radius:'soft',backdrop:'glow',card_palette:'slate'}},
+  {id:'tavern', name:'Taberna Espresso', subtitle:'Espresso tostado · Oro · Industrial', values:{template:'espresso',accent:'gold',font_preset:'industrial',text_tone:'warm',radius:'soft',backdrop:'solid',card_palette:'espresso'}},
 ]
 
 export function normalizeBusinessTheme(source: {

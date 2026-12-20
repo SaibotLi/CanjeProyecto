@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { filterDraftCatalog } from './catalogActions'
 import type { MenuCategory, MenuItem } from '../menu/types'
 
 type Props = {
   categories: MenuCategory[]
   products: MenuItem[]
   samples: MenuItem[]
+  search: string
+  onSearch: (value: string) => void
   editingId: string
   onEdit: (id: string) => void
   onAddCategory: (name: string) => void
   onRename: (id: string, name: string) => void
   onAddProduct: (categoryId: string) => void
   onChangeProduct: (id: string, changes: Partial<MenuItem>) => void
+  onDuplicate: (id: string) => void
   onRemoveProduct: (id: string) => void
   onRemoveCategory: (id: string, destination: string | null) => void
 }
@@ -26,6 +30,9 @@ export function DraftCatalog(props: Props) {
   const quantity = props.products.filter(item => item.categoryId === removing?.id).length
   const label = (category: MenuCategory) => category.name.trim() || 'Categoría sin nombre'
 
+  const filtering = !!props.search.trim()
+  const visibleCategories = filterDraftCatalog(props.categories, props.products, props.search, props.editingId)
+
   useEffect(() => {
     if (removing && !dialog.current?.open) dialog.current?.showModal()
   }, [removing])
@@ -38,21 +45,25 @@ export function DraftCatalog(props: Props) {
 
   return <div className="demo-panel-content">
     <h2>Carta</h2>
+    <label className="demo-catalog-search">Buscar en la carta
+      <input type="search" value={props.search} onChange={event => props.onSearch(event.target.value)} placeholder="Producto o categoría" />
+    </label>
     <form className="demo-add-category" onSubmit={event => {
       event.preventDefault()
       const name = newName.trim()
       if (!name || props.categories.length >= 30) return
       props.onAddCategory(name)
       setNewName('')
+      props.onSearch('')
     }}>
       <label>Nombre de la nueva categoría<input value={newName} maxLength={50} onChange={event => setNewName(event.target.value)} /></label>
       <button className="demo-action-secondary" type="submit" disabled={!newName.trim() || props.categories.length >= 30}>+ Nueva categoría</button>
     </form>
-    {props.categories.map(category => {
-      const items = props.products.filter(item => item.categoryId === category.id)
-      const expanded = open.includes(category.id) || activeCategory === category.id
+    {visibleCategories.length === 0 && <p className="demo-muted" role="status">No encontramos productos ni categorías que coincidan.</p>}
+    {visibleCategories.map(({ category, items, visibleItems }) => {
+      const expanded = filtering || open.includes(category.id) || activeCategory === category.id
       return <section key={category.id} className="demo-category-editor">
-        <h3><button type="button" aria-expanded={expanded} aria-controls={'edit-' + category.id} onClick={() => {
+        <h3><button type="button" aria-expanded={expanded} aria-controls={'edit-' + category.id} disabled={filtering} onClick={() => {
           if (expanded && activeCategory === category.id) props.onEdit(props.editingId)
           setOpen(current => expanded ? current.filter(id => id !== category.id) : [...current, category.id])
         }}>
@@ -61,7 +72,7 @@ export function DraftCatalog(props: Props) {
         <div id={'edit-' + category.id} hidden={!expanded} className="demo-fields">
           <label>Nombre de la categoría<input value={category.name} maxLength={50} onChange={event => props.onRename(category.id, event.target.value)} /></label>
           {items.length === 0 && <p className="demo-muted">Todavía no hay productos en esta categoría. Agregá el primero.</p>}
-          {items.map(item => <div key={item.id} id={'edit-' + item.id} className="demo-product-editor">
+          {visibleItems.map(item => <div key={item.id} id={'edit-' + item.id} className="demo-product-editor">
             <button className="demo-product-row" type="button" aria-expanded={props.editingId === item.id} onClick={() => props.onEdit(item.id)}>
               <span>{item.name.trim() || 'Producto sin nombre'}</span><span>{item.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}</span>
             </button>
@@ -76,12 +87,17 @@ export function DraftCatalog(props: Props) {
               <label>Foto para la vista previa<select value={item.imageUrl ?? ''} onChange={event => props.onChangeProduct(item.id, { imageUrl: event.target.value || undefined, imagePresentation: 'cutout' })}>
                 <option value="">Sin foto</option>{props.samples.map(sample => <option key={sample.id} value={sample.imageUrl}>{sample.name}</option>)}
               </select></label>
-              <button type="button" className="demo-remove" onClick={() => props.onRemoveProduct(item.id)}>Quitar este producto</button>
+              <div className="demo-backup">
+                <button type="button" className="demo-action-secondary" disabled={props.products.length >= 200} onClick={() => {
+                  props.onDuplicate(item.id)
+                }}>Duplicar</button>
+                <button type="button" className="demo-remove" onClick={() => props.onRemoveProduct(item.id)}>Quitar este producto</button>
+              </div>
             </div>}
           </div>)}
           <button className="demo-action-secondary" type="button" disabled={props.products.length >= 200} onClick={() => props.onAddProduct(category.id)}>+ Agregar producto</button>
-          <button className="demo-remove" type="button" disabled={props.categories.length <= 1} onClick={() => askToRemove(category)}>Eliminar categoría</button>
-          {props.categories.length <= 1 && <small>La carta necesita al menos una categoría.</small>}
+          <div className="demo-category-danger"><button className="demo-remove" type="button" disabled={props.categories.length <= 1} onClick={() => askToRemove(category)}>Eliminar categoría</button>
+          {props.categories.length <= 1 && <small>La carta necesita al menos una categoría.</small>}</div>
         </div>
       </section>
     })}

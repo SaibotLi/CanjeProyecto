@@ -56,3 +56,5 @@
 }
 
 .admin-shell .admin-tabs a { white-space: normal; }
+
+.admin-shell .paid-menu-priority { border-color: var(--color-primary); }
