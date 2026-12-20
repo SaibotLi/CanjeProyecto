@@ -34,6 +34,22 @@ export function serializeMenuDraft(draft: MenuDraft): string {
   return JSON.stringify(draft)
 }
 
+export function menuDraftImportIssue(draft: MenuDraft): string | undefined {
+  if (draft.products.length === 0) return 'Agregá al menos un producto a tu carta.'
+  if (draft.categories.some(name => !name.trim() || Array.from(name.trim()).length > 80)) {
+    return 'Revisá que cada categoría tenga un nombre de hasta 80 caracteres.'
+  }
+  if (draft.products.some(product => !product.name.trim() || Array.from(product.name.trim()).length > 120)) {
+    return 'Revisá que cada producto tenga un nombre de hasta 120 caracteres.'
+  }
+  if (draft.products.some(product => Array.from(product.description).length > 180)) {
+    return 'Acortá las descripciones de los productos a 180 caracteres.'
+  }
+  if (new TextEncoder().encode(serializeMenuDraft(draft)).length > maxDraftBytes) {
+    return 'La copia supera los 100 KB. Acortá el contenido de tu carta e intentá de nuevo.'
+  }
+}
+
 export function shouldConfirmDraftReplacement(hasSavedDraft: boolean, initial: MenuDraft, current: MenuDraft, hasLogo: boolean): boolean {
   return hasSavedDraft || hasLogo || serializeMenuDraft(initial) !== serializeMenuDraft(current)
 }

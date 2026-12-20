@@ -277,3 +277,5 @@
   .demo-profile-pc .user-avatar { width: 2rem; height: 2rem; min-width: 2rem; }
   .demo-profile-pc > span:last-child { color: var(--color-primary); }
 }
+
+.business-demo .demo-action:disabled { opacity: .55; cursor: not-allowed; }

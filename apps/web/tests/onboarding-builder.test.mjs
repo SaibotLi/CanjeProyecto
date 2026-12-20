@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { CreateBusinessPage } from '../src/pages/CreateBusinessPage.tsx'
 import { removeDraftCategory } from '../src/features/onboarding/categoryRemoval.ts'
-import { parseMenuDraft, serializeMenuDraft, shouldConfirmDraftReplacement, saveMenuDraft } from '../src/features/onboarding/menuDraft.ts'
+import { menuDraftImportIssue, parseMenuDraft, serializeMenuDraft, shouldConfirmDraftReplacement, saveMenuDraft } from '../src/features/onboarding/menuDraft.ts'
 
 import { duplicateDraftProduct, filterDraftCatalog } from '../src/features/onboarding/catalogActions.ts'
 import { themeAccents, themePresets } from '../src/features/business/themeCatalog.ts'
@@ -134,4 +134,15 @@ test('older browser drafts drop the previous example identity and preserve the c
     if (storage) Object.defineProperty(globalThis, 'localStorage', storage)
     else delete globalThis.localStorage
   }
+})
+
+test('unfinished drafts stay readable and explain why they cannot be imported yet', () => {
+  const draft = { version: 1, name: 'Casa', tagline: '', theme: {}, categories: ['Comidas'], products: [] }
+  assert.deepEqual(parseMenuDraft(serializeMenuDraft(draft)), draft)
+  assert.match(menuDraftImportIssue(draft), /al menos un producto/)
+  draft.products.push({ name: 'Pizza', description: '', price: 0, featured: false, category: 1 })
+  assert.equal(menuDraftImportIssue(draft), undefined)
+  assert.match(menuDraftImportIssue({ ...draft, categories: [' '] }), /cada categoría/)
+  assert.match(menuDraftImportIssue({ ...draft, products: [{ ...draft.products[0], name: ' ' }] }), /cada producto/)
+  assert.match(menuDraftImportIssue({ ...draft, products: [{ ...draft.products[0], description: 'a'.repeat(181) }] }), /180 caracteres/)
 })

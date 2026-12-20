@@ -13,7 +13,7 @@ import type { MenuCategory, MenuItem } from '../features/menu/types'
 import { DraftCatalog } from '../features/onboarding/DraftCatalog'
 import { duplicateDraftProduct } from '../features/onboarding/catalogActions'
 import { removeDraftCategory } from '../features/onboarding/categoryRemoval'
-import { downloadMenuDraft, maxDraftBytes, parseMenuDraft, readMenuDraft, saveMenuDraft, shouldConfirmDraftReplacement, type MenuDraft } from '../features/onboarding/menuDraft'
+import { downloadMenuDraft, maxDraftBytes, menuDraftImportIssue, parseMenuDraft, readMenuDraft, saveMenuDraft, shouldConfirmDraftReplacement, type MenuDraft } from '../features/onboarding/menuDraft'
 import { marketing, money } from '../marketing/config'
 import '../features/business/business.css'
 import '../features/business/cardPalette.css'
@@ -141,6 +141,7 @@ export function CreateBusinessPage() {
     })),
   }), [name, tagline, theme, categories, products])
   const [initialDraft] = useState(draft)
+  const draftIssue = menuDraftImportIssue(draft)
   useEffect(() => {
     if (pendingImport && !importDialog.current?.open) importDialog.current?.showModal()
   }, [pendingImport])
@@ -322,7 +323,10 @@ export function CreateBusinessPage() {
             <li><strong>Publicá tu carta desde el panel.</strong> Cuando te avisemos que tu comercio está habilitado, entrá a Administrar Carta, elegí <strong>Usar esta carta</strong> y revisala antes de publicar.</li>
           </ol>
           <p className="demo-muted demo-activation-media">Podés cargar el logo y las fotos definitivas en el panel.</p>
-          <div className="demo-fields">
+          <form className="demo-fields" onSubmit={event => {
+            event.preventDefault()
+            if (name.trim() && !draftIssue) window.open(paymentUrl, '_blank', 'noopener,noreferrer')
+          }}>
             <label>Plan<select value={loyalty ? 'loyalty' : 'menu'} onChange={event => setLoyalty(event.target.value === 'loyalty')}>
               <option value="menu">Carta Digital</option><option value="loyalty">Carta + Fidelización</option>
             </select></label>
@@ -331,10 +335,12 @@ export function CreateBusinessPage() {
               <button type="button" className="demo-action-secondary" onClick={() => downloadMenuDraft(draft)}>Descargar una copia</button>
               <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
             </div>
-            <label>Correo de tu cuenta de Cards<input type="email" autoComplete="email" aria-describedby="demo-owner-help" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
+            <label>Correo de tu cuenta de Cards<input type="email" required maxLength={254} pattern=".+@.+[.].+" title="Ej. nombre@correo.com" autoComplete="email" aria-describedby="demo-owner-help" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
             <small id="demo-owner-help">Ingresá el correo que confirmaste al crear tu cuenta. <Link to="/register" target="_blank" rel="noopener noreferrer">Crear cuenta</Link></small>
-            <a className="demo-action" href={paymentUrl} target="_blank" rel="noopener noreferrer">Activar mi carta por WhatsApp</a>
-          </div>
+            {!name.trim() && <p className="demo-muted">Para activar, <button className="demo-resume-link" type="button" onClick={() => continueTo('Local')}>completá el nombre del comercio</button>.</p>}
+            {draftIssue && <p className="demo-muted">{draftIssue} <button className="demo-resume-link" type="button" onClick={() => continueTo('Carta')}>Volver a Carta</button></p>}
+            <button type="submit" className="demo-action" disabled={!name.trim() || !!draftIssue}>Activar mi carta por WhatsApp</button>
+          </form>
         </section>
       </div>
       <section className="demo-preview" aria-labelledby="demo-preview-title">
