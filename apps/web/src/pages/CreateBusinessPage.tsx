@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom'
 import { SiteHeaderFrame } from '../components/SiteHeader'
 import { customerMenuSections } from '../components/customerMenuSections'
 import { Icon } from '../components/Icon'
-import { BusinessBrandContent } from '../features/business/BusinessBrand'
 import { ProfileFrameCard } from '../features/achievements/ProfileFrameCard'
 import { AvatarImage } from '../features/auth/UserAvatar'
 import { cardPaletteStyle } from '../features/business/cardPalettes'
@@ -155,6 +154,11 @@ export function CreateBusinessPage() {
     if (editor.current) editor.current.scrollTop = 0
   }
 
+  function continueTo(next: EditorTab) {
+    selectTab(next)
+    tabsRef.current?.querySelector<HTMLButtonElement>('#demo-tab-' + next)?.focus()
+  }
+
   function togglePreview() {
     if (previewOnly) {
       setPreviewOnly(false)
@@ -248,10 +252,10 @@ export function CreateBusinessPage() {
         {!savedLocally && <p className="demo-notice demo-save-error" role="alert">No pudimos guardar los cambios en este navegador. Descargá una copia desde Activar para conservarlos.</p>}
         {banner && <aside className="demo-resume">
           <p>Retomamos tu borrador de «{saved?.name.trim() || 'Tu comercio'}»</p>
-          <div>
-            <button type="button" className="demo-action-secondary" onClick={() => { setBanner(false); tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus() }}>Seguir editando</button>
-            <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
-            <button type="button" className="demo-resume-reset" onClick={() => resetDialog.current?.showModal()}>Usar carta de ejemplo</button>
+          <button type="button" className="demo-action" onClick={() => { setBanner(false); tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus() }}>Seguir editando</button>
+          <div className="demo-resume-links">
+            <button type="button" className="demo-resume-link" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
+            <button type="button" className="demo-resume-link" onClick={() => resetDialog.current?.showModal()}>Usar carta de ejemplo</button>
           </div>
         </aside>}
         {notice && <p className="demo-notice" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
@@ -265,13 +269,13 @@ export function CreateBusinessPage() {
               event.preventDefault()
               selectTab(tabs[next])
               tabsRef.current?.querySelectorAll('button')[next]?.focus()
-            }}>{item}</button>)}
+            }}><span className="demo-step-number">{index + 1}.</span> {item}</button>)}
         </div>
         <section role="tabpanel" id="demo-panel-Local" aria-labelledby="demo-tab-Local" hidden={tab !== 'Local'} className="demo-panel-content">
           <h2>Tu local</h2>
           <div className="demo-fields">
-            <label>Nombre del comercio<input maxLength={80} placeholder="Escribí el nombre de tu comercio" value={name} onChange={event => setName(event.target.value)} /></label>
-            <label>Descripción breve<input maxLength={120} value={tagline} onChange={event => setTagline(event.target.value)} /></label>
+            <label>Nombre del comercio<input maxLength={80} placeholder="Ej. Lo de Pepe" value={name} onChange={event => setName(event.target.value)} /></label>
+            <label>Descripción breve<input maxLength={120} placeholder="Ej. Rotisería y comidas caseras" value={tagline} onChange={event => setTagline(event.target.value)} /></label>
             <label className="demo-upload">{logo ? 'Cambiar logo' : 'Elegir logo'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
               const file = event.currentTarget.files?.[0]
               event.currentTarget.value = ''
@@ -285,7 +289,7 @@ export function CreateBusinessPage() {
             }} /></label>
             {logoError && <p role="alert">{logoError}</p>}
             {logo && <div className="demo-file"><span>{logo.file.name}</span><button type="button" onClick={() => setLogo(undefined)}>Quitar logo</button></div>}
-            <button className="demo-action-secondary" type="button" onClick={() => selectTab('Carta')}>Editar categorías y productos</button>
+            <button className="demo-action demo-next" type="button" onClick={() => continueTo('Carta')}>Continuar a Carta →</button>
           </div>
         </section>
         <section role="tabpanel" id="demo-panel-Carta" aria-labelledby="demo-tab-Carta" hidden={tab !== 'Carta'}>
@@ -302,11 +306,13 @@ export function CreateBusinessPage() {
                 setProducts(result.products)
               }
             }} />
+          <div className="demo-step-actions"><button className="demo-action demo-next" type="button" onClick={() => continueTo('Estilo')}>Continuar a Estilo →</button></div>
         </section>
         <section role="tabpanel" id="demo-panel-Estilo" aria-labelledby="demo-tab-Estilo" hidden={tab !== 'Estilo'} className="demo-panel-content">
           <h2>Estilo</h2>
           <ThemeAppearanceEditor embedded businessId="demo" businessName={displayName} theme={theme} onChange={setTheme}
             currencyPerPoint={100} pointsEnabled={loyalty} />
+          <button className="demo-action demo-next demo-next-style" type="button" onClick={() => continueTo('Activar')}>Continuar a Activar →</button>
         </section>
         <section role="tabpanel" id="demo-panel-Activar" aria-labelledby="demo-tab-Activar" hidden={tab !== 'Activar'} className="demo-panel-content">
           <h2>Activá tu carta</h2>
@@ -345,12 +351,23 @@ export function CreateBusinessPage() {
             data-backdrop={theme.backdrop ?? 'solid'} style={cardPaletteStyle(theme.card_palette)}>
             <div className="demo-preview-scroll" ref={preview}>
               <SiteHeaderFrame
-                brand={<div className="brand-lockup"><BusinessBrandContent name={displayName} tagline={tagline.trim() || 'Carta digital'}
-                  mark={logo ? <img className="brand-logo" src={logo.url} alt="" width="44" height="44" />
-                    : <span className="brand-initial" aria-hidden="true">{Array.from(displayName)[0]}</span>} /></div>}
-                profile={<div className="header-profile-card"><ProfileFrameCard frame={null} compact
-                  avatar={<AvatarImage src={null} onError={() => {}} />}
-                  name="Invitado" title="Tocá acá para ingresar o crear cuenta" /></div>} />
+                brand={<div className="brand-lockup">
+                  {logo ? <img className="brand-logo" src={logo.url} alt="" width="44" height="44" />
+                    : <span className="brand-initial" aria-hidden="true">{Array.from(displayName)[0]}</span>}
+                  <span className="brand-copy">
+                    <strong title={displayName}>{displayName}</strong>
+                    <small className="demo-brand-phone">{tagline.trim() || 'Carta digital'}</small>
+                    <small className="demo-brand-pc">Carta digital</small>
+                  </span>
+                </div>}
+                profile={<>
+                  <div className="header-profile-card demo-profile-phone"><ProfileFrameCard frame={null} compact
+                    avatar={<AvatarImage src={null} onError={() => {}} />}
+                    name="Invitado" title="Tocá acá para ingresar o crear cuenta" /></div>
+                  <div className="demo-profile-pc"><AvatarImage src={null} onError={() => {}} />
+                    <strong>Invitado</strong><span aria-hidden="true">·</span><span>Ingresar</span>
+                  </div>
+                </>} />
               {loyalty && <DemoCustomerNav placement="top" />}
               <div className="demo-menu-content">
                 <nav className="demo-categories" aria-label="Categorías de la carta">
