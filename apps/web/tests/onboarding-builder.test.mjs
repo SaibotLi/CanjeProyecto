@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { CreateBusinessPage } from '../src/pages/CreateBusinessPage.tsx'
 import { removeDraftCategory } from '../src/features/onboarding/categoryRemoval.ts'
 import { parseMenuDraft, serializeMenuDraft, shouldConfirmDraftReplacement, saveMenuDraft } from '../src/features/onboarding/menuDraft.ts'
@@ -97,4 +97,19 @@ test('all twelve presets have Spanish labels and stable, distinct accent choices
   const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(CreateBusinessPage)))
   assert.equal((html.match(/class="theme-preset-swatch"/g) ?? []).length, 12)
   assert.doesNotMatch(html, />Botón<\/span>/)
+})
+
+test('only the loyalty preview shows customer navigation, with a dedicated footer outside the scroll area', () => {
+  const renderPlan = path => renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: [path] },
+    React.createElement(Routes, null, React.createElement(Route, {
+      path: '/onboarding/:plan?', element: React.createElement(CreateBusinessPage),
+    }))))
+  const menu = renderPlan('/onboarding')
+  assert.doesNotMatch(menu, /class="customer-nav demo-customer-nav/)
+  assert.match(menu, /Guardá una copia si vas a usar otro dispositivo/)
+  assert.match(menu, /Correo de tu cuenta de Cards/)
+  const loyalty = renderPlan('/onboarding/loyalty')
+  assert.match(loyalty, /demo-customer-nav-top/)
+  assert.match(loyalty, /<\/div><\/div><nav class="customer-nav demo-customer-nav demo-customer-nav-bottom"/)
+  assert.match(loyalty, />Ranking<\/span>/)
 })

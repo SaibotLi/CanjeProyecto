@@ -20,7 +20,7 @@ export function MenuItemCard({ item, currencyPerPoint, pointsEnabled = true, onE
       <div className="drink-title-row"><h3>{item.name}</h3>{!item.isAvailable && <span className="unavailable-label">AGOTADO</span>}</div>
       {item.description?.trim() && <p className="drink-description">{item.description}</p>}
       <div className="drink-details"><strong className="drink-price">{formatMenuPrice(item.price,currency)}</strong>{pointsEnabled && <span className="drink-points" aria-label={`${previewMenuPoints(item.price, currencyPerPoint)} puntos al confirmar el consumo`}><PointsBadge>+{previewMenuPoints(item.price, currencyPerPoint)} PTS</PointsBadge></span>}</div>
-      {onEditProduct && <button type="button" className="card-palette-edit demo-edit-product" onClick={onEditProduct} aria-label={'Editar ' + item.name}>Editar producto</button>}
+      {onEditProduct && <button type="button" className="card-palette-edit demo-edit-product" onClick={onEditProduct} aria-label={'Editar ' + item.name}>Editar</button>}
       {onEditPalette && <button type="button" className="card-palette-edit" onClick={onEditPalette}>Editar apariencia</button>}
     </div>
   </article>

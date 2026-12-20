@@ -66,6 +66,15 @@ function restoreProducts(draft: MenuDraft | null) {
   })) ?? sampleProducts
 }
 
+function DemoCustomerNav({ placement }: { placement: 'top' | 'bottom' }) {
+  return <nav className={`customer-nav demo-customer-nav demo-customer-nav-${placement}`} aria-label="Navegación de ejemplo">
+    {customerMenuSections.map(({ section, icon, label }) =>
+      <span key={section} className={section ? 'nav-item' : 'nav-item is-active'} aria-current={section ? undefined : 'page'}>
+        <Icon name={icon} /><span>{label}</span>
+      </span>)}
+  </nav>
+}
+
 export function CreateBusinessPage() {
   const { plan } = useParams()
   const [saved] = useState(readMenuDraft)
@@ -296,21 +305,22 @@ export function CreateBusinessPage() {
         <section role="tabpanel" id="demo-panel-Activar" aria-labelledby="demo-tab-Activar" hidden={tab !== 'Activar'} className="demo-panel-content">
           <h2>Activá tu carta</h2>
           <ol className="demo-activation-steps">
-            <li>Descargá una copia (.json) si vas a cambiar de dispositivo. El logo y las fotos definitivas se cargan después en el panel.</li>
-            <li>Escribinos por WhatsApp con el mismo correo que usaste o vas a usar para crear tu cuenta de Cards.</li>
-            <li>Cuando habilitemos tu comercio, entrá a <strong>Administrar Carta</strong> y tocá <strong>Usar esta carta</strong> antes de publicar.</li>
+            <li><strong>Guardá una copia si vas a usar otro dispositivo.</strong> En este navegador, tu borrador se guarda automáticamente.</li>
+            <li><strong>Pedí la activación por WhatsApp.</strong> Usá el correo de tu cuenta de Cards para que podamos darte acceso al comercio.</li>
+            <li><strong>Publicá tu carta desde el panel.</strong> Cuando te avisemos que tu comercio está habilitado, entrá a Administrar Carta, elegí <strong>Usar esta carta</strong> y revisala antes de publicar.</li>
           </ol>
+          <p className="demo-muted demo-activation-media">Podés cargar el logo y las fotos definitivas en el panel.</p>
           <div className="demo-fields">
             <label>Plan<select value={loyalty ? 'loyalty' : 'menu'} onChange={event => setLoyalty(event.target.value === 'loyalty')}>
               <option value="menu">Carta Digital</option><option value="loyalty">Carta + Fidelización</option>
             </select></label>
             <p><strong>ARS {monthlyPrice} por mes</strong></p>
-            <label>Correo del dueño<input type="email" aria-describedby="demo-owner-help" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
-            <small id="demo-owner-help">Usá una cuenta de Cards registrada con el correo confirmado. <Link to="/register" target="_blank" rel="noopener noreferrer">Crear cuenta</Link></small>
             <div className="demo-backup">
               <button type="button" className="demo-action-secondary" onClick={() => downloadMenuDraft(draft)}>Descargar una copia</button>
               <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
             </div>
+            <label>Correo de tu cuenta de Cards<input type="email" autoComplete="email" aria-describedby="demo-owner-help" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
+            <small id="demo-owner-help">Ingresá el correo que confirmaste al crear tu cuenta. <Link to="/register" target="_blank" rel="noopener noreferrer">Crear cuenta</Link></small>
             <a className="demo-action" href={paymentUrl} target="_blank" rel="noopener noreferrer">Activar mi carta por WhatsApp</a>
           </div>
         </section>
@@ -323,46 +333,43 @@ export function CreateBusinessPage() {
             <button type="button" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>PC</button>
           </div>
         </header>
-        <div className="demo-preview-scroll" ref={preview}>
+        <div className="demo-preview-stage">
           <div className="business-theme demo-menu" data-device={device} data-template={theme.template} data-accent={theme.accent}
             data-font={theme.font_preset} data-text-tone={theme.text_tone} data-radius={theme.radius ?? 'soft'}
             data-backdrop={theme.backdrop ?? 'solid'} style={cardPaletteStyle(theme.card_palette)}>
-            <SiteHeaderFrame
-              brand={<div className="brand-lockup"><BusinessBrandContent name={displayName} tagline={tagline.trim() || 'Carta digital'}
-                mark={logo ? <img className="brand-logo" src={logo.url} alt="" width="44" height="44" />
-                  : <span className="brand-initial" aria-hidden="true">{Array.from(displayName)[0]}</span>} /></div>}
-              profile={<div className="header-profile-card"><ProfileFrameCard frame={null} compact
-                avatar={<AvatarImage src={null} onError={() => {}} />}
-                name="Invitado" title="Tocá acá para ingresar o crear cuenta" /></div>} />
-            <nav className="customer-nav demo-customer-nav" aria-label="Navegación de ejemplo"
-              style={{ gridTemplateColumns: loyalty ? 'repeat(5, minmax(0, 1fr))' : '1fr' }}>
-              {customerMenuSections.slice(0, loyalty ? undefined : 1).map(({ section, icon, label }) =>
-                <span key={section} className={section ? 'nav-item' : 'nav-item is-active'} aria-current={section ? undefined : 'page'}>
-                  <Icon name={icon} /><span>{label}</span>
-                </span>)}
-            </nav>
-            <div className="demo-menu-content">
-            <nav className="demo-categories" aria-label="Categorías de la carta">
-              {categories.map(category => <a key={category.id} href={'#' + category.slug}
-                aria-current={activePreviewCategory === category.id ? 'location' : undefined} onClick={event => {
-                event.preventDefault()
-                setPreviewCategory(category.id)
-                const target = document.getElementById(category.slug)
-                const pane = preview.current
-                if (target && pane) pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12
-              }}>{category.name.trim() || 'Categoría sin nombre'}</a>)}
-            </nav>
-            {categories.map(category => {
-              const items = products.filter(product => product.categoryId === category.id)
-              return <section className="drink-section" key={category.id} id={category.slug} aria-labelledby={category.slug + '-title'}>
-                <div className="drink-section-heading"><h2 id={category.slug + '-title'}>{category.name.trim() || 'Categoría sin nombre'}</h2></div>
-                {items.length === 0 ? <p className="demo-empty-preview">Esta categoría vacía se oculta al publicar.</p> : <div className="drink-grid">
-                  {items.map(product => <MenuItemCard key={product.id} item={{ ...product, name: product.name.trim() || 'Tu producto' }}
-                    currencyPerPoint={100} pointsEnabled={loyalty} interactive hideEmptyMedia onEditProduct={() => openProduct(product.id)} />)}
-                </div>}
-              </section>
-            })}
+            <div className="demo-preview-scroll" ref={preview}>
+              <SiteHeaderFrame
+                brand={<div className="brand-lockup"><BusinessBrandContent name={displayName} tagline={tagline.trim() || 'Carta digital'}
+                  mark={logo ? <img className="brand-logo" src={logo.url} alt="" width="44" height="44" />
+                    : <span className="brand-initial" aria-hidden="true">{Array.from(displayName)[0]}</span>} /></div>}
+                profile={<div className="header-profile-card"><ProfileFrameCard frame={null} compact
+                  avatar={<AvatarImage src={null} onError={() => {}} />}
+                  name="Invitado" title="Tocá acá para ingresar o crear cuenta" /></div>} />
+              {loyalty && <DemoCustomerNav placement="top" />}
+              <div className="demo-menu-content">
+                <nav className="demo-categories" aria-label="Categorías de la carta">
+                  {categories.map(category => <a key={category.id} href={'#' + category.slug}
+                    aria-current={activePreviewCategory === category.id ? 'location' : undefined} onClick={event => {
+                    event.preventDefault()
+                    setPreviewCategory(category.id)
+                    const target = document.getElementById(category.slug)
+                    const pane = preview.current
+                    if (target && pane) pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12
+                  }}>{category.name.trim() || 'Categoría sin nombre'}</a>)}
+                </nav>
+                {categories.map(category => {
+                  const items = products.filter(product => product.categoryId === category.id)
+                  return <section className="drink-section" key={category.id} id={category.slug} aria-labelledby={category.slug + '-title'}>
+                    <div className="drink-section-heading"><h2 id={category.slug + '-title'}>{category.name.trim() || 'Categoría sin nombre'}</h2></div>
+                    {items.length === 0 ? <p className="demo-empty-preview">Esta categoría vacía se oculta al publicar.</p> : <div className="drink-grid">
+                      {items.map(product => <MenuItemCard key={product.id} item={{ ...product, name: product.name.trim() || 'Tu producto' }}
+                        currencyPerPoint={100} pointsEnabled={loyalty} interactive hideEmptyMedia onEditProduct={() => openProduct(product.id)} />)}
+                    </div>}
+                  </section>
+                })}
+              </div>
             </div>
+            {loyalty && <DemoCustomerNav placement="bottom" />}
           </div>
         </div>
       </section>
