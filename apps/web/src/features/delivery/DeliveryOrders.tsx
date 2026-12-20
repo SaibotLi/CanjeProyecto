@@ -1,3 +1,4 @@
+import {Icon, type IconName} from '../../components/Icon'
 import {useCallback, useEffect, useRef, useState, type FormEvent} from 'react'
 import {Link} from 'react-router-dom'
 import {authEntryPath} from '../auth/authNavigation'
@@ -154,6 +155,20 @@ function useDeliveryAction(order: DeliveryOrder, refresh: () => Promise<unknown>
   return {change, busy, message}
 }
 
+const deliveryStageIcons: Record<DeliveryOrder['status'], IconName> = {
+  awaiting_payment: 'history', pending: 'menu', preparing: 'sparkle', on_the_way: 'arrow',
+  delivered: 'award', declined: 'more', cancelled: 'more',
+}
+
+const deliveryStageCopy: Partial<Record<DeliveryOrder['status'], string>> = {
+  awaiting_payment: 'Informá el pago para que el comercio pueda revisar tu pedido.',
+  pending: 'El comercio está revisando tu pedido.',
+  preparing: 'Te avisamos acá cuando salga para tu dirección.',
+  on_the_way: 'Tené a mano el teléfono por si necesitan contactarte.',
+  delivered: '¡Que lo disfrutes!',
+  declined: 'El comercio no pudo tomar tu pedido.',
+}
+
 function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () => Promise<unknown>}) {
   const {change, busy, message} = useDeliveryAction(order, refresh)
   const [reference, setReference] = useState('')
@@ -162,14 +177,32 @@ function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () =
   const extraStatus: Partial<Record<DeliveryOrder['status'], string>> = {
     awaiting_payment: 'Esperando tu pago', declined: 'Pedido rechazado', cancelled: 'Pedido cancelado',
   }
-  const status = order.status === 'pending' && order.payment_method === 'prepaid'
+  const reviewingPayment = order.status === 'pending' && order.payment_method === 'prepaid'
+  const detail = reviewingPayment ? 'El comercio va a verificar el pago antes de preparar tu pedido.' : deliveryStageCopy[order.status]
+  const status = reviewingPayment
     ? 'Estamos revisando tu pago'
     : deliverySteps[step]?.[1] ?? extraStatus[order.status]
   return <div className="delivery-stack">
-    <div aria-live="polite"><p className="eyebrow">Tu pedido con envío</p><h2>{status}</h2></div>
-    {step >= 0 && <ol className="delivery-steps" aria-label="Seguimiento">{deliverySteps.map(([key, label], index) =>
-      <li key={key} data-reached={index <= step} aria-current={index === step ? 'step' : undefined}>{label}</li>)}</ol>}
-    {order.status === 'pending' && order.payment_method === 'on_delivery' && <p>El comercio tiene que aceptar el pedido antes de empezar a prepararlo.</p>}
+    <section className="delivery-quest" data-stage={order.status} aria-label="Tu pedido con envío">
+      <div className="delivery-quest-heading" aria-live="polite" aria-atomic="true">
+        <span className="delivery-quest-icon" key={order.status}><Icon name={deliveryStageIcons[order.status]}/></span>
+        <div className="delivery-quest-copy">
+          <p className="eyebrow">{step < 0 ? 'Tu pedido con envío' : `Tu pedido con envío · Paso ${step + 1} de ${deliverySteps.length}`}</p>
+          <h2>{order.status === 'on_the_way' ? 'Tu pedido ya salió' : status}</h2>
+          {detail && <p>{detail}</p>}
+        </div>
+      </div>
+      {step >= 0 && <ol className="delivery-steps" aria-label="Seguimiento del pedido">
+        {deliverySteps.map(([key, label], index) => (
+          <li key={key} data-completed={index < step} aria-current={index === step ? 'step' : undefined}>
+            <span className="delivery-step-marker" aria-hidden="true">
+              {index < step ? '✓' : <Icon name={deliveryStageIcons[key]}/>}
+            </span>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ol>}
+    </section>
     {order.status === 'declined' && order.payment_method === 'prepaid' && <p>Si ya pagaste, contactá al comercio para resolver la devolución.</p>}
     {order.status === 'awaiting_payment' && <form className="delivery-stack" onSubmit={event => {event.preventDefault(); void change('report_payment', reference)}}>
       <p>Pagá <strong>{deliveryMoney(order.total)}</strong> desde el enlace del comercio. Si ya pagaste, cargá el número de operación que aparece en Mercado Pago.</p>
@@ -203,6 +236,10 @@ function InboxOrder({order, refresh}: {order: DeliveryOrder; refresh: () => Prom
   const prepaid = order.payment_method === 'prepaid'
   return <article className="delivery-order delivery-stack">
     <div className="delivery-heading"><h3>{order.customer_name}</h3><strong>{deliveryMoney(order.total)}</strong></div>
+    <p className="delivery-staff-stage" data-stage={order.status}>
+      <Icon name={deliveryStageIcons[order.status]}/>
+      {deliverySteps.find(([stage]) => stage === order.status)?.[1]}
+    </p>
     <p>{order.address} · {order.phone}</p>
     <ul>{order.items.map(item => <li key={item.item_id}>{item.quantity} × {item.name}</li>)}</ul>
     <p>{prepaid ? 'Mercado Pago' : 'Pago al recibir'} · Envío {deliveryMoney(order.fee)}</p>
