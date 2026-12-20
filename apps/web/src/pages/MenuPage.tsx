@@ -19,7 +19,6 @@ import {canEditCardPalette} from '../features/business/cardPaletteData'
 import {isGoogleMapsUrl} from '../features/business/googleMapsUrl'
 
 const DeliveryCustomer = lazy(async () => ({default: (await import('../features/delivery/DeliveryOrders')).DeliveryCustomer}))
-const PurchaseBuilder = lazy(async()=>({default:(await import('../features/loyalty/PurchaseRequests')).PurchaseBuilder}))
 const StaffShortcut = lazy(async()=>({default:(await import('../features/loyalty/PurchaseRequests')).StaffShortcut}))
 const noCategories: MenuCategory[] = []
 const CardPaletteEditor = lazy(async () => ({default: (await import('../features/business/CardPaletteEditor')).CardPaletteEditor}))
@@ -44,8 +43,8 @@ export function MenuPage() {
     {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
-    {showDelivery&&business.isPublished&&business.isActive&&menu&&<Suspense fallback={null}><DeliveryCustomer key={`${business.id}:${auth.session?.user.id ?? 'guest'}`} items={menu.items}/></Suspense>}
-    {pointsEnabled&&menu&&<Suspense fallback={null}><StaffShortcut/><PurchaseBuilder key={business.id} items={menu.items} divisor={menu.previewCurrencyPerPoint}/></Suspense>}
+    {showDelivery&&business.isPublished&&business.isActive&&menu&&<Suspense fallback={null}><DeliveryCustomer pointsEnabled={pointsEnabled} divisor={menu.previewCurrencyPerPoint} key={`${business.id}:${auth.session?.user.id ?? 'guest'}`} items={menu.items}/></Suspense>}
+    {pointsEnabled&&menu&&<Suspense fallback={null}><StaffShortcut/></Suspense>}
     <MenuLoadState status={state.status} onRetry={retry} />
     {state.status === 'success' && <CategoryNavigation categories={categories} activeSlug={activeSlug} onSelect={selectCategory} navRef={navRef} />}
     {categories.map((category, index) => <Fragment key={category.id}>

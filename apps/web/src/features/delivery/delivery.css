@@ -11,29 +11,62 @@
 .delivery-product{display:grid;grid-template-columns:minmax(0,1fr) 44px 2ch 44px;align-items:center;gap:.4rem;padding:.5rem 0;border-bottom:1px solid var(--color-border)}
 .delivery-product small{display:block}
 .delivery-product button{padding:0;min-height:44px}
-:where(.delivery-quest,.delivery-staff-stage){--delivery-stage:#8bb4ee}
-:where(.delivery-quest,.delivery-staff-stage):is([data-stage=awaiting_payment],[data-stage=preparing]){--delivery-stage:#efbc63}
-:where(.delivery-quest,.delivery-staff-stage)[data-stage=on_the_way]{--delivery-stage:#bca6f4}
-:where(.delivery-quest,.delivery-staff-stage)[data-stage=delivered]{--delivery-stage:#81caa1}
-:where(.delivery-quest,.delivery-staff-stage):is([data-stage=declined],[data-stage=cancelled]){--delivery-stage:#efa09c}
+:where(.delivery-quest,.delivery-staff-stage){--delivery-accent:var(--color-primary);--delivery-on-accent:var(--color-on-primary)}
 .delivery-quest{border:1px solid var(--color-border);border-radius:1rem;overflow:hidden;container-type:inline-size}
-.delivery-quest-heading{display:flex;align-items:center;gap:clamp(.65rem,3cqi,1.2rem);padding:clamp(.8rem,4cqi,1.4rem);border-block-start:4px solid var(--delivery-stage);background:linear-gradient(120deg,color-mix(in srgb,var(--delivery-stage) 20%,var(--color-surface)),var(--color-surface));transition:border-color .24s ease}
+.delivery-quest-heading{position:relative;display:flex;align-items:center;gap:clamp(.65rem,3cqi,1.2rem);padding:clamp(.8rem,4cqi,1.4rem);border-block-start:3px solid var(--delivery-accent);border-block-end:1px solid var(--color-border);background:repeating-linear-gradient(0deg,transparent 0 5px,color-mix(in srgb,var(--delivery-accent) 5%,transparent) 5px 6px),linear-gradient(120deg,color-mix(in srgb,var(--delivery-accent) 15%,var(--color-surface)),var(--color-surface))}
 .delivery-quest-copy{display:grid;gap:.4rem;min-width:0}
-.delivery-quest-heading h2{font-size:clamp(1.2rem,5cqi,1.8rem);line-height:1.15}
+.delivery-quest-heading h2{font-size:clamp(1.15rem,5cqi,1.8rem);line-height:1.15}
 .delivery-quest-heading .eyebrow{color:var(--color-text);font-size:.69rem;letter-spacing:.07em}
-.delivery-quest-icon{display:grid;place-items:center;flex:none;width:clamp(2.5rem,12cqi,3.7rem);aspect-ratio:1;border-radius:28%;background:var(--delivery-stage);color:#152033;animation:delivery-stage-enter .36s ease-out both}
+.delivery-quest-icon{display:grid;place-items:center;flex:none;width:clamp(2.5rem,12cqi,3.7rem);aspect-ratio:1;border-radius:28%;background:var(--delivery-accent);color:var(--delivery-on-accent);--delivery-icon-accent:var(--delivery-on-accent)}
 .delivery-quest-icon svg{width:60%;height:60%}
-.delivery-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;list-style:none;padding:.75rem;margin:0}
-.delivery-steps li{display:flex;align-items:center;gap:.45rem;padding:.4rem;border:1px solid var(--color-border);border-radius:.6rem;font-size:.8rem}
-.delivery-step-marker{display:grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;font-weight:750}
+.delivery-steps{--delivery-node:clamp(1.75rem,10cqi,2.65rem);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:.95rem .45rem;margin:0}
+.delivery-steps li{position:relative;display:grid;justify-items:center;align-content:start;gap:.55rem;text-align:center;min-width:0;padding-inline:.12rem;font-size:clamp(.68rem,3.25cqi,.9rem);line-height:1.15}
+.delivery-steps li:not(:last-child)::before{content:"";position:absolute;inset-block-start:calc(var(--delivery-node) / 2 - 1px);inset-inline-start:50%;width:100%;height:2px;background:var(--color-border)}
+.delivery-steps li[data-completed=true]::before{background:var(--delivery-accent);box-shadow:0 0 6px color-mix(in srgb,var(--delivery-accent) 35%,transparent)}
+.delivery-step-marker{position:relative;z-index:1;display:grid;place-items:center;width:var(--delivery-node);aspect-ratio:1;border:1px solid var(--color-border);border-radius:50%;background:var(--color-surface)}
 .delivery-step-marker svg,.delivery-staff-stage svg{width:1rem;height:1rem}
-.delivery-steps li[data-completed=true] .delivery-step-marker{background:color-mix(in srgb,var(--delivery-stage) 22%,var(--color-surface))}
-.delivery-steps li[aria-current=step]{border-color:var(--delivery-stage);background:color-mix(in srgb,var(--delivery-stage) 15%,var(--color-surface));font-weight:750}
-.delivery-steps li[aria-current=step] .delivery-step-marker{background:var(--delivery-stage);color:#152033}
-.delivery-staff-stage{display:inline-flex;align-items:center;gap:.4rem;justify-self:start;padding:.35rem .7rem;border-radius:2rem;background:var(--delivery-stage);color:#152033;font-size:.84rem;font-weight:750}
-@container(min-width:540px){.delivery-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@keyframes delivery-stage-enter{from{opacity:.55;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.delivery-quest-icon{animation:none}.delivery-quest-heading{transition:none}}
+.delivery-steps li[data-completed=true] .delivery-step-marker{border-color:var(--delivery-accent);background:color-mix(in srgb,var(--delivery-accent) 14%,var(--color-surface))}
+.delivery-steps li[data-completed=true] .delivery-step-marker::after{content:"✓";position:absolute;inset-block-end:-.12rem;inset-inline-end:-.13rem;display:grid;place-items:center;width:.88rem;aspect-ratio:1;border-radius:50%;background:var(--delivery-accent);color:var(--delivery-on-accent);font-size:.59rem;font-weight:750}
+.delivery-steps li[aria-current=step]{font-weight:750;color:var(--delivery-accent)}
+.delivery-steps li[aria-current=step] .delivery-step-marker{background:var(--delivery-accent);border-color:var(--delivery-accent);color:var(--delivery-on-accent);--delivery-icon-accent:var(--delivery-on-accent);box-shadow:0 0 0 .16rem color-mix(in srgb,var(--delivery-accent) 22%,transparent)}
+.delivery-staff-stage{display:inline-flex;align-items:center;gap:.4rem;justify-self:start;padding:.35rem .7rem;border-radius:2rem;background:var(--delivery-accent);color:var(--delivery-on-accent);font-size:.84rem;font-weight:750}
+.delivery-checkout:not([hidden]){display:grid;gap:.65rem}
+.delivery-mode{display:flex;flex-wrap:wrap;gap:.5rem}
+.delivery-panel .delivery-mode label{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.35rem .75rem;border:1px solid var(--color-border);border-radius:.75rem;cursor:pointer}
+.delivery-mode label:has(input:checked){border-color:var(--delivery-accent,var(--color-primary));background:color-mix(in srgb,var(--color-primary) 12%,var(--color-surface))}
+.delivery-mode input{accent-color:var(--color-primary)}
+/* Only the current node animates. The duplicate icon in the heading stays still. */
+.delivery-step-marker .delivery-stage-glyph{width:clamp(20px,6.5cqi,24px);height:clamp(20px,6.5cqi,24px)}
+.delivery-stage-glyph .icon-sweep{stroke-dasharray:16}
+.delivery-stage-glyph .icon-check{stroke-dasharray:14}
+
+@media(prefers-reduced-motion:no-preference){
+  .delivery-steps [aria-current=step] [data-glyph=pending] .icon-ticket{animation:delivery-ticket-drop 480ms ease-out 1 both}
+  .delivery-steps [aria-current=step] [data-glyph=pending] .icon-sweep{animation:delivery-icon-sweep 390ms ease-out 1 90ms both}
+  .delivery-steps [aria-current=step] .icon-cloche{animation:delivery-cloche-bump 460ms ease-out 1 both}
+  .delivery-steps [aria-current=step] .icon-steam{animation:delivery-steam-rise 540ms ease-out 1 both}
+  .delivery-steps [aria-current=step] .icon-pulse{transform-origin:12px 12px;animation:delivery-pulse-ring 520ms ease-out 1 both}
+  .delivery-steps [aria-current=step] .icon-parcel{animation:delivery-parcel-go 500ms ease-out 1 both}
+  .delivery-steps [aria-current=step] .icon-trails{animation:delivery-parcel-go 420ms ease-out 1 both}
+  .delivery-steps [aria-current=step] [data-glyph=on_the_way] .icon-sweep{animation:delivery-icon-sweep 420ms ease-out 1 80ms both}
+  .delivery-steps [aria-current=step] .icon-box{transform-origin:12px 12px;animation:delivery-box-settle 380ms ease-out 1 both}
+  .delivery-steps [aria-current=step] .icon-check{animation:delivery-check-draw 420ms ease-out 1 60ms both}
+  .delivery-steps [aria-current=step] [data-glyph=delivered] .icon-sweep{animation:delivery-icon-sweep 380ms ease-out 1 60ms both}
+}
+
+@keyframes delivery-ticket-drop{
+  from{transform:translateY(-4.5px);opacity:0}
+  80%{transform:translateY(.7px);opacity:1}
+  to{transform:translateY(0);opacity:1}
+}
+@keyframes delivery-icon-sweep{from{stroke-dashoffset:16;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes delivery-cloche-bump{from,to{transform:translateY(0)}45%{transform:translateY(-1.2px)}}
+@keyframes delivery-steam-rise{from{transform:translateY(2.5px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes delivery-pulse-ring{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes delivery-parcel-go{from{transform:translateX(-3px);opacity:.35}to{transform:translateX(0);opacity:1}}
+@keyframes delivery-box-settle{from{transform:scale(.92);opacity:.65}to{transform:scale(1);opacity:1}}
+@keyframes delivery-check-draw{from{stroke-dashoffset:14;opacity:.2}to{stroke-dashoffset:0;opacity:1}}
+
 .delivery-order{margin:0}
 .delivery-settings-title,.delivery-settings-link,.delivery-cta{display:inline-flex;align-items:center;gap:.6rem}
 .delivery-settings-title h2{font-size:clamp(1.2rem,4vw,1.6rem)}

@@ -6,8 +6,11 @@ import {useAuth} from '../auth/authContext'
 import {useBusiness} from '../business/businessContext'
 import {businessPath} from '../business/businessRoutes'
 import {useLoyaltyRead} from '../loyalty/useLoyaltyRead'
+import {CustomerPurchaseBuilder, OwnOrders} from '../loyalty/PurchaseRequests'
+import {usePurchaseSettings} from '../loyalty/usePurchaseSettings'
 import type {MenuItem} from '../menu/types'
 import {deliveryError, deliveryMoney, deliverySteps, openDelivery, validPaymentLink, type DeliveryOptions, type DeliveryOrder} from './deliveryModel'
+import {DeliveryStageGlyph} from './DeliveryStageGlyph'
 import './delivery.css'
 
 function useDeliveryOptions(manage = false) {
@@ -44,36 +47,59 @@ function useDeliveryOrders(staff: boolean, enabled: boolean, watchNew = false) {
   return state
 }
 
-export function DeliveryCustomer({items}: {items: MenuItem[]}) {
+export function DeliveryCustomer({items, pointsEnabled = false, divisor = 100}: {
+  items: MenuItem[]; pointsEnabled?: boolean; divisor?: number
+}) {
   const auth = useAuth()
   const {business} = useBusiness()
   const options = useDeliveryOptions()
+  const purchase = usePurchaseSettings(pointsEnabled)
   const signedIn = !!auth.session && !auth.signingOut && !auth.logoutError
   const orders = useDeliveryOrders(false, signedIn)
   const [open, setOpen] = useState(false)
+  const [mode, setMode] = useState<'onsite' | 'delivery' | null>(null)
   const active = orders.data?.find(openDelivery)
   const last = active ?? orders.data?.[0]
+  const onsite = purchase.data?.enabled ? purchase.data : null
+  const delivery = options.data?.enabled && !active ? options.data : null
+  const currentMode = onsite && delivery ? mode : onsite ? 'onsite' : delivery ? 'delivery' : null
 
-  if (!options.data?.enabled && !last && !orders.error) return null
-  return <section className="delivery-panel" aria-label="Pedidos con envío">
+  if (!onsite && !delivery && !last && !orders.error) return null
+  return <section className="delivery-panel" aria-label="Pedidos">
     {last && <DeliveryProgress key={last.id} order={last} refresh={orders.refresh}/>}
     {orders.error && <p role="alert">No pudimos actualizar el seguimiento. <button type="button" className="button-secondary" onClick={() => void orders.refresh()}>Reintentar</button></p>}
-    {options.data?.enabled && !active && <div className="delivery-stack">
-      <div className="delivery-heading"><div><h2>Pedido con envío</h2><p>{options.data.area} · Envío {options.data.fee ? deliveryMoney(options.data.fee) : 'sin cargo'}</p></div>
-        <button type="button" className={open ? "button-secondary" : "delivery-cta"} aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? 'Cerrar' : <><Icon name="arrow"/> Pedir con envío</>}</button>
-      </div>
-      {open && (signedIn
-        ? <DeliveryForm items={items} options={options.data} onSent={() => {setOpen(false); void orders.refresh()}}/>
-        : <Link className="button-primary" to={authEntryPath('/login', businessPath(business.slug))}>Ingresá para hacer tu pedido</Link>)}
+    {(onsite || delivery) && <div className="delivery-stack">
+      <button type="button" className={open ? 'button-secondary' : 'delivery-cta'} aria-expanded={open} onClick={() => setOpen(value => !value)}>
+        {open ? 'Cerrar pedido' : <><Icon name="arrow"/> Armar mi pedido</>}
+      </button>
+      {open && onsite && delivery && <fieldset className="delivery-mode">
+        <legend>¿Cómo querés recibir tu pedido?</legend>
+        <label><input type="radio" name="order-mode" checked={mode === 'onsite'} onChange={() => setMode('onsite')}/> En el local</label>
+        <label><input type="radio" name="order-mode" checked={mode === 'delivery'} onChange={() => setMode('delivery')}/> Con envío</label>
+      </fieldset>}
+      {open && onsite && <div hidden={currentMode !== 'onsite'}>
+        <CustomerPurchaseBuilder items={items.filter(item => onsite.item_ids.includes(item.id))} divisor={divisor} requireTable={onsite.require_table}/>
+      </div>}
+      {open && delivery && <div className="delivery-checkout" hidden={currentMode !== 'delivery'}>
+        {delivery.area && <p>{delivery.area}</p>}
+        {signedIn
+          ? <DeliveryForm items={items} options={delivery} onSent={() => {setOpen(false); void orders.refresh()}}/>
+          : <Link className="button-primary" to={authEntryPath('/login', businessPath(business.slug))}>Ingresá con tu correo confirmado</Link>}
+      </div>}
     </div>}
+    {signedIn && onsite && <OwnOrders/>}
   </section>
 }
 
 function DeliveryForm({items, options, onSent}: {items: MenuItem[]; options: DeliveryOptions; onSent: () => void}) {
-  const {store} = useAuth()
+  const {store, session} = useAuth()
   const {business} = useBusiness()
+  const account = session?.user
+  const verifiedEmail = account?.email_confirmed_at ? account.email : undefined
   const [cart, setCart] = useState<Record<string, number>>({})
-  const [method, setMethod] = useState(options.pay_on_delivery ? 'on_delivery' : 'prepaid')
+  const [preferredMethod, setMethod] = useState(options.pay_on_delivery ? 'on_delivery' : 'prepaid')
+  const hasBoth = options.pay_on_delivery && options.prepaid
+  const method = hasBoth ? preferredMethod : options.prepaid ? 'prepaid' : 'on_delivery'
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const request = useRef<string | null>(null)
@@ -91,6 +117,15 @@ function DeliveryForm({items, options, onSent}: {items: MenuItem[]; options: Del
     event.preventDefault()
     if (inFlight.current || !selected.length) return
     const form = new FormData(event.currentTarget)
+    const name = String(form.get('name')).trim()
+    const address = String(form.get('address')).trim()
+    const phone = String(form.get('phone')).trim()
+    const digits = phone.replace(/[^0-9]/g, '')
+    if (!verifiedEmail || !form.has('confirmAddress') || name.length < 3 || address.length < 5 ||
+        !/^\+?[0-9 ()-]+$/.test(phone) || digits.length < 8 || digits.length > 15 || /^([0-9])\1+$/.test(digits)) {
+      setMessage('Revisá el nombre, la dirección y el teléfono antes de enviar.')
+      return
+    }
     inFlight.current = true
     setBusy(true)
     setMessage('')
@@ -98,8 +133,7 @@ function DeliveryForm({items, options, onSent}: {items: MenuItem[]; options: Del
     try {
       const {error} = await store.getClient().rpc('submit_delivery_order', {
         p_business: business.id, p_request: request.current,
-        p_name: String(form.get('name')).trim(), p_address: String(form.get('address')).trim(),
-        p_phone: String(form.get('phone')).trim(), p_method: method,
+        p_name: name, p_address: address, p_phone: phone, p_method: method,
         p_items: Object.fromEntries(selected.map(item => [item.id, cart[item.id]])), p_expected_total: total,
       })
       if (error) { setMessage(deliveryError(error.message)); return }
@@ -107,6 +141,8 @@ function DeliveryForm({items, options, onSent}: {items: MenuItem[]; options: Del
     } catch { setMessage('No pudimos confirmar el envío del pedido. Reintentá.') }
     finally { inFlight.current = false; setBusy(false) }
   }
+
+  if (!verifiedEmail) return <p role="status">Confirmá el correo de tu cuenta para pedir con envío. Si ya lo confirmaste, volvé a ingresar.</p>
 
   return <form onSubmit={submit} onChange={() => {request.current = null}}>
     <fieldset disabled={busy} className="delivery-stack">
@@ -119,12 +155,14 @@ function DeliveryForm({items, options, onSent}: {items: MenuItem[]; options: Del
       </div>)}</div>
       {!available.length && <p>El comercio todavía no tiene productos disponibles para envío.</p>}
       <label>Nombre y apellido<input name="name" autoComplete="name" required minLength={3} maxLength={100}/></label>
+      <label>Correo confirmado<input type="email" autoComplete="email" readOnly value={verifiedEmail}/></label>
       <label>Dirección de entrega<input name="address" autoComplete="street-address" required minLength={5} maxLength={240} placeholder="Calle, número y piso o departamento"/></label>
       <label>Teléfono<input type="tel" name="phone" autoComplete="tel" required minLength={7} maxLength={30}/></label>
-      <label>Cómo querés pagar<select value={method} onChange={event => setMethod(event.target.value)}>
+      {hasBoth ? <label>Cómo querés pagar<select value={method} onChange={event => setMethod(event.target.value)}>
         {options.pay_on_delivery && <option value="on_delivery">Al recibir</option>}
         {options.prepaid && <option value="prepaid">Mercado Pago por adelantado</option>}
-      </select></label>
+      </select></label> : <p><strong>{method === 'prepaid' ? 'Pago anticipado por Mercado Pago' : 'Pago al recibir'}</strong></p>}
+      <label className="delivery-check"><input type="checkbox" name="confirmAddress" required/> Confirmo que la dirección es correcta y pueden contactarme en este teléfono.</label>
       <p>Envío {deliveryMoney(options.fee)} · <strong>Total {deliveryMoney(total)}</strong></p>
       <button className="button-primary" disabled={!selected.length}>{busy ? 'Enviando…' : 'Enviar pedido'}</button>
     </fieldset>
@@ -174,6 +212,7 @@ function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () =
   const [reference, setReference] = useState('')
   const [confirmCancel, setConfirmCancel] = useState(false)
   const step = deliverySteps.findIndex(([status]) => status === order.status)
+  const currentStage = deliverySteps[step]?.[0]
   const extraStatus: Partial<Record<DeliveryOrder['status'], string>> = {
     awaiting_payment: 'Esperando tu pago', declined: 'Pedido rechazado', cancelled: 'Pedido cancelado',
   }
@@ -181,11 +220,11 @@ function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () =
   const detail = reviewingPayment ? 'El comercio va a verificar el pago antes de preparar tu pedido.' : deliveryStageCopy[order.status]
   const status = reviewingPayment
     ? 'Estamos revisando tu pago'
-    : deliverySteps[step]?.[1] ?? extraStatus[order.status]
+    : order.status === 'preparing' ? 'Estamos preparando tu pedido' : deliverySteps[step]?.[1] ?? extraStatus[order.status]
   return <div className="delivery-stack">
     <section className="delivery-quest" data-stage={order.status} aria-label="Tu pedido con envío">
       <div className="delivery-quest-heading" aria-live="polite" aria-atomic="true">
-        <span className="delivery-quest-icon" key={order.status}><Icon name={deliveryStageIcons[order.status]}/></span>
+        <span className="delivery-quest-icon">{currentStage ? <DeliveryStageGlyph stage={currentStage}/> : <Icon name={deliveryStageIcons[order.status]}/>}</span>
         <div className="delivery-quest-copy">
           <p className="eyebrow">{step < 0 ? 'Tu pedido con envío' : `Tu pedido con envío · Paso ${step + 1} de ${deliverySteps.length}`}</p>
           <h2>{order.status === 'on_the_way' ? 'Tu pedido ya salió' : status}</h2>
@@ -196,7 +235,7 @@ function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () =
         {deliverySteps.map(([key, label], index) => (
           <li key={key} data-completed={index < step} aria-current={index === step ? 'step' : undefined}>
             <span className="delivery-step-marker" aria-hidden="true">
-              {index < step ? '✓' : <Icon name={deliveryStageIcons[key]}/>}
+              <DeliveryStageGlyph stage={key}/>
             </span>
             <span>{label}</span>
           </li>
@@ -240,7 +279,7 @@ function InboxOrder({order, refresh}: {order: DeliveryOrder; refresh: () => Prom
       <Icon name={deliveryStageIcons[order.status]}/>
       {deliverySteps.find(([stage]) => stage === order.status)?.[1]}
     </p>
-    <p>{order.address} · {order.phone}</p>
+    <p>{order.address} · <a href={`tel:${order.phone.replace(/[^+0-9]/g, '')}`}>{order.phone}</a></p>
     <ul>{order.items.map(item => <li key={item.item_id}>{item.quantity} × {item.name}</li>)}</ul>
     <p>{prepaid ? 'Mercado Pago' : 'Pago al recibir'} · Envío {deliveryMoney(order.fee)}</p>
     {order.status === 'pending' && <form className="delivery-stack" onSubmit={event => {event.preventDefault(); void change('accept', reference)}}>
@@ -248,6 +287,7 @@ function InboxOrder({order, refresh}: {order: DeliveryOrder; refresh: () => Prom
         <p>El cliente informó la operación <strong>{order.payment_reference}</strong>. En Actividad de Mercado Pago, buscá el pago acreditado y comprobá que coincidan el importe, la operación y los datos del pagador.</p>
         <label>Número de operación verificado<input value={reference} onChange={event => setReference(event.target.value)} required pattern="[0-9]{6,30}" inputMode="numeric" maxLength={30}/></label>
       </>}
+      <label className="delivery-check"><input type="checkbox" name="addressChecked" required/> Confirmé la dirección y los datos de entrega con el cliente.</label>
       <div className="delivery-actions"><button className="button-primary" disabled={busy}>{prepaid ? 'Confirmar pago y aceptar' : 'Aceptar pedido'}</button>
         <button type="button" className="button-secondary" disabled={busy} onClick={() => setDecline(value => !value)}>{decline ? 'Volver' : 'Rechazar'}</button></div>
       {decline && <p>{prepaid ? 'Si el pago se acreditó, coordiná la devolución desde Mercado Pago.' : 'El cliente verá el pedido como rechazado.'}{' '}

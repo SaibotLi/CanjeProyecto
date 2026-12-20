@@ -38,6 +38,8 @@ export const deliveryMoney = new Intl.NumberFormat('es-AR', {style: 'currency', 
 
 export function deliveryError(message: string) {
   switch (message) {
+    case 'delivery_verified_email_required': return 'Confirmá el correo de tu cuenta antes de hacer un pedido con envío.'
+    case 'delivery_invalid_phone': return 'Ingresá un teléfono de contacto válido, con código de área.'
     case 'delivery_catalog_changed': return 'Cambió el precio o la disponibilidad. Actualizá la carta y revisá el total.'
     case 'delivery_already_open': return 'Ya tenés un pedido en curso. Actualizá el seguimiento.'
     case 'delivery_payment_reused': return 'Ese pago ya se verificó en otro pedido de este comercio.'
