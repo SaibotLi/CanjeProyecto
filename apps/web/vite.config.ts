@@ -62,6 +62,7 @@ export default defineConfig({
           /^\/$/,
           /^\/planes(?:\/|$)/,
           /^\/(?:contacto|privacidad)\/?$/,
+          /^\/(?:sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml)$/,
         ],
         runtimeCaching: [],
         cleanupOutdatedCaches: true,

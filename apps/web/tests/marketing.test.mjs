@@ -228,3 +228,16 @@ test('English commercial pages translate headings, prices and the contact messag
   assert.match(contact.searchParams.get('text'), /interested in Menu \+ Loyalty/)
   assert.match(pageMetadata('/', 'en').title, /Digital QR menus/)
 })
+
+test('English commercial links keep direct routes to onboarding and live menus', () => {
+  const home = renderToStaticMarkup(React.createElement(MarketingPage, { language: 'en' }))
+  assert.match(home, /href="\/onboarding">Try a menu/)
+  assert.match(home, /href="\/onboarding\/menu">Try Digital Menu/)
+  assert.match(home, /href="\/onboarding\/loyalty">Try Menu \+ Loyalty/)
+  assert.match(home, /href="\/valhalla-space">See a live menu/)
+  assert.match(home, /href="\/valhalla-space">View live menu/)
+  assert.match(home, /href="\/valhalla-space">Open the live menu/)
+  assert.match(home, /href="\/valhalla-space"[\s\S]*?See the live menu/)
+  const sw = read('../dist/sw.js')
+  assert.match(sw, /sw\\\.js/)
+})

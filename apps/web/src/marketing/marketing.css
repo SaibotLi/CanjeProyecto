@@ -1198,6 +1198,7 @@ body:has(#root > .marketing) {
 }
 
 .m-hero-benefit { display: block; color: var(--ink); font-weight: 550; }
+.marketing[lang="en"].marketing-home .m-hero h1 { max-width: 16ch; }
 @media (max-width: 860px) {
   .m-header { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .5rem; padding-block: .7rem .4rem; }
   .m-header > .m-brand { grid-column: 1; grid-row: 1; align-self: center; }
