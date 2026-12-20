@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { menuLibrary } from '../menu-library/catalog'
 import { DraftPhotoPreview } from './DraftPhotoPreview'
-import { saveDraftPhoto } from './draftPhotos'
+import { draftPhotoThumbnail, saveDraftPhoto } from './draftPhotos'
 import { englishImageNames } from './englishImageNames'
+
+const pageSize = 12
 
 export function DraftPhotoPicker({ source, english, onChange }: {
   source?: string
@@ -11,14 +13,16 @@ export function DraftPhotoPicker({ source, english, onChange }: {
 }) {
   const [expanded, setExpanded] = useState(false)
   const [filter, setFilter] = useState('')
+  const [visibleLimit, setVisibleLimit] = useState(pageSize)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const groupName = (group: string) => english ? ({ Bebidas: 'Drinks', Comidas: 'Food', Postres: 'Desserts' }[group] ?? group) : group
   const imageName = (image: typeof menuLibrary[number]) => english ? englishImageNames[image.id] ?? image.label : image.label
   const query = filter.trim().toLocaleLowerCase()
+  const matches = expanded ? menuLibrary.filter(image =>
+    (imageName(image) + ' ' + groupName(image.group)).toLocaleLowerCase().includes(query)) : []
   const groups = new Map<string, (typeof menuLibrary[number])[]>()
-  for (const image of menuLibrary) {
-    if (!(imageName(image) + ' ' + groupName(image.group)).toLocaleLowerCase().includes(query)) continue
+  for (const image of matches.slice(0, visibleLimit)) {
     const images = groups.get(image.group) ?? []
     images.push(image)
     groups.set(image.group, images)
@@ -27,7 +31,7 @@ export function DraftPhotoPicker({ source, english, onChange }: {
   return <fieldset className="demo-photo-picker">
     <legend>{english ? 'Product photo' : 'Foto del producto'}</legend>
     {source && <DraftPhotoPreview source={source}>{url => url
-      ? <img className="demo-photo-selected" src={url} alt={english ? 'Selected product photo' : 'Foto elegida del producto'} />
+      ? <img className="demo-photo-selected" src={draftPhotoThumbnail(url) ?? url} alt={english ? 'Selected product photo' : 'Foto elegida del producto'} />
       : <p className="demo-muted">{english ? 'The photo is not available in this browser.' : 'La foto no está disponible en este navegador.'}</p>
     }</DraftPhotoPreview>}
     <div className="demo-photo-actions">
@@ -54,7 +58,7 @@ export function DraftPhotoPicker({ source, english, onChange }: {
       <summary>{english ? 'Choose from the illustration library' : 'Elegir de la biblioteca de ilustraciones'}</summary>
       {expanded && <>
         <label>{english ? 'Search illustrations' : 'Buscar ilustraciones'}
-          <input type="search" value={filter} onChange={event => setFilter(event.target.value)} />
+          <input type="search" value={filter} onChange={event => { setFilter(event.target.value); setVisibleLimit(pageSize) }} />
         </label>
         {!groups.size && <p role="status">{english ? 'No matching illustrations.' : 'No encontramos ilustraciones.'}</p>}
         <div className="demo-photo-library">
@@ -62,11 +66,15 @@ export function DraftPhotoPicker({ source, english, onChange }: {
             <h4>{groupName(group)}</h4>
             <div className="demo-photo-grid">{images.map(image => <button type="button" key={image.id}
               aria-pressed={source === image.url} disabled={uploading} onClick={() => onChange(image.url, 'cutout')}>
-              <img src={image.url} alt="" loading="lazy" width="64" height="64" />
+              <img src={draftPhotoThumbnail(image.url)} alt="" loading="lazy" decoding="async" width="64" height="64" />
               <span>{imageName(image)}</span>
             </button>)}</div>
           </section>)}
         </div>
+        {matches.length > visibleLimit && <button type="button" className="demo-action-secondary demo-photo-more"
+          onClick={() => setVisibleLimit(limit => limit + pageSize)}>
+          {english ? `Show more (${matches.length - visibleLimit})` : `Ver más (${matches.length - visibleLimit})`}
+        </button>}
       </>}
     </details>
     <small className="demo-muted">{english ? 'Uploaded photos stay in this browser. Add your final photos in the dashboard before publishing.' : 'Las fotos subidas quedan en este navegador. Cargá las fotos definitivas en el panel antes de publicar.'}</small>

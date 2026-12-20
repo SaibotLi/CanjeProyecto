@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { DraftPhotoPicker } from './DraftPhotoPicker'
 import { formatMenuPrice } from '../menu/presentation'
 import { filterDraftCatalog } from './catalogActions'
@@ -25,6 +25,9 @@ type Props = {
 
 export function DraftCatalog(props: Props) {
   const t = props.translate
+  const priceId = useId()
+  const maximumPrice = 99999999
+  const step = props.currency === 'USD' ? 0.5 : 100
   const english = props.language === 'en'
   const [open, setOpen] = useState<string[]>([props.categories[0]?.id])
   const [newName, setNewName] = useState('')
@@ -85,8 +88,21 @@ export function DraftCatalog(props: Props) {
             {props.editingId === item.id && <div className="demo-fields demo-product-fields">
               <label>{t("Nombre del producto")}<input value={item.name} maxLength={80} onChange={event => props.onChangeProduct(item.id, { name: event.target.value })} /></label>
               <label>{t("Descripción")}<textarea rows={2} value={item.description ?? ''} maxLength={180} onChange={event => props.onChangeProduct(item.id, { description: event.target.value })} /></label>
-              <label>{english ? `Price in ${props.currency}` : `Precio en ${props.currency}`}<input type="number" inputMode="decimal" min={0} max={99999999} step=".01" value={item.price}
-                onChange={event => props.onChangeProduct(item.id, { price: Math.max(0, Math.min(99999999, Number(event.target.value) || 0)) })} /></label>
+              <div className="demo-price">
+                <label htmlFor={priceId}>{english ? `Price in ${props.currency}` : `Precio en ${props.currency}`}</label>
+                <div className="demo-price-field">
+                  <input id={priceId} type="number" inputMode="decimal" min={0} max={maximumPrice} step=".01" value={item.price}
+                    onChange={event => props.onChangeProduct(item.id, { price: Math.max(0, Math.min(maximumPrice, Number(event.target.value) || 0)) })} />
+                  <div className="demo-price-adjust" role="group" aria-label={english ? 'Adjust price' : 'Ajustar precio'}>
+                    <button type="button" disabled={item.price <= 0}
+                      aria-label={english ? `Decrease price by ${step} ${props.currency}` : `Bajar precio en ${step} ${props.currency}`}
+                      onClick={() => props.onChangeProduct(item.id, { price: Math.max(0, Math.round((item.price - step) * 100) / 100) })}>−</button>
+                    <button type="button" disabled={item.price >= maximumPrice}
+                      aria-label={english ? `Increase price by ${step} ${props.currency}` : `Subir precio en ${step} ${props.currency}`}
+                      onClick={() => props.onChangeProduct(item.id, { price: Math.min(maximumPrice, Math.round((item.price + step) * 100) / 100) })}>+</button>
+                  </div>
+                </div>
+              </div>
               <label>{t("Categoría del producto")}<select value={item.categoryId} onChange={event => props.onChangeProduct(item.id, { categoryId: event.target.value })}>
                 {props.categories.map(option => <option key={option.id} value={option.id}>{label(option)}</option>)}
               </select></label>

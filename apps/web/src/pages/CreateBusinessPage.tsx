@@ -12,7 +12,7 @@ import { MenuItemCard } from '../features/menu/components/MenuItemCard'
 import type { MenuCategory, MenuItem } from '../features/menu/types'
 import { builderLanguage, builderText } from '../features/onboarding/builderLocale'
 import { DraftPhotoPreview } from '../features/onboarding/DraftPhotoPreview'
-import { draftPhotoReference, isLocalDraftPhoto } from '../features/onboarding/draftPhotos'
+import { draftPhotoReference, draftPhotoThumbnail, isLocalDraftPhoto } from '../features/onboarding/draftPhotos'
 import { DraftCatalog } from '../features/onboarding/DraftCatalog'
 import { duplicateDraftProduct } from '../features/onboarding/catalogActions'
 import { removeDraftCategory } from '../features/onboarding/categoryRemoval'
@@ -408,7 +408,7 @@ export function CreateBusinessPage() {
                     {items.length === 0 ? <p className="demo-empty-preview">{t("Esta categoría vacía se oculta al publicar.")}</p> : <div className="drink-grid">
                       {items.map(product => <DraftPhotoPreview key={product.id} source={product.imageUrl}>{url =>
                         <MenuItemCard item={{ ...product, imageUrl: url, name: product.name.trim() || t("Tu producto") }}
-                          currencyPerPoint={english ? 1 : 100} previewCurrency={currency} locale={locale} translate={t}
+                          currencyPerPoint={english ? 1 : 100} previewCurrency={currency} thumbnailUrl={product.isFeatured ? undefined : draftPhotoThumbnail(url)} locale={locale} translate={t}
                           pointsEnabled={loyalty} interactive hideEmptyMedia onEditProduct={() => openProduct(product.id)} />
                       }</DraftPhotoPreview>)}
                     </div>}

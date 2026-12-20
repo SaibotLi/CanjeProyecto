@@ -291,3 +291,25 @@
 .demo-photo-grid button { border: 1px solid var(--editor-border); border-radius: .45rem; min-width: 0; padding: .35rem; font-size: .75rem; overflow-wrap: anywhere; }
 .demo-photo-grid button[aria-pressed=true] { border-color: var(--editor-primary); color: var(--editor-primary); }
 .demo-photo-grid img { display: block; margin: auto; object-fit: contain; }
+
+.demo-price { display: grid; gap: .45rem; }
+.demo-price-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+.demo-price-field input[type=number] { appearance: textfield; }
+.demo-price-field input::-webkit-inner-spin-button,
+.demo-price-field input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.demo-price-adjust { display: inline-flex; gap: .25rem; }
+.demo-price-adjust button {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid var(--editor-border);
+  border-radius: .55rem;
+  background: var(--editor-raised);
+  color: var(--editor-primary);
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1;
+}
+.demo-price-adjust button:hover:not(:disabled) { background: var(--editor-accent-wash); border-color: var(--editor-primary); }
+.demo-photo-more { margin-top: .65rem; width: 100%; }

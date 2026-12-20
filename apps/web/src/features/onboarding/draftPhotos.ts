@@ -8,6 +8,10 @@ export function draftPhotoReference(value?: string) {
   return value && (galleryPaths.has(value) || localPhoto.test(value)) ? value : undefined
 }
 
+export function draftPhotoThumbnail(source?: string) {
+  return source && galleryPaths.has(source) ? source.replace('/menu-library/', '/menu-library/thumbs/') : undefined
+}
+
 function openPhotos(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('cards-menu-draft-photos', 1)

@@ -191,3 +191,19 @@ test('all approved illustrations are restorable and have English labels', async 
   assert.equal(draftPhotoReference('https://example.com/image.png'), undefined)
   assert.equal(draftPhotoReference('blob:obsolete'), undefined)
 })
+
+test('draft thumbnails cover the illustration library while keeping the original available', async () => {
+  const { menuLibrary } = await import('../src/features/menu-library/catalog.ts')
+  const { draftPhotoThumbnail } = await import('../src/features/onboarding/draftPhotos.ts')
+  let originalBytes = 0
+  let thumbnailBytes = 0
+  for (const image of menuLibrary) {
+    const original = readFileSync(new URL('../public' + image.url, import.meta.url))
+    const thumbnail = readFileSync(new URL('../public' + draftPhotoThumbnail(image.url), import.meta.url))
+    assert.equal(thumbnail.toString('ascii', 8, 12), 'WEBP')
+    originalBytes += original.length
+    thumbnailBytes += thumbnail.length
+  }
+  assert.ok(thumbnailBytes < originalBytes * 0.15)
+  assert.equal(draftPhotoThumbnail('blob:local-upload'), undefined)
+})
