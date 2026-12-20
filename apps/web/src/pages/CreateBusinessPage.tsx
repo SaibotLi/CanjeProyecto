@@ -79,6 +79,7 @@ export function CreateBusinessPage() {
   const [device, setDevice] = useState<'phone' | 'desktop'>('desktop')
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
   const [focusProduct, setFocusProduct] = useState('')
+  const [previewCategory, setPreviewCategory] = useState('')
   const editor = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
   const preview = useRef<HTMLDivElement>(null)
@@ -87,6 +88,7 @@ export function CreateBusinessPage() {
   const previewToggle = useRef<HTMLButtonElement>(null)
   const editorScroll = useRef(0)
   const displayName = name.trim() || 'Tu comercio'
+  const activePreviewCategory = categories.some(category => category.id === previewCategory) ? previewCategory : categories[0]?.id
   const editing = products.find(product => product.id === editingId)
   const backTarget = tab === 'Carta' && editing ? editing.name.trim() || 'Producto' : tab
   const planName = loyalty ? 'Carta + Fidelización' : 'Carta Digital'
@@ -165,6 +167,7 @@ export function CreateBusinessPage() {
     setCategories(restoreCategories(next))
     setProducts(restoreProducts(next))
     setEditingId('')
+    setPreviewCategory('')
     setLogo(undefined)
     setLogoError('')
     setBanner(false)
@@ -293,8 +296,10 @@ export function CreateBusinessPage() {
               <div><h2>{displayName}</h2>{tagline.trim() && <p>{tagline.trim()}</p>}</div>
             </header>
             <nav className="demo-categories" aria-label="Categorías de la carta">
-              {categories.map(category => <a key={category.id} href={'#' + category.slug} onClick={event => {
+              {categories.map(category => <a key={category.id} href={'#' + category.slug}
+                aria-current={activePreviewCategory === category.id ? 'location' : undefined} onClick={event => {
                 event.preventDefault()
+                setPreviewCategory(category.id)
                 const target = document.getElementById(category.slug)
                 const pane = preview.current
                 if (target && pane) pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12
@@ -329,3 +334,4 @@ export function CreateBusinessPage() {
     </dialog>
   </section>
 }
+
