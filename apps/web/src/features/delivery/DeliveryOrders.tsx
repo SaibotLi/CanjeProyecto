@@ -60,7 +60,7 @@ export function DeliveryCustomer({items}: {items: MenuItem[]}) {
     {orders.error && <p role="alert">No pudimos actualizar el seguimiento. <button type="button" className="button-secondary" onClick={() => void orders.refresh()}>Reintentar</button></p>}
     {options.data?.enabled && !active && <div className="delivery-stack">
       <div className="delivery-heading"><div><h2>Pedido con envío</h2><p>{options.data.area} · Envío {options.data.fee ? deliveryMoney(options.data.fee) : 'sin cargo'}</p></div>
-        <button type="button" className="button-secondary" aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? 'Cerrar' : 'Pedir con envío'}</button>
+        <button type="button" className={open ? "button-secondary" : "delivery-cta"} aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? 'Cerrar' : <><Icon name="arrow"/> Pedir con envío</>}</button>
       </div>
       {open && (signedIn
         ? <DeliveryForm items={items} options={options.data} onSent={() => {setOpen(false); void orders.refresh()}}/>
@@ -261,9 +261,12 @@ function InboxOrder({order, refresh}: {order: DeliveryOrder; refresh: () => Prom
 
 export function DeliverySettings({disabled}: {disabled: boolean}) {
   const options = useDeliveryOptions(true)
-  return <section className="delivery-panel">
-    <h2>Pedidos con envío</h2>
-    <p>Elegí dónde hacés envíos y cómo pueden pagar tus clientes.</p>
+  const {business} = useBusiness()
+  return <section className="delivery-panel delivery-settings">
+    <div className="delivery-heading">
+      <div className="delivery-settings-title"><span className="delivery-settings-icon"><Icon name="arrow"/></span><h2>Pedidos con envío</h2></div>
+      <Link className="delivery-settings-link" to={businessPath(business.slug, 'operar') + '#delivery-inbox'}>Ver pedidos <Icon name="arrow"/></Link>
+    </div>
     {options.error ? <p role="alert">No pudimos cargar la configuración. <button className="button-secondary" onClick={() => void options.refresh()}>Reintentar</button></p>
       : !options.busy && <DeliverySettingsForm options={options.data} disabled={disabled}/>}
   </section>
@@ -289,22 +292,27 @@ function DeliverySettingsForm({options, disabled}: {options: DeliveryOptions | n
     try {
       const {error} = await store.getClient().rpc('save_delivery_options', {
         p_business: business.id, p_enabled: enabled, p_pay_on_delivery: payOnDelivery,
-        p_link: link, p_area: String(form.get('area')).trim(), p_fee: Number(form.get('fee')),
+        p_link: link, p_area: options?.area?.trim() || 'Consultá la cobertura con el comercio', p_fee: Number(form.get('fee')),
       })
       setMessage(error ? deliveryError(error.message) : 'Configuración guardada.')
     } catch { setMessage('No pudimos guardar la configuración. Reintentá.') }
     finally { setBusy(false) }
   }
-  return <form onSubmit={submit}>
-    <fieldset className="delivery-stack" disabled={disabled || busy}>
-      <legend>Disponibilidad y pago</legend>
-      <label className="delivery-check"><input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)}/> Aceptar pedidos con envío</label>
-      <label>Zona de entrega<input name="area" placeholder="Ej. Villaguay, hasta 3 km del local" required={enabled} maxLength={240} defaultValue={options?.area}/></label>
-      <label>Costo del envío en pesos<input name="fee" type="number" min="0" max="1000000" step="0.01" required defaultValue={options?.fee ?? 0}/></label>
-      <label className="delivery-check"><input type="checkbox" name="onDelivery" defaultChecked={options?.pay_on_delivery ?? true}/> Permitir pago al recibir</label>
-      <label>Link de Mercado Pago (opcional)<input name="link" type="url" defaultValue={options?.payment_link} placeholder="https://link.mercadopago.com.ar/…"/></label>
-      <p>Usá un link con monto abierto. El cliente carga el total de su pedido y el staff verifica el pago desde Actividad.</p>
-      <button className="button-primary">{busy ? 'Guardando…' : 'Guardar opciones de envío'}</button>
+  return <form className="delivery-settings-form" onSubmit={submit}>
+    <fieldset className="delivery-stack" disabled={disabled || busy} aria-label="Configuración de envíos">
+      <label className="delivery-toggle">
+        <span><strong>Aceptar pedidos con envío</strong><small>Mostrá la opción de envío en tu carta.</small></span>
+        <input type="checkbox" role="switch" checked={enabled} onChange={event => setEnabled(event.target.checked)}/>
+      </label>
+      <div className="delivery-settings-fields">
+        <label>Costo del envío en pesos<input name="fee" type="number" min="0" max="1000000" step="0.01" required defaultValue={options?.fee ?? 0}/></label>
+        <label className="delivery-toggle">
+          <span><strong>Pago al recibir</strong><small>Cobrá cuando entregues el pedido.</small></span>
+          <input type="checkbox" role="switch" name="onDelivery" defaultChecked={options?.pay_on_delivery ?? true}/>
+        </label>
+        <label>Link de Mercado Pago (opcional)<input name="link" type="url" defaultValue={options?.payment_link} placeholder="https://link.mercadopago.com.ar/…"/><small>Usá un link con monto abierto. El staff verifica el pago antes de aceptar.</small></label>
+      </div>
+      <button className="delivery-cta" type="submit">{busy ? 'Guardando…' : 'Guardar opciones de envío'} <Icon name="arrow"/></button>
     </fieldset>
     {message && <p role="status">{message}</p>}
   </form>

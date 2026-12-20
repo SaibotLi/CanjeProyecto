@@ -27,6 +27,7 @@ const CardPaletteEditor = lazy(async () => ({default: (await import('../features
 export function MenuPage() {
   const {business,confirmCardPalette,confirmTheme}=useBusiness()
   const auth=useAuth(),authority=useAuthority()
+  const showDelivery = !auth.initializing && (!auth.session || (authority.status === 'ready' && !authority.checking && authority.data?.operatorTenant?.id !== business.id))
   const [editorOwner,setEditorOwner]=useState<string|null>(null)
   const [paletteSaved,setPaletteSaved]=useState(false)
   const canEdit=!auth.signingOut&&!auth.logoutError&&business.isActive&&canEditCardPalette(authority,business.id,auth.session?.user.id)
@@ -43,7 +44,7 @@ export function MenuPage() {
     {paletteSaved&&<p role="status">Apariencia guardada en tu carta.</p>}
     <h1 className="menu-accessible-title">Carta de {business.name}</h1>
     {business.presentation.description&&<p className="business-description">{business.presentation.description}</p>}
-    {business.isPublished&&business.isActive&&menu&&<Suspense fallback={null}><DeliveryCustomer key={`${business.id}:${auth.session?.user.id ?? 'guest'}`} items={menu.items}/></Suspense>}
+    {showDelivery&&business.isPublished&&business.isActive&&menu&&<Suspense fallback={null}><DeliveryCustomer key={`${business.id}:${auth.session?.user.id ?? 'guest'}`} items={menu.items}/></Suspense>}
     {pointsEnabled&&menu&&<Suspense fallback={null}><StaffShortcut/><PurchaseBuilder key={business.id} items={menu.items} divisor={menu.previewCurrencyPerPoint}/></Suspense>}
     <MenuLoadState status={state.status} onRetry={retry} />
     {state.status === 'success' && <CategoryNavigation categories={categories} activeSlug={activeSlug} onSelect={selectCategory} navRef={navRef} />}

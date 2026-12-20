@@ -35,3 +35,21 @@
 @keyframes delivery-stage-enter{from{opacity:.55;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.delivery-quest-icon{animation:none}.delivery-quest-heading{transition:none}}
 .delivery-order{margin:0}
+.delivery-settings-title,.delivery-settings-link,.delivery-cta{display:inline-flex;align-items:center;gap:.6rem}
+.delivery-settings-title h2{font-size:clamp(1.2rem,4vw,1.6rem)}
+.delivery-settings-icon{display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;border-radius:.8rem;background:color-mix(in srgb,var(--color-primary) 15%,var(--color-surface));color:var(--color-text)}
+.delivery-settings-link{font-size:.9rem;font-weight:700;text-underline-offset:.25em}
+.delivery-settings-link svg,.delivery-cta svg{width:1.15rem;height:1.15rem}
+.delivery-cta{width:fit-content;max-width:100%;min-height:44px;justify-content:center;border:1px solid var(--color-primary);border-radius:.75rem;background:var(--color-primary);color:var(--color-on-primary,var(--color-bg));padding:.65rem .95rem;font:inherit;font-weight:750;cursor:pointer}
+.delivery-cta:hover:not(:disabled){filter:brightness(.93)}
+.delivery-cta:disabled{opacity:.65;cursor:default}
+.delivery-settings-form{display:grid;gap:.75rem}
+.delivery-settings-fields{display:grid;gap:.8rem;padding:1rem;border:1px solid var(--color-border);border-radius:.8rem}
+.delivery-settings-form small{display:block;font-weight:400;line-height:1.4}
+.delivery-settings-form label.delivery-toggle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.75rem;border:1px solid var(--color-border);border-radius:.75rem;cursor:pointer}
+.delivery-toggle input{appearance:none;position:relative;width:3rem;height:1.65rem;margin:0;border:1px solid var(--color-border);border-radius:2rem;background:var(--color-bg);cursor:inherit}
+.delivery-toggle input::after{content:"";position:absolute;inset-block-start:.17rem;inset-inline-start:.18rem;width:1.18rem;height:1.18rem;border-radius:50%;background:var(--color-text);transition:transform .18s ease}
+.delivery-toggle input:checked{background:var(--color-primary);border-color:var(--color-primary)}
+.delivery-toggle input:checked::after{transform:translateX(1.34rem);background:var(--color-on-primary,var(--color-bg))}
+.delivery-toggle input:focus-visible,.delivery-cta:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.delivery-toggle input::after{transition:none}}
