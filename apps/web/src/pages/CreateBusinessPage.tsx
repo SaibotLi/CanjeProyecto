@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { SiteHeaderFrame } from '../components/SiteHeader'
+import { customerMenuSections } from '../components/customerMenuSections'
+import { Icon } from '../components/Icon'
+import { BusinessBrandContent } from '../features/business/BusinessBrand'
+import { ProfileFrameCard } from '../features/achievements/ProfileFrameCard'
+import { AvatarImage } from '../features/auth/UserAvatar'
 import { cardPaletteStyle } from '../features/business/cardPalettes'
 import { ThemeAppearanceEditor } from '../features/business/CardPaletteEditor'
 import { normalizeBusinessTheme, type BusinessThemeValues } from '../features/business/themeCatalog'
@@ -291,10 +297,21 @@ export function CreateBusinessPage() {
           <div className="business-theme demo-menu" data-device={device} data-template={theme.template} data-accent={theme.accent}
             data-font={theme.font_preset} data-text-tone={theme.text_tone} data-radius={theme.radius ?? 'soft'}
             data-backdrop={theme.backdrop ?? 'solid'} style={cardPaletteStyle(theme.card_palette)}>
-            <header className="demo-brand">
-              {logo ? <img src={logo.url} alt="" /> : <span aria-hidden="true">{Array.from(displayName)[0]?.toUpperCase()}</span>}
-              <div><h2>{displayName}</h2>{tagline.trim() && <p>{tagline.trim()}</p>}</div>
-            </header>
+            <SiteHeaderFrame
+              brand={<div className="brand-lockup"><BusinessBrandContent name={displayName} tagline={tagline.trim() || 'Carta digital'}
+                mark={logo ? <img className="brand-logo" src={logo.url} alt="" width="44" height="44" />
+                  : <span className="brand-initial" aria-hidden="true">{Array.from(displayName)[0]}</span>} /></div>}
+              profile={<div className="header-profile-card"><ProfileFrameCard frame={null} compact
+                avatar={<AvatarImage src={null} onError={() => {}} />}
+                name="Cliente" title="Socio" balance={loyalty ? '0' : undefined} /></div>} />
+            <nav className="customer-nav demo-customer-nav" aria-label="Navegación de ejemplo"
+              style={{ gridTemplateColumns: loyalty ? 'repeat(5, minmax(0, 1fr))' : '1fr' }}>
+              {customerMenuSections.slice(0, loyalty ? undefined : 1).map(({ section, icon, label }) =>
+                <span key={section} className={section ? 'nav-item' : 'nav-item is-active'} aria-current={section ? undefined : 'page'}>
+                  <Icon name={icon} /><span>{label}</span>
+                </span>)}
+            </nav>
+            <div className="demo-menu-content">
             <nav className="demo-categories" aria-label="Categorías de la carta">
               {categories.map(category => <a key={category.id} href={'#' + category.slug}
                 aria-current={activePreviewCategory === category.id ? 'location' : undefined} onClick={event => {
@@ -319,6 +336,7 @@ export function CreateBusinessPage() {
                 </div>}
               </section>
             })}
+            </div>
           </div>
         </div>
       </section>
