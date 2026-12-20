@@ -10,6 +10,9 @@ import { ThemeAppearanceEditor } from '../features/business/CardPaletteEditor'
 import { normalizeBusinessTheme, type BusinessThemeValues } from '../features/business/themeCatalog'
 import { MenuItemCard } from '../features/menu/components/MenuItemCard'
 import type { MenuCategory, MenuItem } from '../features/menu/types'
+import { builderLanguage, builderText } from '../features/onboarding/builderLocale'
+import { DraftPhotoPreview } from '../features/onboarding/DraftPhotoPreview'
+import { draftPhotoReference, isLocalDraftPhoto } from '../features/onboarding/draftPhotos'
 import { DraftCatalog } from '../features/onboarding/DraftCatalog'
 import { duplicateDraftProduct } from '../features/onboarding/catalogActions'
 import { removeDraftCategory } from '../features/onboarding/categoryRemoval'
@@ -20,10 +23,11 @@ import '../features/business/cardPalette.css'
 import '../features/menu/menu.css'
 import './business-demo.css'
 
-const sampleCategories = ['Comidas', 'Bebidas', 'Postres'].map((name, displayOrder): MenuCategory => ({
-  id: String(displayOrder), slug: 'demo-categoria-' + displayOrder, name, displayOrder,
+const sampleCategories = (t: (text: string) => string) => ['Comidas', 'Bebidas', 'Postres'].map((name, displayOrder): MenuCategory => ({
+  id: String(displayOrder), slug: 'demo-categoria-' + displayOrder, name: t(name), displayOrder,
 }))
 
+const samplePricesUsd = [11.50, 9.80, 4.80, 3.50, 3.90, 5.20, 4.20]
 const sampleProducts = [
   { categoryId: '0', name: 'Burger ahumada', description: 'Doble carne, panceta, cheddar y papas fritas.', price: 11500, image: 'comidas-hamburguesas-panceta-queso', isFeatured: true },
   { categoryId: '0', name: 'Pizza de muzzarella', description: 'Salsa de tomate, muzzarella y aceitunas.', price: 9800, image: 'comidas-pizzas-muzzarella' },
@@ -38,11 +42,8 @@ const sampleProducts = [
 }))
 
 function restoreProductPhoto(product: MenuDraft['products'][number]) {
-  if (product.previewImage === '') return undefined
-  const sample = sampleProducts.find(item => product.previewImage === undefined
-    ? item.name === product.name || item.description === product.description
-    : item.imageUrl === product.previewImage)
-  return sample?.imageUrl
+  if (product.previewImage !== undefined) return draftPhotoReference(product.previewImage)
+  return sampleProducts.find(item => item.name === product.name || item.description === product.description)?.imageUrl
 }
 
 const defaultTheme: BusinessThemeValues = {
@@ -51,33 +52,40 @@ const defaultTheme: BusinessThemeValues = {
 const tabs = ['Local', 'Carta', 'Estilo', 'Activar'] as const
 type EditorTab = typeof tabs[number]
 
-function restoreCategories(draft: MenuDraft | null) {
+function restoreCategories(draft: MenuDraft | null, t: (text: string) => string) {
   return draft?.categories.map((name, displayOrder) => ({
     id: String(displayOrder), slug: 'demo-categoria-' + displayOrder, name, displayOrder,
-  })) ?? sampleCategories
+  })) ?? sampleCategories(t)
 }
 
-function restoreProducts(draft: MenuDraft | null) {
+function restoreProducts(draft: MenuDraft | null, english: boolean, t: (text: string) => string) {
   return draft?.products.map((item, displayOrder): MenuItem => ({
     id: 'demo-producto-' + displayOrder, businessId: 'demo', displayOrder,
     categoryId: String(item.category - 1), name: item.name, description: item.description, price: item.price,
-    isAvailable: true, isFeatured: item.featured, imagePresentation: 'cutout', imageUrl: restoreProductPhoto(item),
-  })) ?? sampleProducts
+    isAvailable: true, isFeatured: item.featured, imagePresentation: isLocalDraftPhoto(item.previewImage) ? undefined : 'cutout', imageUrl: restoreProductPhoto(item),
+  })) ?? sampleProducts.map(product => english ? {
+    ...product, name: t(product.name), description: t(product.description ?? ''), price: samplePricesUsd[product.displayOrder],
+  } : product)
 }
 
-function DemoCustomerNav({ placement }: { placement: 'top' | 'bottom' }) {
-  return <nav className={`customer-nav demo-customer-nav demo-customer-nav-${placement}`} aria-label="Navegación de ejemplo">
+function DemoCustomerNav({ placement, t }: { placement: 'top' | 'bottom'; t: (text: string) => string }) {
+  return <nav className={`customer-nav demo-customer-nav demo-customer-nav-${placement}`} aria-label={t("Navegación de ejemplo")}>
     {customerMenuSections.map(({ section, icon, label }) =>
       <span key={section} className={section ? 'nav-item' : 'nav-item is-active'} aria-current={section ? undefined : 'page'}>
-        <Icon name={icon} /><span>{label}</span>
+        <Icon name={icon} /><span>{t(label)}</span>
       </span>)}
   </nav>
 }
 
 export function CreateBusinessPage() {
   const { plan } = useParams()
+  const [language] = useState(builderLanguage)
+  const english = language === 'en'
+  const currency = english ? 'USD' : 'ARS'
+  const locale = english ? 'en-US' : 'es-AR'
+  const t = builderText(language)
   const [saved] = useState(() => {
-    const previous = readMenuDraft()
+    const previous = readMenuDraft(currency)
     // Older versions saved the sample identity even without an edit.
     return previous?.name === 'Casa Oliva' && previous.tagline === 'Cocina de barrio'
       ? { ...previous, name: '', tagline: '' }
@@ -90,8 +98,8 @@ export function CreateBusinessPage() {
   const [name, setName] = useState(saved?.name ?? '')
   const [tagline, setTagline] = useState(saved?.tagline ?? '')
   const [theme, setTheme] = useState(saved ? normalizeBusinessTheme(saved.theme) : defaultTheme)
-  const [categories, setCategories] = useState(() => restoreCategories(saved))
-  const [products, setProducts] = useState(() => restoreProducts(saved))
+  const [categories, setCategories] = useState(() => restoreCategories(saved, t))
+  const [products, setProducts] = useState(() => restoreProducts(saved, english, t))
   const [editingId, setEditingId] = useState('')
   const [logo, setLogo] = useState<{ file: File; url: string }>()
   const [logoError, setLogoError] = useState('')
@@ -111,11 +119,13 @@ export function CreateBusinessPage() {
   const resetDialog = useRef<HTMLDialogElement>(null)
   const previewToggle = useRef<HTMLButtonElement>(null)
   const editorScroll = useRef(0)
-  const displayName = name.trim() || 'Tu comercio'
+  const displayName = name.trim() || t("Tu comercio")
   const activePreviewCategory = categories.some(category => category.id === previewCategory) ? previewCategory : categories[0]?.id
-  const planName = loyalty ? 'Carta + Fidelización' : 'Carta Digital'
+  const planName = loyalty ? t("Carta + Fidelización") : t("Carta Digital")
   const monthlyPrice = money(marketing.prices[loyalty ? 'loyalty' : 'menu'])
-  const paymentMessage = encodeURIComponent('Hola, quiero activar mi carta en Cards. Comercio: ' + displayName + ' · Plan: ' + planName + ' · Correo: ' + ownerEmail.trim())
+  const paymentMessage = encodeURIComponent(english
+    ? `Hi, I’d like to activate my Cards menu. Business: ${displayName} · Plan: ${planName} · Email: ${ownerEmail.trim()} · Menu currency: USD`
+    : 'Hola, quiero activar mi carta en Cards. Comercio: ' + displayName + ' · Plan: ' + planName + ' · Correo: ' + ownerEmail.trim())
   const paymentUrl = `https://wa.me/${marketing.whatsapp}?text=${paymentMessage}`
 
   useEffect(() => () => { if (logo) URL.revokeObjectURL(logo.url) }, [logo])
@@ -132,14 +142,14 @@ export function CreateBusinessPage() {
   }, [focusProduct])
 
   const draft = useMemo<MenuDraft>(() => ({
-    version: 1, name, tagline, theme,
+    version: 1, ...(currency === 'USD' ? { currency } : {}), name, tagline, theme,
     categories: categories.map(category => category.name.trim()),
     products: products.map(product => ({
       category: categories.findIndex(category => category.id === product.categoryId) + 1,
       name: product.name.trim(), description: product.description ?? '', price: product.price, featured: product.isFeatured,
       previewImage: product.imageUrl ?? '',
     })),
-  }), [name, tagline, theme, categories, products])
+  }), [currency, name, tagline, theme, categories, products])
   const [initialDraft] = useState(draft)
   const draftIssue = menuDraftImportIssue(draft)
   useEffect(() => {
@@ -188,7 +198,7 @@ export function CreateBusinessPage() {
 
   function addProduct(categoryId: string) {
     const id = crypto.randomUUID()
-    setProducts(current => [...current, { id, businessId: 'demo', categoryId, name: 'Nuevo producto',
+    setProducts(current => [...current, { id, businessId: 'demo', categoryId, name: t("Nuevo producto"),
       description: '', price: 0, displayOrder: current.length, isAvailable: true, isFeatured: false }])
     openProduct(id)
   }
@@ -197,13 +207,13 @@ export function CreateBusinessPage() {
     const product = products.find(item => item.id === id)
     if (!product || products.length >= 200) return
     const newId = crypto.randomUUID()
-    setProducts(current => [...current, duplicateDraftProduct(product, newId, current.length)])
+    setProducts(current => [...current, duplicateDraftProduct(product, newId, current.length, language)])
     openProduct(newId)
   }
 
   function importDraft(next: MenuDraft) {
     applyDraft(next)
-    setNotice({ text: 'Copia cargada. Ya podés seguir editando.' })
+    setNotice({ text: t("Copia cargada. Ya podés seguir editando.") })
   }
 
   function applyDraft(next: MenuDraft | null) {
@@ -211,8 +221,8 @@ export function CreateBusinessPage() {
     setName(next?.name ?? '')
     setTagline(next?.tagline ?? '')
     setTheme(next ? normalizeBusinessTheme(next.theme) : defaultTheme)
-    setCategories(restoreCategories(next))
-    setProducts(restoreProducts(next))
+    setCategories(restoreCategories(next, t))
+    setProducts(restoreProducts(next, english, t))
     setEditingId('')
     setPreviewCategory('')
     setLogo(undefined)
@@ -222,13 +232,13 @@ export function CreateBusinessPage() {
     selectTab('Local')
   }
 
-  return <section className="business-demo" data-preview-only={previewOnly} data-editor-tab={tab} aria-label="Crear tu carta">
+  return <section className="business-demo" lang={language} data-preview-only={previewOnly} data-editor-tab={tab} aria-label={t("Crear tu carta")}>
     <header className="demo-top">
       <div className="demo-title"><Link to="/">← Cards</Link><h1>{displayName}</h1></div>
       <div className="demo-top-actions">
-        <span role="status" className="demo-save">{savedLocally ? 'Guardado' : 'Sin guardar'}</span>
+        <span role="status" className="demo-save">{savedLocally ? t("Guardado") : t("Sin guardar")}</span>
         <button ref={previewToggle} className="demo-action-secondary demo-mobile-toggle" type="button" onClick={togglePreview}>
-          {previewOnly ? '← Volver a editar' : 'Ver carta'}
+          {previewOnly ? t("← Volver a editar") : t("Ver carta")}
         </button>
       </div>
     </header>
@@ -238,29 +248,33 @@ export function CreateBusinessPage() {
       event.currentTarget.value = ''
       if (!file) return
       try {
-        if (file.size > maxDraftBytes) throw new Error('La copia supera los 100 KB.')
+        if (file.size > maxDraftBytes) throw new Error(t("La copia supera los 100 KB."))
         const next = parseMenuDraft(await file.text())
+        if ((next.currency ?? 'ARS') !== currency) {
+          setNotice({ text: english ? 'This copy uses ARS. Open the Spanish editor to load it.' : 'Esta copia usa USD. Abrí el editor en inglés para cargarla.', error: true })
+          return
+        }
         if (shouldConfirmDraftReplacement(!!saved, initialDraft, draft, !!logo)) setPendingImport(next)
         else importDraft(next)
       } catch (error) {
-        setNotice({ text: error instanceof Error && error.message.startsWith('La copia') ? error.message : 'Elegí una copia válida de Cards.', error: true })
+        setNotice({ text: error instanceof Error && error.message === t("La copia supera los 100 KB.") ? error.message : t("Elegí una copia válida de Cards."), error: true })
       }
     }} />
 
     <div className="demo-workspace">
       <div className="demo-editor" ref={editor}>
-        <p className="demo-editor-context">Tu carta se guarda automáticamente en este navegador.</p>
-        {!savedLocally && <p className="demo-notice demo-save-error" role="alert">No pudimos guardar los cambios en este navegador. Descargá una copia desde Activar para conservarlos.</p>}
+        <p className="demo-editor-context">{t("Tu carta se guarda automáticamente en este navegador.")}</p>
+        {!savedLocally && <p className="demo-notice demo-save-error" role="alert">{t("No pudimos guardar los cambios en este navegador. Descargá una copia desde Activar para conservarlos.")}</p>}
         {banner && <aside className="demo-resume">
-          <p>Retomamos tu borrador de «{saved?.name.trim() || 'Tu comercio'}»</p>
-          <button type="button" className="demo-action" onClick={() => { setBanner(false); tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus() }}>Seguir editando</button>
+          <p>{english ? `Continue your draft for ${saved?.name.trim() || t('Tu comercio')}` : `Retomamos tu borrador de «${saved?.name.trim() || t('Tu comercio')}»`}</p>
+          <button type="button" className="demo-action" onClick={() => { setBanner(false); tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus() }}>{t("Seguir editando")}</button>
           <div className="demo-resume-links">
-            <button type="button" className="demo-resume-link" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
-            <button type="button" className="demo-resume-link" onClick={() => resetDialog.current?.showModal()}>Usar carta de ejemplo</button>
+            <button type="button" className="demo-resume-link" onClick={() => fileInput.current?.click()}>{t("Cargar una copia")}</button>
+            <button type="button" className="demo-resume-link" onClick={() => resetDialog.current?.showModal()}>{t("Usar carta de ejemplo")}</button>
           </div>
         </aside>}
         {notice && <p className="demo-notice" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
-        <div ref={tabsRef} className="demo-editor-nav" role="tablist" aria-label="Secciones del editor">
+        <div ref={tabsRef} className="demo-editor-nav" role="tablist" aria-label={t("Secciones del editor")}>
           {tabs.map((item, index) => <button key={item} type="button" role="tab" id={'demo-tab-' + item} aria-selected={tab === item}
             tabIndex={tab === item ? 0 : -1} aria-controls={'demo-panel-' + item} onClick={() => selectTab(item)} onKeyDown={event => {
               const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
@@ -270,31 +284,31 @@ export function CreateBusinessPage() {
               event.preventDefault()
               selectTab(tabs[next])
               tabsRef.current?.querySelectorAll('button')[next]?.focus()
-            }}><span className="demo-step-number">{index + 1}.</span> {item}</button>)}
+            }}><span className="demo-step-number">{index + 1}.</span> {t(item)}</button>)}
         </div>
         <section role="tabpanel" id="demo-panel-Local" aria-labelledby="demo-tab-Local" hidden={tab !== 'Local'} className="demo-panel-content">
-          <h2>Tu local</h2>
+          <h2>{t("Tu local")}</h2>
           <div className="demo-fields">
-            <label>Nombre del comercio<input maxLength={80} placeholder="Ej. Lo de Pepe" value={name} onChange={event => setName(event.target.value)} /></label>
-            <label>Descripción breve<input maxLength={120} placeholder="Ej. Rotisería y comidas caseras" value={tagline} onChange={event => setTagline(event.target.value)} /></label>
-            <label className="demo-upload">{logo ? 'Cambiar logo' : 'Elegir logo'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
+            <label>{t("Nombre del comercio")}<input maxLength={80} placeholder={t("Ej. Lo de Pepe")} value={name} onChange={event => setName(event.target.value)} /></label>
+            <label>{t("Descripción breve")}<input maxLength={120} placeholder={t("Ej. Rotisería y comidas caseras")} value={tagline} onChange={event => setTagline(event.target.value)} /></label>
+            <label className="demo-upload">{logo ? t("Cambiar logo") : t("Elegir logo")}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
               const file = event.currentTarget.files?.[0]
               event.currentTarget.value = ''
               if (!file) return
               if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-                setLogoError('Elegí un PNG, JPG o WebP de hasta 5 MB.')
+                setLogoError(t("Elegí un PNG, JPG o WebP de hasta 5 MB."))
                 return
               }
               setLogoError('')
               setLogo({ file, url: URL.createObjectURL(file) })
             }} /></label>
             {logoError && <p role="alert">{logoError}</p>}
-            {logo && <div className="demo-file"><span>{logo.file.name}</span><button type="button" onClick={() => setLogo(undefined)}>Quitar logo</button></div>}
-            <button className="demo-action demo-next" type="button" onClick={() => continueTo('Carta')}>Continuar a Carta →</button>
+            {logo && <div className="demo-file"><span>{logo.file.name}</span><button type="button" onClick={() => setLogo(undefined)}>{t("Quitar logo")}</button></div>}
+            <button className="demo-action demo-next" type="button" onClick={() => continueTo('Carta')}>{t("Continuar a Carta →")}</button>
           </div>
         </section>
         <section role="tabpanel" id="demo-panel-Carta" aria-labelledby="demo-tab-Carta" hidden={tab !== 'Carta'}>
-          <DraftCatalog categories={categories} products={products} samples={sampleProducts} editingId={editingId}
+          <DraftCatalog categories={categories} products={products} language={language} currency={currency} translate={t} editingId={editingId}
             search={catalogSearch} onSearch={value => { setEditingId(''); setCatalogSearch(value) }}
             onEdit={id => setEditingId(current => current === id ? '' : id)} onAddCategory={addCategory} onAddProduct={addProduct} onDuplicate={duplicateProduct}
             onRename={(id, categoryName) => setCategories(current => current.map(category => category.id === id ? { ...category, name: categoryName } : category))}
@@ -307,48 +321,49 @@ export function CreateBusinessPage() {
                 setProducts(result.products)
               }
             }} />
-          <div className="demo-step-actions"><button className="demo-action demo-next" type="button" onClick={() => continueTo('Estilo')}>Continuar a Estilo →</button></div>
+          <div className="demo-step-actions"><button className="demo-action demo-next" type="button" onClick={() => continueTo('Estilo')}>{t("Continuar a Estilo →")}</button></div>
         </section>
         <section role="tabpanel" id="demo-panel-Estilo" aria-labelledby="demo-tab-Estilo" hidden={tab !== 'Estilo'} className="demo-panel-content">
-          <h2>Estilo</h2>
+          <h2>{t("Estilo")}</h2>
           <ThemeAppearanceEditor embedded businessId="demo" businessName={displayName} theme={theme} onChange={setTheme}
-            currencyPerPoint={100} pointsEnabled={loyalty} />
-          <button className="demo-action demo-next demo-next-style" type="button" onClick={() => continueTo('Activar')}>Continuar a Activar →</button>
+            currencyPerPoint={english ? 1 : 100} pointsEnabled={loyalty} translate={t} />
+          <button className="demo-action demo-next demo-next-style" type="button" onClick={() => continueTo('Activar')}>{t("Continuar a Activar →")}</button>
         </section>
         <section role="tabpanel" id="demo-panel-Activar" aria-labelledby="demo-tab-Activar" hidden={tab !== 'Activar'} className="demo-panel-content">
-          <h2>Activá tu carta</h2>
+          <h2>{t("Activá tu carta")}</h2>
           <ol className="demo-activation-steps">
-            <li><strong>Guardá una copia si vas a usar otro dispositivo.</strong> En este navegador, tu borrador se guarda automáticamente.</li>
-            <li><strong>Pedí la activación por WhatsApp.</strong> Usá el correo de tu cuenta de Cards para que podamos darte acceso al comercio.</li>
-            <li><strong>Publicá tu carta desde el panel.</strong> Cuando te avisemos que tu comercio está habilitado, entrá a Administrar Carta, elegí <strong>Usar esta carta</strong> y revisala antes de publicar.</li>
+            <li><strong>{t("Guardá una copia si vas a usar otro dispositivo.")}</strong> {t("En este navegador, tu borrador se guarda automáticamente.")}</li>
+            <li><strong>{t("Pedí la activación por WhatsApp.")}</strong> {t("Usá el correo de tu cuenta de Cards para que podamos darte acceso al comercio.")}</li>
+            {english ? <li><strong>Review publication with our team.</strong> This draft uses USD. If your business panel uses ARS, we’ll help you prepare a compatible menu before publishing.</li>
+              : <li><strong>Publicá tu carta desde el panel.</strong> Cuando te avisemos que tu comercio está habilitado, entrá a Administrar Carta, elegí <strong>Usar esta carta</strong> y revisala antes de publicar.</li>}
           </ol>
-          <p className="demo-muted demo-activation-media">Podés cargar el logo y las fotos definitivas en el panel.</p>
+          <p className="demo-muted demo-activation-media">{t("Podés cargar el logo y las fotos definitivas en el panel.")}</p>
           <form className="demo-fields" onSubmit={event => {
             event.preventDefault()
             if (name.trim() && !draftIssue) window.open(paymentUrl, '_blank', 'noopener,noreferrer')
           }}>
-            <label>Plan<select value={loyalty ? 'loyalty' : 'menu'} onChange={event => setLoyalty(event.target.value === 'loyalty')}>
-              <option value="menu">Carta Digital</option><option value="loyalty">Carta + Fidelización</option>
+            <label>{t("Plan")}<select value={loyalty ? 'loyalty' : 'menu'} onChange={event => setLoyalty(event.target.value === 'loyalty')}>
+              <option value="menu">{t("Carta Digital")}</option><option value="loyalty">{t("Carta + Fidelización")}</option>
             </select></label>
-            <p><strong>ARS {monthlyPrice} por mes</strong></p>
+            <p><strong>{english ? "Contact us for USD pricing" : `ARS ${monthlyPrice} por mes`}</strong></p>
             <div className="demo-backup">
-              <button type="button" className="demo-action-secondary" onClick={() => downloadMenuDraft(draft)}>Descargar una copia</button>
-              <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>Cargar una copia</button>
+              <button type="button" className="demo-action-secondary" onClick={() => downloadMenuDraft(draft)}>{t("Descargar una copia")}</button>
+              <button type="button" className="demo-action-secondary" onClick={() => fileInput.current?.click()}>{t("Cargar una copia")}</button>
             </div>
-            <label>Correo de tu cuenta de Cards<input type="email" required maxLength={254} pattern=".+@.+[.].+" title="Ej. nombre@correo.com" autoComplete="email" aria-describedby="demo-owner-help" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
-            <small id="demo-owner-help">Ingresá el correo que confirmaste al crear tu cuenta. <Link to="/register" target="_blank" rel="noopener noreferrer">Crear cuenta</Link></small>
-            {!name.trim() && <p className="demo-muted">Para activar, <button className="demo-resume-link" type="button" onClick={() => continueTo('Local')}>completá el nombre del comercio</button>.</p>}
-            {draftIssue && <p className="demo-muted">{draftIssue} <button className="demo-resume-link" type="button" onClick={() => continueTo('Carta')}>Volver a Carta</button></p>}
-            <button type="submit" className="demo-action" disabled={!name.trim() || !!draftIssue}>Activar mi carta por WhatsApp</button>
+            <label>{t("Correo de tu cuenta de Cards")}<input type="email" required maxLength={254} pattern=".+@.+[.].+" title={t("Ej. nombre@correo.com")} autoComplete="email" aria-describedby="demo-owner-help" value={ownerEmail} onChange={event => setOwnerEmail(event.target.value)} /></label>
+            <small id="demo-owner-help">{t("Ingresá el correo que confirmaste al crear tu cuenta.")} <Link to="/register" target="_blank" rel="noopener noreferrer">{t("Crear cuenta")}</Link></small>
+            {!name.trim() && <p className="demo-muted">{t("Para activar,")} <button className="demo-resume-link" type="button" onClick={() => continueTo('Local')}>{t("completá el nombre del comercio")}</button>.</p>}
+            {draftIssue && <p className="demo-muted">{t(draftIssue)} <button className="demo-resume-link" type="button" onClick={() => continueTo('Carta')}>{t("Volver a Carta")}</button></p>}
+            <button type="submit" className="demo-action" disabled={!name.trim() || !!draftIssue}>{t("Activar mi carta por WhatsApp")}</button>
           </form>
         </section>
       </div>
       <section className="demo-preview" aria-labelledby="demo-preview-title">
         <header className="demo-preview-bar">
-          <h2 id="demo-preview-title">Vista previa</h2>
-          <div className="demo-device" role="group" aria-label="Tamaño de vista previa">
-            <button type="button" aria-pressed={device === 'phone'} onClick={() => setDevice('phone')}>Celular</button>
-            <button type="button" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>PC</button>
+          <h2 id="demo-preview-title">{t("Vista previa")}</h2>
+          <div className="demo-device" role="group" aria-label={t("Tamaño de vista previa")}>
+            <button type="button" aria-pressed={device === 'phone'} onClick={() => setDevice('phone')}>{t("Celular")}</button>
+            <button type="button" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>{t("PC")}</button>
           </div>
         </header>
         <div className="demo-preview-stage">
@@ -362,21 +377,21 @@ export function CreateBusinessPage() {
                     : <span className="brand-initial" aria-hidden="true">{Array.from(displayName)[0]}</span>}
                   <span className="brand-copy">
                     <strong title={displayName}>{displayName}</strong>
-                    <small className="demo-brand-phone">{tagline.trim() || 'Carta digital'}</small>
-                    <small className="demo-brand-pc">Carta digital</small>
+                    <small className="demo-brand-phone">{tagline.trim() || t("Carta digital")}</small>
+                    <small className="demo-brand-pc">{t("Carta digital")}</small>
                   </span>
                 </div>}
                 profile={<>
                   <div className="header-profile-card demo-profile-phone"><ProfileFrameCard frame={null} compact
                     avatar={<AvatarImage src={null} onError={() => {}} />}
-                    name="Invitado" title="Tocá acá para ingresar o crear cuenta" /></div>
+                    name={t("Invitado")} title={t("Tocá acá para ingresar o crear cuenta")} /></div>
                   <div className="demo-profile-pc"><AvatarImage src={null} onError={() => {}} />
-                    <strong>Invitado</strong><span aria-hidden="true">·</span><span>Ingresar</span>
+                    <strong>{t("Invitado")}</strong><span aria-hidden="true">·</span><span>{t("Ingresar")}</span>
                   </div>
                 </>} />
-              {loyalty && <DemoCustomerNav placement="top" />}
+              {loyalty && <DemoCustomerNav placement="top" t={t} />}
               <div className="demo-menu-content">
-                <nav className="demo-categories" aria-label="Categorías de la carta">
+                <nav className="demo-categories" aria-label={t("Categorías de la carta")}>
                   {categories.map(category => <a key={category.id} href={'#' + category.slug}
                     aria-current={activePreviewCategory === category.id ? 'location' : undefined} onClick={event => {
                     event.preventDefault()
@@ -384,43 +399,46 @@ export function CreateBusinessPage() {
                     const target = document.getElementById(category.slug)
                     const pane = preview.current
                     if (target && pane) pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12
-                  }}>{category.name.trim() || 'Categoría sin nombre'}</a>)}
+                  }}>{category.name.trim() || t("Categoría sin nombre")}</a>)}
                 </nav>
                 {categories.map(category => {
                   const items = products.filter(product => product.categoryId === category.id)
                   return <section className="drink-section" key={category.id} id={category.slug} aria-labelledby={category.slug + '-title'}>
-                    <div className="drink-section-heading"><h2 id={category.slug + '-title'}>{category.name.trim() || 'Categoría sin nombre'}</h2></div>
-                    {items.length === 0 ? <p className="demo-empty-preview">Esta categoría vacía se oculta al publicar.</p> : <div className="drink-grid">
-                      {items.map(product => <MenuItemCard key={product.id} item={{ ...product, name: product.name.trim() || 'Tu producto' }}
-                        currencyPerPoint={100} pointsEnabled={loyalty} interactive hideEmptyMedia onEditProduct={() => openProduct(product.id)} />)}
+                    <div className="drink-section-heading"><h2 id={category.slug + '-title'}>{category.name.trim() || t("Categoría sin nombre")}</h2></div>
+                    {items.length === 0 ? <p className="demo-empty-preview">{t("Esta categoría vacía se oculta al publicar.")}</p> : <div className="drink-grid">
+                      {items.map(product => <DraftPhotoPreview key={product.id} source={product.imageUrl}>{url =>
+                        <MenuItemCard item={{ ...product, imageUrl: url, name: product.name.trim() || t("Tu producto") }}
+                          currencyPerPoint={english ? 1 : 100} previewCurrency={currency} locale={locale} translate={t}
+                          pointsEnabled={loyalty} interactive hideEmptyMedia onEditProduct={() => openProduct(product.id)} />
+                      }</DraftPhotoPreview>)}
                     </div>}
                   </section>
                 })}
               </div>
             </div>
-            {loyalty && <DemoCustomerNav placement="bottom" />}
+            {loyalty && <DemoCustomerNav placement="bottom" t={t} />}
           </div>
         </div>
       </section>
     </div>
-    {tab !== 'Activar' && !previewOnly && <footer className="demo-mobile-footer"><button type="button" className="demo-action" onClick={() => selectTab('Activar')}>Activar por WhatsApp</button></footer>}
+    {tab !== 'Activar' && !previewOnly && <footer className="demo-mobile-footer"><button type="button" className="demo-action" onClick={() => selectTab('Activar')}>{t("Activar por WhatsApp")}</button></footer>}
     <dialog ref={importDialog} className="demo-dialog" aria-labelledby="demo-import-title" onClose={() => setPendingImport(undefined)}>
-      <h2 id="demo-import-title">¿Reemplazar tu borrador?</h2>
-      <p>La copia de «{pendingImport?.name.trim() || 'Tu comercio'}» reemplazará la carta que estás editando en este navegador.</p>
+      <h2 id="demo-import-title">{t("¿Reemplazar tu borrador?")}</h2>
+      <p>{english ? `The copy for “${pendingImport?.name.trim() || t("Tu comercio")}” will replace the menu you’re editing in this browser.` : `La copia de «${pendingImport?.name.trim() || t("Tu comercio")}» reemplazará la carta que estás editando en este navegador.`}</p>
       <div className="demo-dialog-actions">
-        <button type="button" className="demo-action-secondary" autoFocus onClick={() => importDialog.current?.close()}>Cancelar</button>
+        <button type="button" className="demo-action-secondary" autoFocus onClick={() => importDialog.current?.close()}>{t("Cancelar")}</button>
         <button type="button" className="demo-danger" onClick={() => {
           if (pendingImport) importDraft(pendingImport)
           importDialog.current?.close()
-        }}>Reemplazar borrador</button>
+        }}>{t("Reemplazar borrador")}</button>
       </div>
     </dialog>
     <dialog ref={resetDialog} className="demo-dialog" aria-labelledby="demo-reset-title">
-      <h2 id="demo-reset-title">¿Empezar con la carta de ejemplo?</h2>
-      <p>Esto reemplaza el borrador guardado en este navegador.</p>
+      <h2 id="demo-reset-title">{t("¿Empezar con la carta de ejemplo?")}</h2>
+      <p>{t("Esto reemplaza el borrador guardado en este navegador.")}</p>
       <div className="demo-dialog-actions">
-        <button type="button" className="demo-action-secondary" autoFocus onClick={() => resetDialog.current?.close()}>Cancelar</button>
-        <button type="button" className="demo-danger" onClick={() => { applyDraft(null); resetDialog.current?.close() }}>Reemplazar borrador</button>
+        <button type="button" className="demo-action-secondary" autoFocus onClick={() => resetDialog.current?.close()}>{t("Cancelar")}</button>
+        <button type="button" className="demo-danger" onClick={() => { applyDraft(null); resetDialog.current?.close() }}>{t("Reemplazar borrador")}</button>
       </div>
     </dialog>
   </section>

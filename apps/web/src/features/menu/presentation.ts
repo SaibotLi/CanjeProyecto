@@ -1,9 +1,9 @@
 const formatters=new Map<string,Intl.NumberFormat>()
-export function formatMenuPrice(price:number,currency='ARS'):string{
+export function formatMenuPrice(price:number,currency='ARS',locale='es-AR'):string{
  const digits=Number.isInteger(price)?0:2
- const key=currency+':'+digits
+ const key=locale+':'+currency+':'+digits
  let formatter=formatters.get(key)
- if(!formatter){formatter=new Intl.NumberFormat('es-AR',{style:'currency',currency,minimumFractionDigits:digits,maximumFractionDigits:digits});formatters.set(key,formatter)}
+ if(!formatter){formatter=new Intl.NumberFormat(locale,{style:'currency',currency,minimumFractionDigits:digits,maximumFractionDigits:digits});formatters.set(key,formatter)}
  return formatter.format(price)
 }
 /** ESTIMACIÓN POR PRODUCTO. No usar para acreditar saldo, ledger o canjes.

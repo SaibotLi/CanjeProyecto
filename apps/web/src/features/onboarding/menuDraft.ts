@@ -5,6 +5,7 @@ export const maxDraftBytes = 100_000
 
 export type MenuDraft = {
   version: 1
+  currency?: 'ARS' | 'USD'
   name: string
   tagline: string
   theme: BusinessThemeValues
@@ -15,7 +16,7 @@ export type MenuDraft = {
 export function parseMenuDraft(raw: string): MenuDraft {
   if (new TextEncoder().encode(raw).length > maxDraftBytes) throw new Error('La copia de la carta es demasiado grande.')
   const draft = JSON.parse(raw) as MenuDraft
-  if (draft?.version !== 1 || typeof draft.name !== 'string' || typeof draft.tagline !== 'string'
+  if (draft?.version !== 1 || (draft.currency !== undefined && draft.currency !== 'ARS' && draft.currency !== 'USD') || typeof draft.name !== 'string' || typeof draft.tagline !== 'string'
     || !draft.theme || Array.isArray(draft.theme) || typeof draft.theme !== 'object'
     || !Array.isArray(draft.categories) || draft.categories.length < 1 || draft.categories.length > 30
     || draft.categories.some(category => typeof category !== 'string')
@@ -54,9 +55,9 @@ export function shouldConfirmDraftReplacement(hasSavedDraft: boolean, initial: M
   return hasSavedDraft || hasLogo || serializeMenuDraft(initial) !== serializeMenuDraft(current)
 }
 
-export function readMenuDraft(): MenuDraft | null {
+export function readMenuDraft(currency = 'ARS'): MenuDraft | null {
   try {
-    const raw = localStorage.getItem(storageKey)
+    const raw = localStorage.getItem(currency === 'USD' ? storageKey + '.usd' : storageKey)
     return raw ? parseMenuDraft(raw) : null
   } catch {
     return null
@@ -67,7 +68,7 @@ export function saveMenuDraft(draft: MenuDraft): boolean {
   try {
     const raw = serializeMenuDraft(draft)
     if (new TextEncoder().encode(raw).length > maxDraftBytes) return false
-    localStorage.setItem(storageKey, raw)
+    localStorage.setItem(draft.currency === 'USD' ? storageKey + '.usd' : storageKey, raw)
     return true
   } catch {
     return false

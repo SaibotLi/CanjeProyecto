@@ -279,3 +279,15 @@
 }
 
 .business-demo .demo-action:disabled { opacity: .55; cursor: not-allowed; }
+
+.demo-photo-picker { display: grid; gap: .65rem; min-width: 0; padding: .75rem; border: 1px solid var(--editor-border); border-radius: .65rem; }
+.demo-photo-picker legend { padding-inline: .3rem; font-weight: 650; }
+.demo-photo-picker summary { cursor: pointer; padding-block: .45rem; }
+.demo-photo-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.demo-photo-selected { width: 72px; height: 72px; border-radius: .45rem; object-fit: contain; }
+.demo-photo-library { max-height: 22rem; overflow: auto; margin-top: .65rem; }
+.demo-photo-library h4 { margin: .55rem 0; }
+.demo-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr)); gap: .45rem; }
+.demo-photo-grid button { border: 1px solid var(--editor-border); border-radius: .45rem; min-width: 0; padding: .35rem; font-size: .75rem; overflow-wrap: anywhere; }
+.demo-photo-grid button[aria-pressed=true] { border-color: var(--editor-primary); color: var(--editor-primary); }
+.demo-photo-grid img { display: block; margin: auto; object-fit: contain; }

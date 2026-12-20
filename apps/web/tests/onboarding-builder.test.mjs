@@ -146,3 +146,48 @@ test('unfinished drafts stay readable and explain why they cannot be imported ye
   assert.match(menuDraftImportIssue({ ...draft, products: [{ ...draft.products[0], name: ' ' }] }), /cada producto/)
   assert.match(menuDraftImportIssue({ ...draft, products: [{ ...draft.products[0], description: 'a'.repeat(181) }] }), /180 caracteres/)
 })
+
+test('the English editor and preview use English example content and USD without opening the ARS draft', () => {
+  const previous = ['window', 'localStorage'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
+  try {
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: {} })
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: key => {
+      if (key === 'cards.commercial-language') return 'en'
+      assert.equal(key, 'cards.menu-draft.v1.usd')
+      return null
+    } } })
+    const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(CreateBusinessPage)))
+    assert.match(html, /lang="en"/)
+    assert.match(html, /Continue to Menu/)
+    assert.match(html, /Smoky bacon burger/)
+    assert.match(html, /\$11\.50/)
+    assert.match(html, /Upload a photo|Search the menu/)
+    assert.doesNotMatch(html, /Burger ahumada|ARS 15/)
+  } finally {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  }
+})
+
+test('USD drafts retain their currency and local photo references in the copy', () => {
+  const draft = { version: 1, currency: 'USD', name: 'Cafe', tagline: '', theme: {}, categories: ['Food'],
+    products: [{ category: 1, name: 'Pizza', description: '', price: 9.8, featured: false,
+      previewImage: 'draft-photo:12345678-1234-1234-1234-123456789abc' }] }
+  assert.deepEqual(parseMenuDraft(serializeMenuDraft(draft)), draft)
+  assert.throws(() => parseMenuDraft(serializeMenuDraft({ ...draft, currency: 'JPY' })))
+})
+
+test('all approved illustrations are restorable and have English labels', async () => {
+  const { menuLibrary } = await import('../src/features/menu-library/catalog.ts')
+  const { englishImageNames } = await import('../src/features/onboarding/englishImageNames.ts')
+  const { draftPhotoReference } = await import('../src/features/onboarding/draftPhotos.ts')
+  assert.equal(Object.keys(englishImageNames).length, menuLibrary.length)
+  for (const image of menuLibrary) {
+    assert.ok(englishImageNames[image.id])
+    assert.equal(draftPhotoReference(image.url), image.url)
+  }
+  assert.equal(draftPhotoReference('https://example.com/image.png'), undefined)
+  assert.equal(draftPhotoReference('blob:obsolete'), undefined)
+})

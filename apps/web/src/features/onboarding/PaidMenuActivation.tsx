@@ -9,9 +9,11 @@ export function PaidMenuActivation({ catalogEmpty, readyToPublish, onCatalogChan
   const { business, reload } = useBusiness()
   const [status, setStatus] = useState('loading')
   const [attempt, setAttempt] = useState(0)
-  const [draft, setDraft] = useState(readMenuDraft)
+  const [draft, setDraft] = useState(() => readMenuDraft(business.currency))
   const [manual, setManual] = useState(false)
-  const draftIssue = draft && menuDraftImportIssue(draft)
+  const draftIssue = draft && ((draft.currency ?? 'ARS') !== business.currency
+    ? 'La moneda de esta copia no coincide con la del comercio.'
+    : menuDraftImportIssue(draft))
   const [feedback, setFeedback] = useState('')
   const [working, setWorking] = useState(false)
   const pending = useRef(false)

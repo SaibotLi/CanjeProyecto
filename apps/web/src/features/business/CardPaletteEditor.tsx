@@ -29,8 +29,8 @@ const isPresetSelected = (a: BusinessThemeValues, b: BusinessThemeValues) =>
   && (a.radius ?? 'soft') === (b.radius ?? 'soft')
   && (a.backdrop ?? 'solid') === (b.backdrop ?? 'solid')
 
-function GranularOptions({ embedded, children }: { embedded: boolean; children: ReactNode }) {
-  return embedded ? <details className="theme-granular"><summary>Personalizar detalles</summary>{children}</details> : <>{children}</>
+function GranularOptions({ embedded, children, summary }: { embedded: boolean; children: ReactNode; summary: string }) {
+  return embedded ? <details className="theme-granular"><summary>{summary}</summary>{children}</details> : <>{children}</>
 }
 
 export function ThemeAppearanceEditor({
@@ -46,6 +46,7 @@ export function ThemeAppearanceEditor({
   titleId,
   helpId,
   title,
+  translate: t = text => text,
   helpText = 'Probá una combinación o ajustá cada detalle. Los cambios se aplican al guardar.',
 }: {
   businessId: string
@@ -61,6 +62,7 @@ export function ThemeAppearanceEditor({
   helpId?: string
   title?: string
   helpText?: string
+  translate?: (text: string) => string
 }) {
   const [previewExpanded, setPreviewExpanded] = useState(true)
 
@@ -68,7 +70,7 @@ export function ThemeAppearanceEditor({
     <div className="theme-editor-surface">
       {!embedded && <div className="theme-editor-header">
         <div>
-          {title ? <h2 id={titleId}>{title}</h2> : <h3 className="theme-controls-heading">Estilos y vista previa</h3>}
+          {title ? <h2 id={titleId}>{title}</h2> : <h3 className="theme-controls-heading">{t("Estilos y vista previa")}</h3>}
           <p id={helpId}>{helpText}</p>
         </div>
         <button
@@ -78,13 +80,13 @@ export function ThemeAppearanceEditor({
           aria-controls="theme-live-preview"
           onClick={() => setPreviewExpanded(v => !v)}
         >
-          {previewExpanded ? 'Ocultar vista previa' : 'Ver vista previa'}
+          {previewExpanded ? t("Ocultar vista previa") : t("Ver vista previa")}
         </button>
       </div>}
 
       <div className={`theme-editor-layout${previewExpanded && !embedded ? '' : ' theme-preview-hidden'}`}>
         {previewExpanded && !embedded && (
-          <aside id="theme-live-preview" className="theme-preview-pane" aria-label="Vista previa en vivo">
+          <aside id="theme-live-preview" className="theme-preview-pane" aria-label={t("Vista previa en vivo")}>
             <div
               className="business-theme card-palette-preview theme-live-preview"
               data-template={theme.template}
@@ -95,27 +97,27 @@ export function ThemeAppearanceEditor({
               data-backdrop={theme.backdrop ?? 'solid'}
               style={cardPaletteStyle(theme.card_palette) as CSSProperties}
             >
-              <p className="theme-preview-eyebrow">Vista previa · sin guardar</p>
+              <p className="theme-preview-eyebrow">{t("Vista previa · sin guardar")}</p>
               <h3 className="theme-preview-heading">{businessName}</h3>
               <MenuItemCard
                 item={{...(item ?? {
                   businessId, displayOrder: 0, id: 'palette-preview', categoryId: 'preview',
-                  name: 'Producto de tu carta', description: 'Así se ven fondo, tarjeta, tipografía y botones.',
+                  name: t("Producto de tu carta"), description: t("Así se ven fondo, tarjeta, tipografía y botones."),
                   price: 8500, isAvailable: true, isFeatured: false, imagePresentation: 'cutout',
                 }), isFeatured: false, description: undefined}}
                 currencyPerPoint={currencyPerPoint}
                 pointsEnabled={pointsEnabled}
               />
               <div className="theme-preview-buttons">
-                <span className="button-primary">Botón de ejemplo</span>
+                <span className="button-primary">{t("Botón de ejemplo")}</span>
               </div>
             </div>
           </aside>
         )}
 
         <div className="theme-controls-pane">
-          <h3 className="theme-controls-heading">Estilos recomendados (1 clic)</h3>
-          <div className="theme-preset-strip" role="group" aria-label="Estilos recomendados (1 clic)">
+          <h3 className="theme-controls-heading">{t("Estilos recomendados (1 clic)")}</h3>
+          <div className="theme-preset-strip" role="group" aria-label={t("Estilos recomendados (1 clic)")}>
             {themePresets.map(preset => {
               const active = isPresetSelected(theme, preset.values)
               return (
@@ -135,18 +137,18 @@ export function ThemeAppearanceEditor({
                   onClick={() => onChange(() => preset.values)}
                 >
                   <span className="theme-preset-top">
-                    <strong>{preset.name}</strong>
+                    <strong>{t(preset.name)}</strong>
                     <span className="theme-preset-swatch" aria-hidden="true" />
                   </span>
-                  <small>{preset.subtitle}</small>
+                  <small>{t(preset.subtitle)}</small>
                 </button>
               )
             })}
           </div>
 
-          <GranularOptions embedded={embedded}>
+          <GranularOptions embedded={embedded} summary={t("Personalizar detalles")}>
           <fieldset disabled={disabled} className="card-palette-options">
-            <legend>Fondo de la app</legend>
+            <legend>{t("Fondo de la app")}</legend>
             {[...themeTemplates].sort((a, b) => Number(isLightTemplate(b.id)) - Number(isLightTemplate(a.id))).map(tpl => (
               <label
                 className="card-palette-option theme-template-option"
@@ -166,13 +168,13 @@ export function ThemeAppearanceEditor({
                   onChange={() => onChange(t => ({...t, template: tpl.id}))}
                 />
                 <span className="theme-dot" style={{background: tpl.bg, borderColor: tpl.surface}} aria-hidden="true" />
-                <span><strong>{tpl.name}</strong><small>{tpl.description}</small></span>
+                <span><strong>{t(tpl.name)}</strong><small>{t(tpl.description)}</small></span>
               </label>
             ))}
           </fieldset>
 
           <fieldset disabled={disabled} className="card-palette-options">
-            <legend>Botones, hover e íconos</legend>
+            <legend>{t("Botones, hover e íconos")}</legend>
             {themeAccents.map(acc => {
               const hex = isLightTemplate(theme.template) ? acc.light : acc.dark
               return (
@@ -189,13 +191,13 @@ export function ThemeAppearanceEditor({
                     style={{background: hex, borderColor: hex}}
                     aria-hidden="true"
                   />
-                  <span><strong>{acc.name}</strong></span>
+                  <span><strong>{t(acc.name)}</strong></span>
                   <span
                     className="theme-accent-chip"
                     style={{background: hex, color: isLightTemplate(theme.template) ? '#ffffff' : '#0b0f14'}}
                     aria-hidden="true"
                   >
-                    Ver
+                    {t("Ver")}
                   </span>
                 </label>
               )
@@ -203,7 +205,7 @@ export function ThemeAppearanceEditor({
           </fieldset>
 
           <fieldset disabled={disabled} className="card-palette-options">
-            <legend>Tarjetas de productos</legend>
+            <legend>{t("Tarjetas de productos")}</legend>
             {cardPalettes.map(palette => (
               <label className="card-palette-option" key={palette.id}>
                 <input
@@ -214,13 +216,13 @@ export function ThemeAppearanceEditor({
                   onChange={() => onChange(t => ({...t, card_palette: palette.id}))}
                 />
                 <span className="card-palette-swatch" style={cardPaletteStyle(palette.id)} aria-hidden="true"><span /><span /></span>
-                <span><strong>{palette.name}</strong><small>{palette.description}</small></span>
+                <span><strong>{t(palette.name)}</strong><small>{t(palette.description)}</small></span>
               </label>
             ))}
           </fieldset>
 
           <fieldset disabled={disabled} className="card-palette-options">
-            <legend>Tipografía</legend>
+            <legend>{t("Tipografía")}</legend>
             {themeFonts.map(font => (
               <label className="card-palette-option" key={font.id}>
                 <input
@@ -231,15 +233,15 @@ export function ThemeAppearanceEditor({
                   onChange={() => onChange(t => ({...t, font_preset: font.id}))}
                 />
                 <span>
-                  <strong className="theme-font-sample" style={{fontFamily: font.displayFamily}}>{font.name} · Aa Bb</strong>
-                  <small>{font.description}</small>
+                  <strong className="theme-font-sample" style={{fontFamily: font.displayFamily}}>{t(font.name)} · Aa Bb</strong>
+                  <small>{t(font.description)}</small>
                 </span>
               </label>
             ))}
           </fieldset>
 
           <fieldset disabled={disabled} className="card-palette-options">
-            <legend>Bordes</legend>
+            <legend>{t("Bordes")}</legend>
             {themeRadii.map(value => (
               <label key={value} className="card-palette-option">
                 <input
@@ -248,13 +250,13 @@ export function ThemeAppearanceEditor({
                   checked={(theme.radius ?? 'soft') === value}
                   onChange={() => onChange(t => ({...t, radius: value}))}
                 />
-                <span>{({soft: 'Suaves', editorial: 'Editorial', pill: 'Cápsula'})[value]}</span>
+                <span>{({soft: t("Suaves"), editorial: t("Editorial"), pill: t("Cápsula")})[value]}</span>
               </label>
             ))}
           </fieldset>
 
           <fieldset disabled={disabled} className="card-palette-options">
-            <legend>Acabado del fondo</legend>
+            <legend>{t("Acabado del fondo")}</legend>
             {themeBackdrops.map(value => (
               <label key={value} className="card-palette-option">
                 <input
@@ -263,13 +265,13 @@ export function ThemeAppearanceEditor({
                   checked={(theme.backdrop ?? 'solid') === value}
                   onChange={() => onChange(t => ({...t, backdrop: value}))}
                 />
-                <span>{value === 'solid' ? 'Liso' : 'Luz ambiental'}</span>
+                <span>{value === 'solid' ? t("Liso") : t("Luz ambiental")}</span>
               </label>
             ))}
           </fieldset>
 
           <fieldset disabled={disabled} className="card-palette-options theme-tones-grid">
-            <legend>Tono de texto</legend>
+            <legend>{t("Tono de texto")}</legend>
             {themeTextTones.map(tone => (
               <label className="card-palette-option" key={tone.id}>
                 <input
@@ -280,8 +282,8 @@ export function ThemeAppearanceEditor({
                   onChange={() => onChange(t => ({...t, text_tone: tone.id}))}
                 />
                 <span>
-                  <strong className={`theme-tone-sample theme-tone-${tone.id}`}>{tone.name}</strong>
-                  <small>{tone.description}</small>
+                  <strong className={`theme-tone-sample theme-tone-${tone.id}`}>{t(tone.name)}</strong>
+                  <small>{t(tone.description)}</small>
                 </span>
               </label>
             ))}

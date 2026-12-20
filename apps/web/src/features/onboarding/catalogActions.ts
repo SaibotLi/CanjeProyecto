@@ -5,8 +5,8 @@ function catalogSearchMatches(name: string, search: string): boolean {
   return normalize(name).includes(normalize(search))
 }
 
-export function duplicateDraftProduct(product: MenuItem, id: string, displayOrder: number): MenuItem {
-  return { ...product, id, displayOrder, name: (product.name.trim() || 'Producto').slice(0, 72) + ' (copia)', isFeatured: false }
+export function duplicateDraftProduct(product: MenuItem, id: string, displayOrder: number, language = 'es'): MenuItem {
+  return { ...product, id, displayOrder, name: (product.name.trim() || (language === 'en' ? 'Product' : 'Producto')).slice(0, 72) + (language === 'en' ? ' (copy)' : ' (copia)'), isFeatured: false }
 }
 
 export function filterDraftCatalog(categories: MenuCategory[], products: MenuItem[], search: string, editingId = '') {
