@@ -10,7 +10,7 @@ import {CustomerPurchaseBuilder, OwnOrders} from '../loyalty/PurchaseRequests'
 import {usePurchaseSettings} from '../loyalty/usePurchaseSettings'
 import type {MenuItem} from '../menu/types'
 import {deliveryError, deliveryMoney, deliverySteps, openDelivery, validPaymentLink, type DeliveryOptions, type DeliveryOrder} from './deliveryModel'
-import {DeliveryStageGlyph} from './DeliveryStageGlyph'
+import {DeliveryTracking} from './DeliveryTracking'
 import './delivery.css'
 
 function useDeliveryOptions(manage = false) {
@@ -198,50 +198,12 @@ const deliveryStageIcons: Record<DeliveryOrder['status'], IconName> = {
   delivered: 'award', declined: 'more', cancelled: 'more',
 }
 
-const deliveryStageCopy: Partial<Record<DeliveryOrder['status'], string>> = {
-  awaiting_payment: 'Informá el pago para que el comercio pueda revisar tu pedido.',
-  pending: 'El comercio está revisando tu pedido.',
-  preparing: 'Te avisamos acá cuando salga para tu dirección.',
-  on_the_way: 'Tené a mano el teléfono por si necesitan contactarte.',
-  delivered: '¡Que lo disfrutes!',
-  declined: 'El comercio no pudo tomar tu pedido.',
-}
-
 function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () => Promise<unknown>}) {
   const {change, busy, message} = useDeliveryAction(order, refresh)
   const [reference, setReference] = useState('')
   const [confirmCancel, setConfirmCancel] = useState(false)
-  const step = deliverySteps.findIndex(([status]) => status === order.status)
-  const currentStage = deliverySteps[step]?.[0]
-  const extraStatus: Partial<Record<DeliveryOrder['status'], string>> = {
-    awaiting_payment: 'Esperando tu pago', declined: 'Pedido rechazado', cancelled: 'Pedido cancelado',
-  }
-  const reviewingPayment = order.status === 'pending' && order.payment_method === 'prepaid'
-  const detail = reviewingPayment ? 'El comercio va a verificar el pago antes de preparar tu pedido.' : deliveryStageCopy[order.status]
-  const status = reviewingPayment
-    ? 'Estamos revisando tu pago'
-    : order.status === 'preparing' ? 'Estamos preparando tu pedido' : deliverySteps[step]?.[1] ?? extraStatus[order.status]
   return <div className="delivery-stack">
-    <section className="delivery-quest" data-stage={order.status} aria-label="Tu pedido con envío">
-      <div className="delivery-quest-heading" aria-live="polite" aria-atomic="true">
-        <span className="delivery-quest-icon">{currentStage ? <DeliveryStageGlyph stage={currentStage}/> : <Icon name={deliveryStageIcons[order.status]}/>}</span>
-        <div className="delivery-quest-copy">
-          <p className="eyebrow">{step < 0 ? 'Tu pedido con envío' : `Tu pedido con envío · Paso ${step + 1} de ${deliverySteps.length}`}</p>
-          <h2>{order.status === 'on_the_way' ? 'Tu pedido ya salió' : status}</h2>
-          {detail && <p>{detail}</p>}
-        </div>
-      </div>
-      {step >= 0 && <ol className="delivery-steps" aria-label="Seguimiento del pedido">
-        {deliverySteps.map(([key, label], index) => (
-          <li key={key} data-completed={index < step} aria-current={index === step ? 'step' : undefined}>
-            <span className="delivery-step-marker" aria-hidden="true">
-              <DeliveryStageGlyph stage={key}/>
-            </span>
-            <span>{label}</span>
-          </li>
-        ))}
-      </ol>}
-    </section>
+    <DeliveryTracking order={order}/>
     {order.status === 'declined' && order.payment_method === 'prepaid' && <p>Si ya pagaste, contactá al comercio para resolver la devolución.</p>}
     {order.status === 'awaiting_payment' && <form className="delivery-stack" onSubmit={event => {event.preventDefault(); void change('report_payment', reference)}}>
       <p>Pagá <strong>{deliveryMoney(order.total)}</strong> desde el enlace del comercio. Si ya pagaste, cargá el número de operación que aparece en Mercado Pago.</p>
