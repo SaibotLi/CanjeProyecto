@@ -1,4 +1,4 @@
-export type DeliveryStatus = 'awaiting_payment' | 'pending' | 'preparing' | 'on_the_way' | 'delivered' | 'declined' | 'cancelled'
+export type DeliveryStatus = 'pending_confirmation' | 'awaiting_payment' | 'pending' | 'preparing' | 'on_the_way' | 'delivered' | 'declined' | 'cancelled'
 export type DeliveryOrder = {
   id: string
   customer_name: string
@@ -10,6 +10,7 @@ export type DeliveryOrder = {
   payment_method: 'on_delivery' | 'prepaid'
   payment_link: string
   payment_reference: string | null
+  delivery_confirmed_at?: string | null
   status: DeliveryStatus
 }
 export type DeliveryOptions = {
@@ -29,7 +30,7 @@ export const deliverySteps = [
 ] as const
 
 export const openDelivery = (order: DeliveryOrder) =>
-  ['awaiting_payment', 'pending', 'preparing', 'on_the_way'].includes(order.status)
+  ['pending_confirmation', 'awaiting_payment', 'pending', 'preparing', 'on_the_way'].includes(order.status)
 
 export const validPaymentLink = (link: string) =>
   /^https:\/\/link\.mercadopago\.com\.ar\/[A-Za-z0-9_-]{1,100}$/.test(link)
@@ -45,6 +46,7 @@ export function deliveryError(message: string) {
     case 'delivery_payment_reused': return 'Ese pago ya se verificó en otro pedido de este comercio.'
     case 'delivery_limit': return 'Hay demasiadas solicitudes por el momento. Probá más tarde.'
     case 'delivery_invalid_transition': return 'El pedido cambió o el número de operación no coincide. Revisá los datos y volvé a intentar.'
+    case 'delivery_payment_unavailable': return 'El link de pago ya no está disponible. Actualizá la configuración o rechazá la solicitud.'
     case 'delivery_disabled': return 'El comercio pausó los pedidos con envío.'
     default: return 'No pudimos confirmar el cambio. Volvé a intentar.'
   }

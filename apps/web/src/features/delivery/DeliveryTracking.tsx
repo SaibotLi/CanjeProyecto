@@ -11,6 +11,7 @@ const titles = {
 } as const
 
 const deliveryStageCopy: Partial<Record<DeliveryOrder['status'], string>> = {
+  pending_confirmation: 'El comercio está confirmando la dirección. Te puede contactar por teléfono.',
   awaiting_payment: 'Informá el pago para que el comercio pueda revisar tu pedido.',
   pending: 'El comercio está revisando tu pedido.',
   preparing: 'Te avisamos acá cuando salga para tu dirección.',
@@ -20,22 +21,23 @@ const deliveryStageCopy: Partial<Record<DeliveryOrder['status'], string>> = {
 }
 
 export function DeliveryTracking({order}: {order: Pick<DeliveryOrder, 'status' | 'payment_method'>}) {
-  const step = deliverySteps.findIndex(([status]) => status === order.status)
+  const waiting = order.status === 'pending_confirmation' || order.status === 'awaiting_payment'
+  const step = waiting ? 0 : deliverySteps.findIndex(([status]) => status === order.status)
   const currentStage = deliverySteps[step]?.[0]
   const extraStatus: Partial<Record<DeliveryOrder['status'], string>> = {
-    awaiting_payment: 'Esperando tu pago', declined: 'Pedido rechazado', cancelled: 'Pedido cancelado',
+    pending_confirmation: 'Estamos confirmando tu entrega', awaiting_payment: 'Esperando tu pago', declined: 'Pedido rechazado', cancelled: 'Pedido cancelado',
   }
   const reviewingPayment = order.status === 'pending' && order.payment_method === 'prepaid'
   const detail = reviewingPayment ? 'El comercio va a verificar el pago antes de preparar tu pedido.' : deliveryStageCopy[order.status]
   const status = reviewingPayment ? 'Estamos revisando tu pago'
-    : currentStage ? titles[currentStage] : extraStatus[order.status]
+    : extraStatus[order.status] ?? (currentStage ? titles[currentStage] : undefined)
   const [transition, setTransition] = useState({step, animate: false, hasConnector: false})
   if (transition.step !== step) {
     setTransition({step, animate: step > transition.step, hasConnector: step > 0 && transition.step >= 0})
   }
   return <section className="delivery-quest" data-stage={order.status} aria-label="Tu pedido con envío">
       <div className="delivery-quest-heading" aria-live="polite" aria-atomic="true">
-        <span className="delivery-quest-icon">{currentStage ? <DeliveryStageGlyph stage={currentStage}/> : <Icon name={order.status === 'awaiting_payment' ? 'history' : 'more'}/>}</span>
+        <span className="delivery-quest-icon">{currentStage ? <DeliveryStageGlyph stage={currentStage}/> : <Icon name={order.status === 'awaiting_payment' || order.status === 'pending_confirmation' ? 'history' : 'more'}/>}</span>
         <div className="delivery-quest-copy">
           <p className="eyebrow">{step < 0 ? 'Tu pedido con envío' : `Tu pedido con envío · Paso ${step + 1} de ${deliverySteps.length}`}</p>
           <h2>{status}</h2>

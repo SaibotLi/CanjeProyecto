@@ -8,9 +8,9 @@ export function usePurchaseSettings(enabled: boolean) {
  const {store}=useAuth(),{business}=useBusiness()
  const load=useCallback(async()=>{
   if(!enabled)return null
-  const {data,error}=await store.getClient().rpc('get_purchase_settings',{business_id:business.id})
+  const {data,error}=await store.getClient().rpc('get_purchase_settings',{business_id:business.id}).abortSignal(AbortSignal.timeout(12000))
   if(error)throw error
   return parsePurchaseSettings(data)
  },[store,business.id,enabled])
- return useLoyaltyRead(load)
+ return useLoyaltyRead(load, 0, enabled)
 }

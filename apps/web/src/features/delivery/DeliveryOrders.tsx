@@ -18,7 +18,6 @@ function useDeliveryOptions(manage = false) {
   const {business} = useBusiness()
   const load = useCallback(async () => {
     const {data, error} = await store.getClient().rpc('delivery_options', {p_business: business.id, p_manage: manage}).abortSignal(AbortSignal.timeout(12000))
-    if (!manage && error?.code === 'PGRST202') return null
     if (error) throw error
     return data
   }, [store, business.id, manage])
@@ -31,7 +30,6 @@ function useDeliveryOrders(staff: boolean, enabled: boolean, watchNew = false) {
   const load = useCallback(async () => {
     if (!enabled) return []
     const {data, error} = await store.getClient().rpc('list_delivery_orders', {p_business: business.id, p_staff: staff}).abortSignal(AbortSignal.timeout(12000))
-    if (error?.code === 'PGRST202') return []
     if (error) throw error
     return data
   }, [store, business.id, staff, enabled])
@@ -64,8 +62,20 @@ export function DeliveryCustomer({items, pointsEnabled = false, divisor = 100}: 
   const delivery = options.data?.enabled && !active ? options.data : null
   const currentMode = onsite && delivery ? mode : onsite ? 'onsite' : delivery ? 'delivery' : null
 
-  if (!onsite && !delivery && !last && !orders.error) return null
+  const optionsFailed = options.error || purchase.error
+  const optionsLoading = options.busy || (pointsEnabled && purchase.busy)
+  function retryOptions() {
+    if (options.error) void options.refresh()
+    if (purchase.error) void purchase.refresh()
+  }
+
+  if (!onsite && !delivery && !last && !orders.error && !optionsFailed && !optionsLoading) return null
   return <section className="delivery-panel" aria-label="Pedidos">
+    {optionsFailed && <div className="delivery-stack" role="alert">
+      <p>{onsite || delivery ? 'No pudimos actualizar todas las modalidades. Podés usar las que aparecen abajo.' : 'No pudimos cargar las opciones para hacer un pedido.'}</p>
+      <button type="button" className="button-secondary" onClick={retryOptions}>Reintentar opciones de pedido</button>
+    </div>}
+    {!onsite && !delivery && !last && !optionsFailed && optionsLoading && <p role="status">Cargando opciones de pedido…</p>}
     {last && <DeliveryProgress key={last.id} order={last} refresh={orders.refresh}/>}
     {orders.error && <p role="alert">No pudimos actualizar el seguimiento. <button type="button" className="button-secondary" onClick={() => void orders.refresh()}>Reintentar</button></p>}
     {(onsite || delivery) && <div className="delivery-stack">
@@ -194,7 +204,7 @@ function useDeliveryAction(order: DeliveryOrder, refresh: () => Promise<unknown>
 }
 
 const deliveryStageIcons: Record<DeliveryOrder['status'], IconName> = {
-  awaiting_payment: 'history', pending: 'menu', preparing: 'sparkle', on_the_way: 'arrow',
+  pending_confirmation: 'history', awaiting_payment: 'history', pending: 'menu', preparing: 'sparkle', on_the_way: 'arrow',
   delivered: 'award', declined: 'more', cancelled: 'more',
 }
 
@@ -205,6 +215,7 @@ function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () =
   return <div className="delivery-stack">
     <DeliveryTracking order={order}/>
     {order.status === 'declined' && order.payment_method === 'prepaid' && <p>Si ya pagaste, contactá al comercio para resolver la devolución.</p>}
+    {order.status === 'pending_confirmation' && <button type="button" className="button-secondary" disabled={busy} onClick={() => void change('cancel')}>Cancelar solicitud</button>}
     {order.status === 'awaiting_payment' && <form className="delivery-stack" onSubmit={event => {event.preventDefault(); void change('report_payment', reference)}}>
       <p>Pagá <strong>{deliveryMoney(order.total)}</strong> desde el enlace del comercio. Si ya pagaste, cargá el número de operación que aparece en Mercado Pago.</p>
       {validPaymentLink(order.payment_link) && <a className="button-primary" href={order.payment_link} target="_blank" rel="noopener noreferrer">Abrir Mercado Pago</a>}
@@ -220,11 +231,12 @@ function DeliveryProgress({order, refresh}: {order: DeliveryOrder; refresh: () =
 export function DeliveryInbox() {
   const options = useDeliveryOptions()
   const orders = useDeliveryOrders(true, true, options.data?.enabled)
-  if (!options.data?.enabled && !orders.data?.length && !orders.error) return null
+  if (!options.data?.enabled && !orders.data?.length && !orders.error && !options.error) return null
   return <section className="delivery-panel" id="delivery-inbox">
     <h2>Pedidos con envío</h2>
-    <button type="button" className="button-secondary" onClick={() => void orders.refresh()} disabled={orders.busy}>Actualizar pedidos</button>
+    <button type="button" className="button-secondary" onClick={() => {void orders.refresh(); if (options.error) void options.refresh()}} disabled={orders.busy || options.busy}>Actualizar pedidos</button>
     {orders.error && <p role="alert">No pudimos cargar los pedidos. Volvé a actualizar.</p>}
+    {options.error && <p role="alert">No pudimos actualizar la configuración de envíos.</p>}
     {!orders.error && orders.data?.length === 0 && <p>No hay pedidos con envío pendientes.</p>}
     {orders.data?.map(order => <InboxOrder key={order.id} order={order} refresh={orders.refresh}/>)}
   </section>
@@ -235,24 +247,32 @@ function InboxOrder({order, refresh}: {order: DeliveryOrder; refresh: () => Prom
   const [reference, setReference] = useState('')
   const [decline, setDecline] = useState(false)
   const prepaid = order.payment_method === 'prepaid'
+  const confirmingAddress = order.status === 'pending_confirmation'
+  const awaitingPayment = order.status === 'awaiting_payment'
+  const needsAddressCheck = confirmingAddress || !order.delivery_confirmed_at
   return <article className="delivery-order delivery-stack">
     <div className="delivery-heading"><h3>{order.customer_name}</h3><strong>{deliveryMoney(order.total)}</strong></div>
     <p className="delivery-staff-stage" data-stage={order.status}>
       <Icon name={deliveryStageIcons[order.status]}/>
-      {deliverySteps.find(([stage]) => stage === order.status)?.[1]}
+      {confirmingAddress ? 'Validar entrega' : awaitingPayment ? 'Esperando pago' : deliverySteps.find(([stage]) => stage === order.status)?.[1]}
     </p>
     <p>{order.address} · <a href={`tel:${order.phone.replace(/[^+0-9]/g, '')}`}>{order.phone}</a></p>
     <ul>{order.items.map(item => <li key={item.item_id}>{item.quantity} × {item.name}</li>)}</ul>
     <p>{prepaid ? 'Mercado Pago' : 'Pago al recibir'} · Envío {deliveryMoney(order.fee)}</p>
-    {order.status === 'pending' && <form className="delivery-stack" onSubmit={event => {event.preventDefault(); void change('accept', reference)}}>
-      {prepaid && <>
+    {awaitingPayment && <p>El cliente ya puede pagar. Esperá a que informe el número de operación.</p>}
+    {(confirmingAddress || order.status === 'pending') && <form className="delivery-stack" onSubmit={event => {
+      event.preventDefault()
+      if (needsAddressCheck && !new FormData(event.currentTarget).has('addressChecked')) return
+      void change(confirmingAddress ? 'confirm_delivery' : 'accept', reference)
+    }}>
+      {prepaid && !confirmingAddress && <>
         <p>El cliente informó la operación <strong>{order.payment_reference}</strong>. En Actividad de Mercado Pago, buscá el pago acreditado y comprobá que coincidan el importe, la operación y los datos del pagador.</p>
         <label>Número de operación verificado<input value={reference} onChange={event => setReference(event.target.value)} required pattern="[0-9]{6,30}" inputMode="numeric" maxLength={30}/></label>
       </>}
-      <label className="delivery-check"><input type="checkbox" name="addressChecked" required/> Confirmé la dirección y los datos de entrega con el cliente.</label>
-      <div className="delivery-actions"><button className="button-primary" disabled={busy}>{prepaid ? 'Confirmar pago y aceptar' : 'Aceptar pedido'}</button>
+      {needsAddressCheck && <label className="delivery-check"><input type="checkbox" name="addressChecked" required/> Confirmé la dirección y los datos de entrega con el cliente.</label>}
+      <div className="delivery-actions"><button className="button-primary" disabled={busy}>{confirmingAddress ? prepaid ? 'Confirmar entrega y habilitar pago' : 'Confirmar entrega y preparar' : prepaid ? 'Confirmar pago y preparar' : 'Aceptar pedido'}</button>
         <button type="button" className="button-secondary" disabled={busy} onClick={() => setDecline(value => !value)}>{decline ? 'Volver' : 'Rechazar'}</button></div>
-      {decline && <p>{prepaid ? 'Si el pago se acreditó, coordiná la devolución desde Mercado Pago.' : 'El cliente verá el pedido como rechazado.'}{' '}
+      {decline && <p>{prepaid && !confirmingAddress ? 'Si el pago se acreditó, coordiná la devolución desde Mercado Pago.' : 'El cliente verá el pedido como rechazado.'}{' '}
         <button type="button" className="button-secondary" disabled={busy} onClick={() => void change('decline')}>Confirmar rechazo</button></p>}
     </form>}
     {order.status === 'preparing' && <button className="button-primary" disabled={busy} onClick={() => void change('dispatch')}>Marcar en camino</button>}
@@ -312,7 +332,7 @@ function DeliverySettingsForm({options, disabled}: {options: DeliveryOptions | n
           <span><strong>Pago al recibir</strong><small>Cobrá cuando entregues el pedido.</small></span>
           <input type="checkbox" role="switch" name="onDelivery" defaultChecked={options?.pay_on_delivery ?? true}/>
         </label>
-        <label>Link de Mercado Pago (opcional)<input name="link" type="url" defaultValue={options?.payment_link} placeholder="https://link.mercadopago.com.ar/…"/><small>Usá un link con monto abierto. El staff verifica el pago antes de aceptar.</small></label>
+        <label>Link de Mercado Pago (opcional)<input name="link" type="url" defaultValue={options?.payment_link} placeholder="https://link.mercadopago.com.ar/…"/><small>Usá un link con monto abierto. El link se habilita cuando el staff confirma la entrega. Después el staff verifica el pago antes de preparar.</small></label>
       </div>
       <button className="delivery-cta" type="submit">{busy ? 'Guardando…' : 'Guardar opciones de envío'} <Icon name="arrow"/></button>
     </fieldset>
