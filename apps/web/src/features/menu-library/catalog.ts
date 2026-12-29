@@ -79,12 +79,6 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/bebidas-cerveza-artesanal.webp"
   },
   {
-    "id": "bebidas-cerveza-botella",
-    "label": "Cerveza en botella",
-    "group": "Bebidas",
-    "url": "/menu-library/bebidas-cerveza-botella.webp"
-  },
-  {
     "id": "bebidas-cerveza-tirada",
     "label": "Cerveza tirada",
     "group": "Bebidas",

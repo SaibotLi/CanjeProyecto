@@ -189,6 +189,7 @@ test('all approved illustrations are restorable and have English labels', async 
     assert.equal(draftPhotoReference(image.url), image.url)
   }
   assert.equal(draftPhotoReference('https://example.com/image.png'), undefined)
+  assert.equal(draftPhotoReference('/menu-library/bebidas-cerveza-botella.webp'), '/menu-library/bebidas-cerveza-botella.webp')
   assert.equal(draftPhotoReference('blob:obsolete'), undefined)
 })
 

@@ -3,6 +3,8 @@ import { libraryThumbnail, menuLibrary } from '../menu-library/catalog'
 const photoTypes = ['image/png', 'image/jpeg', 'image/webp']
 const localPhoto = /^draft-photo:[a-f0-9-]{36}$/
 const galleryPaths = new Set(menuLibrary.map(image => image.url))
+// Keep old drafts readable after an illustration is retired from the picker.
+galleryPaths.add('/menu-library/bebidas-cerveza-botella.webp')
 
 export function draftPhotoReference(value?: string) {
   return value && (galleryPaths.has(value) || localPhoto.test(value)) ? value : undefined

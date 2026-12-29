@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { menuLibrary } from '../menu-library/catalog'
+import '../menu-library/illustration-grid.css'
 import { DraftPhotoPreview } from './DraftPhotoPreview'
 import { draftPhotoThumbnail, saveDraftPhoto } from './draftPhotos'
 import { englishImageNames } from './englishImageNames'

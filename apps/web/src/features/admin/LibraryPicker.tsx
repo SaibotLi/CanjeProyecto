@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { libraryThumbnail, menuLibrary } from '../menu-library/catalog'
+import '../menu-library/illustration-grid.css'
 
 export function LibraryPicker({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
   const [group, setGroup] = useState('Bebidas')

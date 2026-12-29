@@ -5,9 +5,10 @@ import { menuLibrary } from '../src/features/menu-library/catalog.ts'
 import { libraryImageFile } from '../src/features/menu-library/libraryFile.ts'
 import { assetPath, imageExtension, uploadMenuImage } from '../src/features/admin/adminData.ts'
 
-test('library contains 118 unique optimized assets, grouped and served without tenant authority', async () => {
-  assert.equal(menuLibrary.length, 118)
-  assert.equal(new Set(menuLibrary.map(x => x.id)).size, 118)
+test('library contains 117 unique optimized assets, grouped and served without tenant authority', async () => {
+  assert.equal(menuLibrary.length, 117)
+  assert.equal(new Set(menuLibrary.map(x => x.id)).size, 117)
+  assert.equal(menuLibrary.some(x => x.id === 'bebidas-cerveza-botella'), false)
   assert.deepEqual([...new Set(menuLibrary.map(x => x.group))].sort(), ['Bebidas', 'Comidas', 'Postres'])
   for (const image of menuLibrary) {
     assert.match(image.url, /^\/menu-library\/[a-z0-9-]+\.webp$/)

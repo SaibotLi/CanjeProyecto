@@ -12,7 +12,6 @@ export const englishImageNames: Readonly<Record<string, string>> = {
   'bebidas-campari': "Campari and orange",
   'bebidas-capuchino': "Cappuccino",
   'bebidas-cerveza-artesanal': "Craft beer / IPA",
-  'bebidas-cerveza-botella': "Bottled beer",
   'bebidas-cerveza-tirada': "Draft beer",
   'bebidas-cortado': "Cortado",
   'bebidas-daiquiri-frutilla': "Strawberry daiquiri",
