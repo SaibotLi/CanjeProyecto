@@ -1,5 +1,10 @@
 // Approved illustrations, optimized for web. No product/pricing data.
 export type LibraryImage = { id: string; label: string; group: string; url: string }
+
+export function libraryThumbnail(url: string) {
+  return url.replace('/menu-library/', '/menu-library/thumbs/')
+}
+
 export const menuLibrary: readonly LibraryImage[] = [
   {
     "id": "bebidas-agua",
@@ -50,10 +55,22 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/bebidas-cafe-helado.webp"
   },
   {
+    "id": "bebidas-caipirinha",
+    "label": "Caipirinha",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-caipirinha.webp"
+  },
+  {
     "id": "bebidas-campari",
     "label": "Campari con naranja",
     "group": "Bebidas",
     "url": "/menu-library/bebidas-campari.webp"
+  },
+  {
+    "id": "bebidas-capuchino",
+    "label": "Capuchino",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-capuchino.webp"
   },
   {
     "id": "bebidas-cerveza-artesanal",
@@ -72,6 +89,18 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Cerveza tirada",
     "group": "Bebidas",
     "url": "/menu-library/bebidas-cerveza-tirada.webp"
+  },
+  {
+    "id": "bebidas-cortado",
+    "label": "Cortado en jarrito",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-cortado.webp"
+  },
+  {
+    "id": "bebidas-daiquiri-frutilla",
+    "label": "Daiquiri de frutilla",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-daiquiri-frutilla.webp"
   },
   {
     "id": "bebidas-energizante",
@@ -116,6 +145,18 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/bebidas-jugo-naranja.webp"
   },
   {
+    "id": "bebidas-lagrima",
+    "label": "Lágrima",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-lagrima.webp"
+  },
+  {
+    "id": "bebidas-licuado-banana",
+    "label": "Licuado de banana",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-licuado-banana.webp"
+  },
+  {
     "id": "bebidas-limonada",
     "label": "Limonada",
     "group": "Bebidas",
@@ -140,6 +181,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/bebidas-soda.webp"
   },
   {
+    "id": "bebidas-submarino",
+    "label": "Submarino",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-submarino.webp"
+  },
+  {
     "id": "bebidas-te",
     "label": "Té",
     "group": "Bebidas",
@@ -150,6 +197,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Trago de autor",
     "group": "Bebidas",
     "url": "/menu-library/bebidas-trago-autor.webp"
+  },
+  {
+    "id": "bebidas-vermut",
+    "label": "Vermut con soda y naranja",
+    "group": "Bebidas",
+    "url": "/menu-library/bebidas-vermut.webp"
   },
   {
     "id": "bebidas-vino-blanco",
@@ -168,6 +221,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Bife con papas",
     "group": "Comidas",
     "url": "/menu-library/comidas-bife-papas.webp"
+  },
+  {
+    "id": "comidas-chipa",
+    "label": "Chipá",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-chipa.webp"
   },
   {
     "id": "comidas-choripan",
@@ -192,6 +251,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Empanadas · Espinaca Queso",
     "group": "Comidas",
     "url": "/menu-library/comidas-empanadas-espinaca-queso.webp"
+  },
+  {
+    "id": "comidas-empanadas-humita",
+    "label": "Empanadas de humita",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-empanadas-humita.webp"
   },
   {
     "id": "comidas-empanadas-jamon-queso",
@@ -224,10 +289,22 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/comidas-ensaladas-mixta.webp"
   },
   {
+    "id": "comidas-ensaladas-rusa",
+    "label": "Ensalada rusa",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-ensaladas-rusa.webp"
+  },
+  {
     "id": "comidas-entradas-aceitunas",
     "label": "Entradas · Aceitunas",
     "group": "Comidas",
     "url": "/menu-library/comidas-entradas-aceitunas.webp"
+  },
+  {
+    "id": "comidas-entradas-aros-cebolla",
+    "label": "Aros de cebolla",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-entradas-aros-cebolla.webp"
   },
   {
     "id": "comidas-entradas-bastones-mozzarella",
@@ -258,6 +335,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Entradas · Picada",
     "group": "Comidas",
     "url": "/menu-library/comidas-entradas-picada.webp"
+  },
+  {
+    "id": "comidas-entradas-rabas",
+    "label": "Rabas con limón",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-entradas-rabas.webp"
   },
   {
     "id": "comidas-hamburguesa",
@@ -294,6 +377,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Hamburguesas · Simple",
     "group": "Comidas",
     "url": "/menu-library/comidas-hamburguesas-simple.webp"
+  },
+  {
+    "id": "comidas-medialuna-rellena",
+    "label": "Medialuna rellena de jamón y queso",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-medialuna-rellena.webp"
   },
   {
     "id": "comidas-medialunas",
@@ -350,6 +439,48 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/comidas-papas-fritas.webp"
   },
   {
+    "id": "comidas-parrilla-asado-tira",
+    "label": "Asado de tira",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-parrilla-asado-tira.webp"
+  },
+  {
+    "id": "comidas-parrilla-chorizo-morcilla",
+    "label": "Chorizo y morcilla al plato",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-parrilla-chorizo-morcilla.webp"
+  },
+  {
+    "id": "comidas-parrilla-parrillada",
+    "label": "Parrillada para compartir",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-parrilla-parrillada.webp"
+  },
+  {
+    "id": "comidas-parrilla-provoleta",
+    "label": "Provoleta",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-parrilla-provoleta.webp"
+  },
+  {
+    "id": "comidas-parrilla-vacio",
+    "label": "Vacío a la parrilla",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-parrilla-vacio.webp"
+  },
+  {
+    "id": "comidas-pastas-canelones",
+    "label": "Canelones de verdura gratinados",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-pastas-canelones.webp"
+  },
+  {
+    "id": "comidas-pastas-lasana",
+    "label": "Lasaña de carne",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-pastas-lasana.webp"
+  },
+  {
     "id": "comidas-pastas-noquis",
     "label": "Pastas · Ñoquis",
     "group": "Comidas",
@@ -362,6 +493,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/comidas-pastas-ravioles-salsa-roja.webp"
   },
   {
+    "id": "comidas-pastas-sorrentinos",
+    "label": "Sorrentinos de jamón y queso con salsa rosa",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-pastas-sorrentinos.webp"
+  },
+  {
     "id": "comidas-pastas-tallarines-salsa-roja",
     "label": "Pastas · Tallarines Salsa Roja",
     "group": "Comidas",
@@ -372,6 +509,18 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Pizza",
     "group": "Comidas",
     "url": "/menu-library/comidas-pizza.webp"
+  },
+  {
+    "id": "comidas-pizzas-bondiola",
+    "label": "Pizza de bondiola",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-pizzas-bondiola.webp"
+  },
+  {
+    "id": "comidas-pizzas-calabresa",
+    "label": "Pizza de calabresa",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-pizzas-calabresa.webp"
   },
   {
     "id": "comidas-pizzas-cuatro-quesos",
@@ -404,16 +553,40 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/comidas-pizzas-napolitana.webp"
   },
   {
+    "id": "comidas-pizzas-rucula-jamon-crudo",
+    "label": "Pizza de rúcula y jamón crudo",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-pizzas-rucula-jamon-crudo.webp"
+  },
+  {
     "id": "comidas-pollo-grillado-ensalada",
     "label": "Pollo con ensalada",
     "group": "Comidas",
     "url": "/menu-library/comidas-pollo-grillado-ensalada.webp"
   },
   {
+    "id": "comidas-pollo-spiedo-papas",
+    "label": "Pollo al spiedo con papas",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-pollo-spiedo-papas.webp"
+  },
+  {
+    "id": "comidas-sandwiches-bondiola",
+    "label": "Sándwich de bondiola",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-sandwiches-bondiola.webp"
+  },
+  {
     "id": "comidas-sandwiches-lomito",
     "label": "Sandwiches · Lomito",
     "group": "Comidas",
     "url": "/menu-library/comidas-sandwiches-lomito.webp"
+  },
+  {
+    "id": "comidas-sandwiches-miga-jamon-queso",
+    "label": "Sándwich de miga de jamón y queso",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-sandwiches-miga-jamon-queso.webp"
   },
   {
     "id": "comidas-sandwiches-milanesa",
@@ -426,6 +599,18 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Sandwiches · Tostado Jamon Queso",
     "group": "Comidas",
     "url": "/menu-library/comidas-sandwiches-tostado-jamon-queso.webp"
+  },
+  {
+    "id": "comidas-suprema-pollo",
+    "label": "Suprema de pollo empanada",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-suprema-pollo.webp"
+  },
+  {
+    "id": "comidas-surubi-plancha",
+    "label": "Surubí a la plancha con limón",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-surubi-plancha.webp"
   },
   {
     "id": "comidas-tartas-jamon-queso",
@@ -446,6 +631,24 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/comidas-tartas-verdura.webp"
   },
   {
+    "id": "comidas-tortilla-papa",
+    "label": "Tortilla de papa",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-tortilla-papa.webp"
+  },
+  {
+    "id": "comidas-tostadas-queso-mermelada",
+    "label": "Tostadas con queso crema y mermelada",
+    "group": "Comidas",
+    "url": "/menu-library/comidas-tostadas-queso-mermelada.webp"
+  },
+  {
+    "id": "postres-alfajor-maicena",
+    "label": "Alfajor de maicena",
+    "group": "Postres",
+    "url": "/menu-library/postres-alfajor-maicena.webp"
+  },
+  {
     "id": "postres-brownie",
     "label": "Brownie",
     "group": "Postres",
@@ -462,6 +665,12 @@ export const menuLibrary: readonly LibraryImage[] = [
     "label": "Cheesecake",
     "group": "Postres",
     "url": "/menu-library/postres-cheesecake.webp"
+  },
+  {
+    "id": "postres-chocotorta",
+    "label": "Chocotorta",
+    "group": "Postres",
+    "url": "/menu-library/postres-chocotorta.webp"
   },
   {
     "id": "postres-ensalada-frutas",
@@ -482,9 +691,27 @@ export const menuLibrary: readonly LibraryImage[] = [
     "url": "/menu-library/postres-helado-dos-bochas.webp"
   },
   {
+    "id": "postres-lemon-pie",
+    "label": "Lemon pie",
+    "group": "Postres",
+    "url": "/menu-library/postres-lemon-pie.webp"
+  },
+  {
+    "id": "postres-panqueque-dulce-leche",
+    "label": "Panqueque de dulce de leche",
+    "group": "Postres",
+    "url": "/menu-library/postres-panqueque-dulce-leche.webp"
+  },
+  {
     "id": "postres-tiramisu",
     "label": "Tiramisú",
     "group": "Postres",
     "url": "/menu-library/postres-tiramisu.webp"
+  },
+  {
+    "id": "postres-torta-chocolate",
+    "label": "Torta de chocolate",
+    "group": "Postres",
+    "url": "/menu-library/postres-torta-chocolate.webp"
   }
 ]

@@ -1,4 +1,4 @@
-import { menuLibrary } from '../menu-library/catalog'
+import { libraryThumbnail, menuLibrary } from '../menu-library/catalog'
 
 const photoTypes = ['image/png', 'image/jpeg', 'image/webp']
 const localPhoto = /^draft-photo:[a-f0-9-]{36}$/
@@ -9,7 +9,7 @@ export function draftPhotoReference(value?: string) {
 }
 
 export function draftPhotoThumbnail(source?: string) {
-  return source && galleryPaths.has(source) ? source.replace('/menu-library/', '/menu-library/thumbs/') : undefined
+  return source && galleryPaths.has(source) ? libraryThumbnail(source) : undefined
 }
 
 function openPhotos(): Promise<IDBDatabase> {
