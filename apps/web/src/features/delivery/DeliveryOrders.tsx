@@ -1,5 +1,5 @@
 import {Icon, type IconName} from '../../components/Icon'
-import {useCallback, useEffect, useRef, useState, type FormEvent} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent} from 'react'
 import {Link} from 'react-router-dom'
 import {authEntryPath} from '../auth/authNavigation'
 import {useAuth} from '../auth/authContext'
@@ -60,6 +60,11 @@ export function DeliveryCustomer({items, pointsEnabled = false, divisor = 100}: 
   const last = active ?? orders.data?.[0]
   const onsite = purchase.data?.enabled ? purchase.data : null
   const delivery = options.data?.enabled && !active ? options.data : null
+  const onsiteItems = useMemo(() => {
+    if (!onsite) return []
+    const allowed = new Set(onsite.item_ids)
+    return items.filter(item => allowed.has(item.id))
+  }, [items, onsite])
   const currentMode = onsite && delivery ? mode : onsite ? 'onsite' : delivery ? 'delivery' : null
 
   const optionsFailed = options.error || purchase.error
@@ -88,7 +93,7 @@ export function DeliveryCustomer({items, pointsEnabled = false, divisor = 100}: 
         <label><input type="radio" name="order-mode" checked={mode === 'delivery'} onChange={() => setMode('delivery')}/> Con envío</label>
       </fieldset>}
       {open && onsite && <div hidden={currentMode !== 'onsite'}>
-        <CustomerPurchaseBuilder items={items.filter(item => onsite.item_ids.includes(item.id))} divisor={divisor} requireTable={onsite.require_table}/>
+        <CustomerPurchaseBuilder items={onsiteItems} divisor={divisor} requireTable={onsite.require_table}/>
       </div>}
       {open && delivery && <div className="delivery-checkout" hidden={currentMode !== 'delivery'}>
         {delivery.area && <p>{delivery.area}</p>}

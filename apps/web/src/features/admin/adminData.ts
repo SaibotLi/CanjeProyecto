@@ -32,22 +32,33 @@ export function mapItem(row: Omit<ItemRow, 'created_at' | 'updated_at'>, busines
     isFeatured: row.is_featured, isActive: row.is_active, displayOrder: row.display_order }
 }
 export async function readAdminCatalog(client: AppClient, businessId: string, signal = AbortSignal.timeout(15000)): Promise<AdminCatalog> {
-  const categories: AdminCategory[] = [], items: AdminItem[] = []
+  const [categories, items] = await Promise.all([
+    readCategories(client, businessId, signal),
+    readItems(client, businessId, signal),
+  ])
+  return { categories, items }
+}
+
+async function readCategories(client: AppClient, businessId: string, signal: AbortSignal) {
+  const categories: AdminCategory[] = []
   for (let start = 0; ; start += 500) {
     const { data, error } = await client.from('menu_categories').select(categoryColumns).eq('business_id', businessId)
       .order('display_order').order('id').range(start, start + 499).abortSignal(signal)
     if (error || !data) throw new AdminError('No pudimos cargar las categorías.', 'save')
     categories.push(...data.map(row => mapCategory(row, businessId)))
-    if (data.length < 500) break
+    if (data.length < 500) return categories
   }
+}
+
+async function readItems(client: AppClient, businessId: string, signal: AbortSignal) {
+  const items: AdminItem[] = []
   for (let start = 0; ; start += 500) {
     const { data, error } = await client.from('menu_items').select(itemColumns).eq('business_id', businessId)
       .order('display_order').order('id').range(start, start + 499).abortSignal(signal)
     if (error || !data) throw new AdminError('No pudimos cargar los productos.', 'save')
     items.push(...data.map(row => mapItem(row, businessId, client)))
-    if (data.length < 500) break
+    if (data.length < 500) return items
   }
-  return { categories, items }
 }
 export function parsePrice(value: string): number {
   const input = value.trim()

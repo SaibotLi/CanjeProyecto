@@ -2235,6 +2235,15 @@ export type Database = {
                 };
                 Returns: string;
             };
+            "ranking_avatar_paths": {
+                Args: {
+                    "avatar_ids": string[];
+                };
+                Returns: {
+                    "avatar_id": string;
+                    "object_path": string;
+                }[];
+            };
             "reject_reward_request": {
                 Args: {
                     "business_id": string;

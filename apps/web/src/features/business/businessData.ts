@@ -2,12 +2,9 @@ import type { AppClient } from '../auth/authData'
 import type { Database } from '../../../../../supabase/types/database.types'
 import { isBusinessSlug } from './businessRoutes'
 
-export type Presentation = Database['public']['Tables']['business_presentation']['Row'] & {
-  font_preset?: string
-  text_tone?: string
-}
+export type Presentation = Omit<Database['public']['Tables']['business_presentation']['Row'], 'created_at' | 'updated_at'>
 export type Business = { id: string; slug: string; name: string; isActive: boolean; isPublished: boolean; currency: string; timezone: string; loyaltyEnabled: boolean; presentation: Presentation }
-const columns = 'id,slug,name,is_active,is_published,currency_code,timezone,business_entitlements(business_id,loyalty_enabled),business_presentation(*)' as const
+const columns = 'id,slug,name,is_active,is_published,currency_code,timezone,business_entitlements(business_id,loyalty_enabled),business_presentation(business_id,accent,address,backdrop,card_palette,city,contact_phone,country_code,description,font_preset,google_maps_url,instagram_handle,logo_path,radius,product_layout,region,tagline,template,text_tone,website_url)' as const
 export async function readBusiness(client: AppClient, slug: string, signal: AbortSignal): Promise<Business | null> {
   if (!isBusinessSlug(slug)) return null
   const { data, error } = await client.from('businesses').select(columns).eq('slug',slug).abortSignal(signal).maybeSingle()

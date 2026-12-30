@@ -11,7 +11,7 @@ export function AuthRequired({ children }: { children: ReactNode }) {
   const gate = authGate(auth)
   if (gate === 'loading') return <AuthStatus message="Preparando tu sesión…" />
   if (gate === 'unavailable') return <AuthStatus error message="No pudimos conectar tu cuenta. Recargá e intentá de nuevo." />
-  if (gate === 'login') return <Navigate to={authEntryPath('/login', location.pathname)} replace />
+  if (gate === 'login') return <Navigate to={authEntryPath('/login', location.pathname + location.hash)} replace />
   // Authenticated only. No business/platform authority inferred here.
   return <>{children}</>
 }

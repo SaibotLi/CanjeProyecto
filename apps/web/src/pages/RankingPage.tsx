@@ -170,7 +170,7 @@ function RankingBoard() {
     return <section className="auth-panel">
       <h1>Ranking sin períodos activos</h1>
       <p className="muted">El comercio todavía no habilitó un ranking semanal o mensual.</p>
-      <Link className="button-primary" to={businessPath(business.slug, data.is_admin ? 'admin/settings' : 'points')}>{data.is_admin ? 'Configurar ranking' : 'Volver a mis puntos'}</Link>
+      <Link className="button-primary" to={data.is_admin ? `${businessPath(business.slug, 'admin/settings')}#ranking-settings` : businessPath(business.slug, 'points')}>{data.is_admin ? 'Configurar ranking' : 'Volver a mis puntos'}</Link>
     </section>
   }
 

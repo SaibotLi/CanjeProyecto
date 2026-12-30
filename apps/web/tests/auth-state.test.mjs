@@ -82,11 +82,11 @@ test('Google starts with a real SDK challenge and exchanges only the matching at
       redirect.searchParams.set('code', 'test-code')
       return redirect
     }
-    const valid = await begin('/valhalla-space/points')
+    const valid = await begin('/valhalla-space/operar#purchase-inbox')
     assert.equal(authorizationUrl.searchParams.get('provider'), 'custom:cards-google')
     assert.equal(authorizationUrl.searchParams.get('code_challenge_method'), 's256')
     assert.match(authorizationUrl.searchParams.get('code_challenge'), /^[A-Za-z0-9_-]{43}$/)
-    assert.deepEqual(await finishGoogleSignIn(callbackClient, valid), { userId: 'same-user', returnTo: '/valhalla-space/points' })
+    assert.deepEqual(await finishGoogleSignIn(callbackClient, valid), { userId: 'same-user', returnTo: '/valhalla-space/operar#purchase-inbox' })
     await assert.rejects(finishGoogleSignIn(callbackClient, valid))
 
     const differentAttempt = await begin('/profile')

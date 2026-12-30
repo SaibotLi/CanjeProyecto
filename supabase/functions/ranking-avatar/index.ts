@@ -19,9 +19,30 @@ Deno.serve(async req => {
     const allowed = ranking?.current?.entries?.slice(0, 3).map((row: { avatar_url?: string }) => row.avatar_url) ?? []
     if (error || !ranking?.enabled || !refs.every(ref => allowed.includes(ref))) return fail(403)
     const service = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
+    const distinctRefs = [...new Set(refs as string[])]
+    const avatarId = (ref: string) => ref.slice('ranking-avatar:'.length).toLowerCase()
+    const paths = new Map<string, string>()
+    let useLegacyLookup = false
+    if (distinctRefs.length > 1) {
+      const { data: rows, error: lookupError } = await service.rpc('ranking_avatar_paths', {
+        avatar_ids: distinctRefs.map(avatarId),
+      })
+      // A deployment can precede the migration. Never bypass a permission failure.
+      if (lookupError && lookupError.code !== 'PGRST202') return fail(503)
+      useLegacyLookup = !!lookupError
+      if (!lookupError) {
+        for (const row of rows ?? []) paths.set(row.avatar_id, row.object_path)
+      }
+    }
     const download = async (ref: string) => {
-      const { data: path, error: pathError } = await service.rpc('ranking_avatar_path', { avatar_id: ref.slice('ranking-avatar:'.length) })
-      if (pathError || !path) return null
+      const id = avatarId(ref)
+      let path = paths.get(id)
+      if (distinctRefs.length === 1 || useLegacyLookup) {
+        const { data, error: pathError } = await service.rpc('ranking_avatar_path', { avatar_id: id })
+        if (pathError || !data) return null
+        path = data
+      }
+      if (!path) return null
       const { data: blob, error: downloadError } = await service.storage.from('user-avatars').download(path)
       if (downloadError || !blob || blob.size > 2 * 1024 * 1024) return null
       return blob
@@ -30,7 +51,7 @@ Deno.serve(async req => {
       const blob = await download(refs[0] as string)
       return blob ? new Response(blob, { headers: { ...cors, 'Content-Type': 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' } }) : fail(404)
     }
-    const images = await Promise.all([...new Set(refs as string[])].map(async ref => {
+    const images = await Promise.all(distinctRefs.map(async ref => {
       const blob = await download(ref)
       if (!blob) return null
       const bytes = new Uint8Array(await blob.arrayBuffer())

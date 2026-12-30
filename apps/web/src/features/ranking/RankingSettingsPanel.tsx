@@ -59,7 +59,7 @@ export function RankingSettingsPanel() {
   }
 
   return (
-    <form className="admin-form" onSubmit={save} aria-busy={busy}>
+    <form id="ranking-settings" className="admin-form" onSubmit={save} aria-busy={busy}>
       <fieldset disabled={!loaded || busy}>
         <legend>Ranking semanal y mensual de puntos</legend>
         <p className="business-form-help">

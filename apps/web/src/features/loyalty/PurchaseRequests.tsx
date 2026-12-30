@@ -2,7 +2,6 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Link,useNavigate} from 'react-router-dom'
 import {authEntryPath} from '../auth/authNavigation'
 import {useAuth} from '../auth/authContext'
-import {useAuthority} from '../authority/authorityContext'
 import {useBusiness} from '../business/businessContext'
 import {businessPath} from '../business/businessRoutes'
 import {useLoyaltyRead} from './useLoyaltyRead'
@@ -41,7 +40,7 @@ function useOrders(staff:boolean){
  },[auth.store,business.id,staff])
  const state=useLoyaltyRead(load,auth.revision)
  const {refresh}=state
- const signature=JSON.stringify(state.data)
+ const signature=useMemo(() => JSON.stringify(state.data), [state.data])
  const polling=useRef({signature:"",round:0})
   useEffect(()=>{
   if(state.busy||!shouldPollPurchases(staff,state.data))return
@@ -59,10 +58,6 @@ function useOrders(staff:boolean){
  return state
 }
 export function StaffShortcut(){
- const authority=useAuthority(),{business}=useBusiness()
- return authority.status==='ready'&&!authority.checking&&authority.data?.operatorTenant?.id===business.id?<StaffCount/>:null
-}
-function StaffCount(){
  const {business}=useBusiness(),orders=useOrders(true)
  const count=orders.data ? orders.data.pending + orders.data.rewards : null
  return (

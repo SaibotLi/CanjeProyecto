@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { createClient } from '@supabase/supabase-js'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { mapMenuItem, mapPublicMenu } from '../src/features/menu/menuMapper.ts'
+import { groupMenuItems, mapMenuItem, mapPublicMenu } from '../src/features/menu/menuMapper.ts'
 import { readPublicMenu, publicMenuImageUrl } from '../src/features/menu/publicMenu.ts'
 import { formatMenuPrice, previewMenuPoints } from '../src/features/menu/presentation.ts'
 import { MenuItemCard } from '../src/features/menu/components/MenuItemCard.tsx'
@@ -19,6 +19,18 @@ const client = (fetchImpl = async () => { throw new Error('Unexpected network re
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch: fetchImpl },
 })
 const resolveImage = p => publicMenuImageUrl(client(), p)
+
+test('grouping preserves display order and chooses the first featured item by category', () => {
+  const earlier = { ...category, id: 'c1', display_order: 1, menu_items: [
+    { ...item, id: 'i3', category_id: 'c1', display_order: 30 },
+    { ...item, id: 'i4', category_id: 'c1', display_order: 10, is_featured: false },
+  ] }
+  const menu = mapPublicMenu({ ...row, menu_categories: [category, earlier] }, resolveImage)
+  const { sections, paletteItem } = groupMenuItems(menu)
+  assert.deepEqual(sections.map(s => s.items.map(i => i.id)), [['i4', 'i3'], ['i2']])
+  assert.equal(paletteItem.id, 'i3')
+  assert.equal(groupMenuItems({ ...menu, categories: [], items: [] }).paletteItem, undefined)
+})
 
 test('explicit item mapping preserves cents, nulls, availability, featured and order', () => {
   assert.deepEqual(mapMenuItem(item, resolveImage), { id: 'i2', businessId: 'b', categoryId: 'c2', name: 'Bebida', description: undefined,
@@ -122,7 +134,7 @@ test('Menu cards expose accessible product detail without changing preview cards
  const html=renderToStaticMarkup(createElement(MenuItemCard,{item,currencyPerPoint:100,interactive:true}))
  assert.match(html,/aria-haspopup="dialog"/)
  assert.match(html,/Café de especialidad/)
- assert.match(html,/Cerrar detalles/)
+ assert.doesNotMatch(html,/<dialog|Cerrar detalles/)
  assert.match(html,/30 PTS/)
  assert.doesNotMatch(renderToStaticMarkup(createElement(MenuItemCard,{item,currencyPerPoint:100})),/<dialog/)
 })

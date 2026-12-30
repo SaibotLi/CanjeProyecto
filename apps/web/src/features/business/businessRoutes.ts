@@ -7,10 +7,17 @@ export function businessPath(slug: string, section = ''): string {
   return `/${slug}${section ? `/${section}` : ''}`
 }
 const sections = new Set(['','profile','points','rewards','ranking','operar','admin','admin/categories','admin/products','admin/settings','admin/equipo','admin/share','admin/metrics','admin/achievements'])
+const returnAnchors = new Map([
+  ['operar', new Set(['purchase-inbox', 'operator-credit', 'reward-validation-title', 'operational-history'])],
+  ['admin/settings', new Set(['ranking-settings'])],
+])
 export function businessDestination(value: unknown): string | null {
   if (typeof value !== 'string') return null
-  const [,slug,...rest] = value.split('/')
-  return value.startsWith('/') && isBusinessSlug(slug) && sections.has(rest.join('/')) && !value.endsWith('/') ? value : null
+  const [path, anchor, ...extra] = value.split('#')
+  const [,slug,...rest] = path.split('/')
+  const section = rest.join('/')
+  if (!path.startsWith('/') || !isBusinessSlug(slug) || !sections.has(section) || path.endsWith('/')) return null
+  return anchor === undefined || (!extra.length && returnAnchors.get(section)?.has(anchor)) ? value : null
 }
 export function publicBusinessUrl(slug:string,origin:string):string{
   const base=new URL(origin)

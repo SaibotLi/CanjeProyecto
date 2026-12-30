@@ -44,8 +44,15 @@ export async function readCurrentPlatformCapability(client: AppClient, signal = 
 }
 
 export async function readAuthority(client: AppClient, userId: string, signal = AbortSignal.timeout(15000)): Promise<Authority> {
+  const [platformAdmin, rows] = await Promise.all([
+    readCurrentPlatformCapability(client, signal),
+    readMemberships(client, userId, signal),
+  ])
+  return mapAuthority(rows, userId, '', platformAdmin)
+}
+
+async function readMemberships(client: AppClient, userId: string, signal: AbortSignal) {
   const rows: Membership[] = []
-  const platformAdmin = await readCurrentPlatformCapability(client, signal)
   // Explicit own-user filter, also for Platform AAL2 sessions with wider RLS.
   // Stable pagination avoids silently truncating memberships at the REST limit.
   for (let start = 0; ; start += 500) {
@@ -54,7 +61,7 @@ export async function readAuthority(client: AppClient, userId: string, signal = 
       .eq('user_id', userId).order('business_id').range(start, start + 499).abortSignal(signal)
     if (error || !data) throw new Error('No pudimos comprobar tus permisos.')
     rows.push(...data)
-    if (data.length < 500) return mapAuthority(rows, userId, '', platformAdmin)
+    if (data.length < 500) return rows
   }
 }
 

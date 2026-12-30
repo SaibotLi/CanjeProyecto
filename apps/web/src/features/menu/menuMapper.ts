@@ -18,6 +18,26 @@ export function mapMenuItem(row: PublicMenuItemRow, publicImageUrl: ImageUrlReso
   }
 }
 
+/** The mapper sorts both collections. Preserve category order when choosing the featured item. */
+export function groupMenuItems(menu: MenuData) {
+  const grouped = new Map<string, MenuItem[]>()
+  for (const item of menu.items) {
+    const group = grouped.get(item.categoryId)
+    if (group) group.push(item)
+    else grouped.set(item.categoryId, [item])
+  }
+  const sections = menu.categories.map(category => ({ category, items: grouped.get(category.id) ?? [] }))
+  let paletteItem = sections[0]?.items[0]
+  for (const section of sections) {
+    const featured = section.items.find(item => item.isFeatured)
+    if (featured) {
+      paletteItem = featured
+      break
+    }
+  }
+  return { sections, paletteItem }
+}
+
 /** Explicit mapping, not a DB row cast. Empty categories are intentionally hidden. */
 export function mapPublicMenu(row: PublicMenuRow, publicImageUrl: ImageUrlResolver): MenuData {
   const settings = row.loyalty_settings

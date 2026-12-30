@@ -6,15 +6,19 @@ import { MenuPage } from '../pages/MenuPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { RouteErrorPage } from '../pages/RouteErrorPage'
 import { AuthRequired } from '../features/auth/AuthRequired'
-import { AuthPage } from '../pages/AuthPage'
-import { AuthCallbackPage } from '../pages/AuthCallbackPage'
 import { googleCallbackPath, googleStartPath } from '../features/auth/googleOAuth'
-import { RecoveryPage } from '../pages/RecoveryPage'
 import { BusinessAdminRequired } from '../features/authority/BusinessAdminRequired'
 import { PlatformRequired } from '../features/authority/PlatformRequired'
 import {BusinessRoute} from '../features/business/BusinessRoute'
 import {PlatformHomePage} from '../pages/PlatformHomePage'
 import {LegacyRoute} from '../features/business/LegacyRoute'
+
+function loadAuth(mode: 'login' | 'register' | 'forgot') {
+  return async () => {
+    const { AuthPage } = await import('../pages/AuthPage')
+    return { Component: () => <AuthPage key={mode} mode={mode} /> }
+  }
+}
 
 // Keep auth/authorization wrappers intact while loading the feature on demand.
 const loadProfile = async () => {
@@ -44,11 +48,11 @@ const routes: Parameters<typeof createBrowserRouter>[0] = [
       { path: '/ranking', element: <LegacyRoute section="ranking" /> },
       { path: '/profile', lazy: loadProfile },
       { path: '/terms', lazy: async () => ({ Component: (await import('../pages/AccountInformationPage')).AccountInformationPage }) },
-      { path: '/login', element: <AuthPage key="login" mode="login" /> },
-      { path: '/register', element: <AuthPage key="register" mode="register" /> },
-      { path: '/auth/forgot-password', element: <AuthPage key="forgot" mode="forgot" /> },
-      { path: '/auth/callback', element: <AuthCallbackPage /> },
-      { path: '/auth/recovery', element: <RecoveryPage /> },
+      { path: '/login', lazy: loadAuth('login') },
+      { path: '/register', lazy: loadAuth('register') },
+      { path: '/auth/forgot-password', lazy: loadAuth('forgot') },
+      { path: '/auth/callback', lazy: async () => ({ Component: (await import('../pages/AuthCallbackPage')).AuthCallbackPage }) },
+      { path: '/auth/recovery', lazy: async () => ({ Component: (await import('../pages/RecoveryPage')).RecoveryPage }) },
       { path: '/auth/mfa', lazy: async () => { const {MfaPage}=await import('../pages/MfaPage'); return {Component: () => <AuthRequired><MfaPage /></AuthRequired>} } },
       { path: '/platform', lazy: async () => { const {PlatformPage}=await import('../pages/PlatformPage'); return {Component: () => <AuthRequired><PlatformRequired><PlatformPage /></PlatformRequired></AuthRequired>} } },
       { path: '*', element: <NotFoundPage /> },

@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {releaseTarget,smokeRelease} from '../scripts/release-smoke.mjs'
 
+const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+const csp = config.headers.find(rule => rule.source === '/(.*)').headers
+  .find(header => header.key === 'Content-Security-Policy').value
 const policy={
   'x-content-type-options':'nosniff','x-frame-options':'DENY',
   'referrer-policy':'no-referrer','permissions-policy':'camera=(self), microphone=()',
-  'content-security-policy':"frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  'content-security-policy':csp,
 }
 const response=(body,type,headers={})=>new Response(body,{headers:{...policy,'content-type':type,...headers}})
 
@@ -57,6 +60,18 @@ test('release smoke fails closed for an obsolete shell, asset MIME mismatch, sta
   assert.equal(result.ok,false)
   assert.equal(result.checks.filter(c=>!c.ok).length,5)
   assert.equal(h.calls.length,14)
+})
+
+test('release smoke checks the full enforced CSP on Cards and the commerce page', async () => {
+  const h = simulatedRelease((path, r) => {
+    if (path === '/') r.headers.set('content-security-policy', csp.replace(/script-src [^;]+/, 'script-src *'))
+    if (path === '/valhalla-space') r.headers.set('content-security-policy', csp.replace("object-src 'none';", ''))
+    if (path === '/auth/callback') r.headers.set('content-security-policy', csp.split(';').reverse().join('; '))
+    return r
+  })
+  const result = await smokeRelease('https://cards.example','valhalla-space',h.fetch)
+  assert.equal(result.ok, false)
+  assert.deepEqual(result.checks.filter(check => !check.headers).map(check => check.check), ['Landing Cards', 'Tenant shell'])
 })
 
 test('DB operational diagnostics are bounded and explicitly read-only',()=>{

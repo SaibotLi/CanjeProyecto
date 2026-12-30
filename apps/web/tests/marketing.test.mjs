@@ -157,6 +157,8 @@ test('Vercel response policy protects framing and referrers without breaking the
   assert.match(all['Content-Security-Policy'],/frame-ancestors 'none'/)
   assert.match(all['Content-Security-Policy'],/object-src 'none'/)
   assert.match(all['Content-Security-Policy'],/base-uri 'self'/)
+  assert.match(all['Content-Security-Policy'],/(?:^|;\s*)script-src 'self' https:\/\/challenges\.cloudflare\.com;/)
+  assert.match(all['Content-Security-Policy'],/(?:^|;\s*)form-action 'self'(?:;|$)/)
   assert.equal(all['Cache-Control'],undefined,'Do not set a blanket shared cache policy')
   for(const path of ['/sw.js','/manifest.webmanifest','/app.html']) {
     assert.match(config.headers.find(r=>r.source===path).headers[0].value,/no-cache.*must-revalidate/)

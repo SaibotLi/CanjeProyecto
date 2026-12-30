@@ -62,7 +62,7 @@
 .operator-section-nav { position: sticky; top: 0; z-index: 7; display: flex; gap: .35rem; padding: .35rem; border: 1px solid var(--color-border); border-radius: .8rem; background: var(--color-bg); margin-bottom: .75rem; }
 .operator-section-nav a { flex: 1; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 44px; padding: .3rem; color: var(--color-text); font-size: .82rem; font-weight: 650; background: var(--color-surface); border-radius: .55rem; white-space: nowrap; }
 .operator-section-nav a svg { width: 1rem; height: 1rem; color: var(--color-primary); flex-shrink: 0; }
-.operator-section-anchor,#operational-history,#reward-validation-title { scroll-margin-top: 4rem; }
+.operator-section-anchor,#purchase-inbox,#operational-history,#reward-validation-title { scroll-margin-top: 4rem; }
 .operator-workspace .credit-form { margin-top: .75rem; }
 .operator-workspace .quick-bar-input-group { padding: .7rem; border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface); }
 .operator-workspace .quick-bar-input-group input { font-size: 1.65rem; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -1,4 +1,18 @@
 import {pathToFileURL} from 'node:url'
+import {readFileSync} from 'node:fs'
+
+const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+const expectedPolicy = config.headers.find(rule => rule.source === '/(.*)').headers
+  .find(header => header.key === 'Content-Security-Policy').value
+
+function normalizePolicy(value) {
+  return value.split(';').map(part => part.trim()).filter(Boolean).map(part => {
+    const [directive, ...sources] = part.split(/\s+/)
+    return [directive.toLowerCase(), ...sources.sort()].join(' ')
+  }).sort().join(';')
+}
+
+const expectedDirectives = normalizePolicy(expectedPolicy)
 
 export function releaseTarget(origin, slug) {
   const url = new URL(origin)
@@ -16,7 +30,7 @@ function responsePolicy(headers) {
     && headers.get('x-frame-options')?.toUpperCase() === 'DENY'
     && headers.get('referrer-policy') === 'no-referrer'
     && headers.get('permissions-policy')?.includes('camera=(self)')
-    && headers.get('content-security-policy')?.includes("frame-ancestors 'none'")
+    && normalizePolicy(headers.get('content-security-policy') ?? '') === expectedDirectives
 }
 
 /** A small, anonymous, read-only post-release check. No Auth credentials,

@@ -122,7 +122,7 @@ function OwnPoints({userId}: {userId: string}) {
         const next = new URLSearchParams(prev)
         next.delete('compra')
         return next
-      }, {replace: true})
+      }, {replace: true, preventScrollReset: true})
     })
   }, [purchaseParam, handleClaimQr, setParams])
 
